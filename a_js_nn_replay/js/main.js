@@ -5,7 +5,7 @@
 // view 之間不互相呼叫, 要加新圖就多寫一個 view、放進 views 陣列
 import { renderNotes } from "./notes.js";
 import { createPlayer } from "./player.js";
-import { stageSizes } from "./scales.js";
+import { isTallStage, stageSizes } from "./scales.js";
 import { loadDatasets, loadTrainingHistory } from "./training_history.js";
 import { createControlsView } from "./views/controls_view.js";
 import { createFormulaView } from "./views/formula_view.js";
@@ -78,8 +78,9 @@ async function start() {
     find("app").hidden = false;
 
     // 左右兩張圖的寬度比例: 層數越多, 左邊越寬
-    const sizes = stageSizes(trainingHistory.columnNames.length);
-    find("stage").style.setProperty("--stage-columns", `${sizes.network.width}fr ${sizes.output.width}fr`);
+    const sizes = stageSizes(trainingHistory.columnNames);
+    find("app").classList.toggle("tall-stage", isTallStage(trainingHistory.columnNames));
+    find("app").style.setProperty("--stage-columns", `${sizes.network.width}fr ${sizes.output.width}fr`);
 
     const views = [
         createControlsView(

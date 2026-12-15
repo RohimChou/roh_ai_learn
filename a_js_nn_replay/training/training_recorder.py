@@ -1,5 +1,6 @@
 import json
 import math
+import re
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -133,6 +134,13 @@ def _neuron_to_dict(neuron):
     return {"weights": [round(float(weight), 4) for weight in weights], "bias": round(float(bias), 4)}
 
 
+def _sort_key(title):
+    """直接比文字的話順序會怪怪的, 所以比較前先整理過 (只用來排序, 不會改到標題)"""
+    # 「：」會排在數字後面, 害 0.05515 排到 0.05 前面 → 換成空白
+    # "16 顆" 會排到 "4 顆" 前面 → 整數補成四位數, 例: 4 → 0004 (小數點後面的不補)
+    return re.sub(r"(?<![\d.])\d+", lambda match: match.group().zfill(4), title.replace("：", " "))
+
+
 def update_index():
     """重新掃一次 data/, 把所有練習的名稱與標題寫進 index.json, 照標題排序 (標題前面有編號)
 
@@ -143,8 +151,7 @@ def update_index():
         for path in DATA_DIR.glob("*.json")
         if path != INDEX_PATH
     ]
-    # 「：」會排在數字後面, 害 0.05515 排到 0.05 前面, 所以比較時先換成空白
-    datasets.sort(key=lambda dataset: dataset["title"].replace("：", " "))
+    datasets.sort(key=lambda dataset: _sort_key(dataset["title"]))
     INDEX_PATH.write_text(json.dumps(datasets, ensure_ascii=False, indent=4) + "\n", encoding="utf-8")
 
 

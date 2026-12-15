@@ -1,12 +1,14 @@
 // 下圖: 每個 epoch 的 MSE, 也當時間軸用
 import * as d3 from "d3";
+import { isTallStage } from "../scales.js";
 
-const WIDTH = 1400;
-const HEIGHT = 110;
+const WIDE_SIZE = { WIDTH: 1400, HEIGHT: 110 };   // 平常: 橫跨整頁
+const HALF_SIZE = { WIDTH: 720, HEIGHT: 200 };    // 左圖拉高時: 放在右圖下面, 只有半頁寬
 const MARGIN = { top: 10, right: 20, bottom: 24, left: 76 };   // 左邊要放得下 0.000001
 
 export function createLossView(container, trainingHistory, { onSeek }) {
-    const { frames } = trainingHistory;
+    const { frames, columnNames } = trainingHistory;
+    const { WIDTH, HEIGHT } = isTallStage(columnNames) ? HALF_SIZE : WIDE_SIZE;
     const epochs = frames.map((frame) => frame.epoch);   // 可能跳著存, 例: 0, 1, 2, 10, 20
 
     // log 刻度不能有 0, 完美擬合 (MSE = 0) 時用很小的數代替
@@ -35,7 +37,7 @@ export function createLossView(container, trainingHistory, { onSeek }) {
     svg.append("g")
         .attr("class", "axis")
         .attr("transform", `translate(0, ${HEIGHT - MARGIN.bottom})`)
-        .call(d3.axisBottom(xScale).ticks(10).tickSize(0).tickPadding(8));
+        .call(d3.axisBottom(xScale).ticks(WIDTH / 140).tickSize(0).tickPadding(8));
 
     svg.append("path")
         .attr("class", "loss-line")

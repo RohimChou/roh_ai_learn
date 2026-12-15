@@ -8,7 +8,7 @@ const MARGIN = { top: 12, right: 12, bottom: 28, left: 36 };
 
 export function createOutputView(container, trainingHistory, { onHover, onLeave }) {
     const { samples, columnNames, inputsAt, isOneByOne } = trainingHistory;
-    const { width, height } = stageSizes(columnNames.length).output;
+    const { width, height } = stageSizes(columnNames).output;
 
     const xDomain = xDomainOf(trainingHistory);
     const xScale = d3.scaleLinear(xDomain, [MARGIN.left, width - MARGIN.right]);

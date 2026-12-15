@@ -4,13 +4,17 @@ import { predict } from "../model.js";
 import { formatCompact, formatShort } from "../format.js";
 
 const DENSE_COLUMNS = 10;   // 超過這個欄數就算擠, 預測值只留一位小數才放得下
+const SCROLL_COLUMNS = 25;   // 再多就放不下, 改成左右捲動, 欄位寬一點、小數也能留兩位
 
 export function createSamplesView(element, trainingHistory, { onHover, onLeave }) {
     const { samples, inputNames } = trainingHistory;
-    const isDense = samples.length > DENSE_COLUMNS;
+    const isScrolling = samples.length > SCROLL_COLUMNS;
+    const isDense = samples.length > DENSE_COLUMNS && !isScrolling;
 
     const table = document.createElement("table");
-    table.className = isDense ? "samples dense" : "samples";
+    table.className = "samples";
+    table.classList.toggle("dense", isDense);
+    table.classList.toggle("scrolling", isScrolling);
     table.style.setProperty("--columns", samples.length);   // 給 CSS 算表格寬度
 
     // 輸入和答案整段訓練都不變, 先填好; 預測值每個 epoch 都不同, 在 render 裡填
@@ -42,8 +46,20 @@ export function createSamplesView(element, trainingHistory, { onHover, onLeave }
         });
     }
 
+    /** 滑鼠指著圖時, 那一欄可能捲到看不見的地方, 把它捲到中間。看得到就不動, 不然指著表格時會一直跑 */
+    function scrollToColumn(sampleIndex) {
+        const cell = yCells[sampleIndex];
+        const isHidden =
+            cell.offsetLeft + cell.offsetWidth <= element.scrollLeft ||
+            cell.offsetLeft >= element.scrollLeft + element.clientWidth;
+        if (isHidden) {
+            element.scrollLeft = cell.offsetLeft - element.clientWidth / 2;
+        }
+    }
+
     return {
         render({ frame, hoveredSampleIndex }) {
+            if (isScrolling && hoveredSampleIndex !== null) scrollToColumn(hoveredSampleIndex);
             predictCells.forEach((cell, index) => {
                 cell.textContent = formatShort(predict(frame, samples[index].inputs), isDense ? 1 : 2);
             });

@@ -65,6 +65,12 @@ export function formatPlainSum({ bias }, inputNames) {
     return `${inputNames.join(" + ")} ${formatAddend(bias)}`;
 }
 
+/** 顆數太多時的加總, 不逐顆寫, 例: "n1~n16 各乘 weight 加起來 + 0.05" */
+export function formatManySum({ bias }, inputNames, hasFixedOutput) {
+    const action = hasFixedOutput ? "加起來" : "各乘 weight 加起來";
+    return `${inputNames[0]}~${inputNames.at(-1)} ${action} ${formatAddend(bias)}`;
+}
+
 /** 算式裡第二項以後的運算符號: 負數寫成減, 不寫 "+ −0.08" */
 export function formatOperator(value) {
     return formatNumber(value).startsWith("−") ? "−" : "+";

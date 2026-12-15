@@ -103,10 +103,40 @@ svg {
     min-width: 0;
 }
 
+/* 一層超過 4 顆時左圖會拉高: 左圖佔滿左邊, 右邊由上往下放右圖、算式、MSE 圖 */
+.tall-stage main {
+    display: grid;
+    grid-template-columns: var(--stage-columns);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 16px;
+}
+
+.tall-stage .stage {
+    display: contents;   /* 讓裡面的左圖、右圖直接排進上面的格線 */
+}
+
+.tall-stage .stage figure:first-child {
+    grid-row: 1 / 4;
+}
+
+.tall-stage .readout,
+.tall-stage main > figure {
+    grid-column: 2;
+}
+
+.tall-stage .legend,
+.tall-stage .notes {
+    grid-column: 1 / 3;
+}
+
 /* 螢幕太窄就改成上下排 */
 @media (max-width: 860px) {
     .stage {
         grid-template-columns: 1fr;
+    }
+
+    .tall-stage main {
+        display: block;
     }
 }
 
@@ -283,6 +313,17 @@ select {
     white-space: nowrap;
 }
 
+/* 資料太多就左右捲動, 最左邊的 x、y、ŷ 固定不動 */
+.samples.scrolling {
+    width: calc(var(--label-width) + var(--columns) * 40px);
+}
+
+.samples.scrolling th {
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+}
+
 .samples th {
     width: var(--label-width);
     padding: 0;
@@ -423,6 +464,15 @@ select {
     border-collapse: collapse;
 }
 
+.notes pre {
+    margin: 10px 0;
+    padding: 10px 14px;
+    overflow-x: auto;   /* 太長就自己左右捲, 不要撐寬整頁 */
+    background: var(--page);
+    border-radius: 8px;
+    font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace;
+}
+
 .notes th,
 .notes td {
     padding: 6px 24px 6px 0;
@@ -474,6 +524,11 @@ svg text.formula-label {
 
 svg text.link-label {
     font-size: 13px;
+}
+
+/* 顆數多時的精簡畫法 */
+svg text.compact {
+    font-size: 11px;
 }
 
 /* 乘完的答案, 跟小圖上面公式的答案同樣醒目 */

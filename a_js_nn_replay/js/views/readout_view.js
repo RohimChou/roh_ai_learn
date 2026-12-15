@@ -2,8 +2,11 @@
 //
 //    n1     n2     bias     ŷ            y     ŷ − y     ← 上排: 這個數字從哪來
 //   4.44 + 0.00 − 0.08  =  4.36         4.50   −0.14      ← 下排: 純數學
+//
+// 顆數太多時一行放不下, 改成兩堆: 幾顆往上推、幾顆往下拉
 import { contributions, predict } from "../model.js";
 import { formatMultiplier, formatNumber, formatOperator } from "../format.js";
+import { MAX_DETAILED_NEURONS } from "../scales.js";
 import { signClass } from "../sign_color.js";
 
 export function createReadoutView(element, { columnNames, hasFixedOutput }) {
@@ -11,6 +14,20 @@ export function createReadoutView(element, { columnNames, hasFixedOutput }) {
     function describeSource(frame, index) {
         const name = columnNames.at(-1)[index];
         return hasFixedOutput ? name : `${name} ${formatMultiplier(frame.output.weights[index])}`;
+    }
+
+    /** 每顆的貢獻, 一顆一項; 顆數太多就合併成兩項 */
+    function neuronAddends(frame, values) {
+        if (values.length <= MAX_DETAILED_NEURONS) {
+            return values.map((value, index) => ({ label: describeSource(frame, index), value }));
+        }
+        const total = (group) => group.reduce((sum, value) => sum + value, 0);
+        const upward = values.filter((value) => value > 0);
+        const downward = values.filter((value) => value < 0);
+        return [
+            { label: `${upward.length} 顆往上推`, value: total(upward) },
+            { label: `${downward.length} 顆往下拉`, value: total(downward) },
+        ];
     }
 
     return {
@@ -23,7 +40,7 @@ export function createReadoutView(element, { columnNames, hasFixedOutput }) {
             const predicted = predict(frame, sample.inputs);
             const difference = predicted - sample.y;
             const addends = [
-                ...contributions(frame, sample.inputs).map((value, index) => ({ label: describeSource(frame, index), value })),
+                ...neuronAddends(frame, contributions(frame, sample.inputs)),
                 { label: "bias", value: frame.output.bias },
             ];
 

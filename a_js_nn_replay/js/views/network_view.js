@@ -25,6 +25,10 @@ import {
 
 const MIN_ROW_HEIGHT = 132;   // 一顆 neuron 至少要佔的高度 (小圖 + 上下文字)
 const TILE_HEIGHT = 80;
+// 上下文字放不下時的精簡畫法: 公式和答案寫進小圖裡, 折點改成指著才寫在右下角
+const COMPACT_ROW_HEIGHT = 33;   // 再矮就看不清楚, 超過一個畫面高也沒關係
+const COMPACT_GAP = 8;   // 上下兩張小圖的間隔
+const FORMULA_TILE_HEIGHT = 40;   // 小圖比這個還矮就寫不下公式, 只寫名字
 const CIRCLE_RADIUS = 24;   // x、Σ、ŷ 三個圈一樣大, 要放得下 "16.53"
 const INPUT_X = 36;
 const MAX_INPUTS_IN_FORMULA = 2;   // 第二層以後, 輸入超過這個數量公式會太長, 只寫摘要
@@ -43,10 +47,13 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
     const layerSizes = columnNames.map((names) => names.length);
     const lastLayerIndex = layerSizes.length - 1;
 
-    const stage = stageSizes(layerSizes.length).network;
+    const stage = stageSizes(columnNames).network;
     const { tileXs, tileWidth, sumX, predictX } = horizontalLayout(layerSizes.length, stage.width);
     // 顆數少就平均分配高度, 顆數多就把圖拉高
-    const height = Math.max(stage.height, d3.max(layerSizes) * MIN_ROW_HEIGHT);
+    const rowCount = d3.max(layerSizes);
+    const isCompact = rowCount * MIN_ROW_HEIGHT > stage.height;
+    const height = Math.max(stage.height, rowCount * (isCompact ? COMPACT_ROW_HEIGHT : MIN_ROW_HEIGHT));
+    const tileHeight = isCompact ? Math.min(TILE_HEIGHT, height / rowCount - COMPACT_GAP) : TILE_HEIGHT;
     const centerY = height / 2;
 
     // 把每一層的 neuron 攤平成一個清單, 一顆對應一張小圖
@@ -78,12 +85,13 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
     const xDomain = xDomainOf(trainingHistory);
     const xScale = d3.scaleLinear(xDomain, [0, tileWidth]);
     const yScales = outputRangeByColumn(trainingHistory).map(([min, max]) =>
-        d3.scaleLinear([min, max || 1], [TILE_HEIGHT - 8, 6])
+        d3.scaleLinear([min, max || 1], isCompact ? [tileHeight - 3, 3] : [tileHeight - 8, 6])
     );
 
     // 線的粗細: 用整段訓練裡最大的值當最粗, 播放時粗細才有可比性
-    const weightThickness = d3.scaleLinear([0, maxWeight(trainingHistory)], [1, 12]);
-    const contributionThickness = d3.scaleLinear([0, maxContribution(trainingHistory) || 1], [1, 12]);
+    const thickest = isCompact ? 8 : 12;
+    const weightThickness = d3.scaleLinear([0, maxWeight(trainingHistory)], [1, thickest]);
+    const contributionThickness = d3.scaleLinear([0, maxContribution(trainingHistory) || 1], [1, thickest]);
 
     const svg = d3.select(container).append("svg").attr("viewBox", [0, 0, stage.width, height]);
     const signColor = addSignGradient(svg, "neuron-gradient", yScales[0]);   // 每層的 0 都在同樣高度, 共用一個漸層
@@ -116,8 +124,12 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
         .data(neuronsIn(lastLayerIndex))
         .join("text")
         .attr("class", "link-label")
+        .classed("compact", isCompact)
         .attr("x", (neuron) => neuron.left + tileWidth + 8)
-        .attr("y", (neuron) => neuron.centerY + (neuron.centerY <= centerY ? -12 : 22));
+        .attr("y", (neuron) => {
+            const [above, below] = isCompact ? [-5, 13] : [-12, 22];
+            return neuron.centerY + (neuron.centerY <= centerY ? above : below);
+        });
     const multipliers = outputWeightLabels.append("tspan");
     const multipliedAnswers = outputWeightLabels.append("tspan").attr("class", "answer-text").attr("dx", 4);
 
@@ -156,7 +168,7 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
         .join("g")
         .attr("class", "neuron")
         .classed("small-text", layerSizes.length > 1)   // 兩層以上公式較長、小圖又窄, 字小一點才放得下
-        .attr("transform", (neuron) => `translate(${neuron.left}, ${neuron.centerY - TILE_HEIGHT / 2})`)
+        .attr("transform", (neuron) => `translate(${neuron.left}, ${neuron.centerY - tileHeight / 2})`)
         .on("pointermove", function (event, { layerIndex, neuronIndex }) {
             onHover({
                 sampleIndex: nearestSampleIndex(event, this, xScale, samples),
@@ -165,19 +177,29 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
         })
         .on("pointerleave", onLeave);
 
-    tiles.append("rect").attr("class", "node").attr("width", tileWidth).attr("height", TILE_HEIGHT).attr("rx", 8);
+    tiles.append("rect").attr("class", "node").attr("width", tileWidth).attr("height", tileHeight).attr("rx", 8);
     const areas = tiles.append("path").attr("class", "curve-area").attr("fill", signColor);
     const curves = tiles.append("path").attr("class", "curve").classed("bars", isOneByOne).attr("stroke", signColor);
-    const crosshairs = tiles.append("line").attr("class", "crosshair").attr("y1", 0).attr("y2", TILE_HEIGHT);
+    const crosshairs = tiles.append("line").attr("class", "crosshair").attr("y1", 0).attr("y2", tileHeight);
     const markers = tiles.append("circle").attr("class", "marker").attr("r", 5);
 
     // 上方寫這顆的公式 (指著資料時後面接答案); 下方左邊寫狀態, 右邊寫折點
     const formulas = tiles
         .append("text")
         .attr("class", "strong formula-label")
+        .classed("compact", isCompact)
         .attr("y", -8);
-    const statusMarks = tiles.append("text").attr("y", TILE_HEIGHT + 16);
-    const footnotes = tiles.append("text").attr("x", tileWidth).attr("y", TILE_HEIGHT + 16).attr("text-anchor", "end");
+    const statusMarks = tiles.append("text").attr("y", tileHeight + 16);
+    const footnotes = tiles.append("text").attr("x", tileWidth).attr("y", tileHeight + 16).attr("text-anchor", "end");
+
+    // 精簡畫法: 公式寫在小圖裡面的左上角, 指著的那顆在右下角寫折點 (那裡沒有線經過)
+    if (isCompact) {
+        formulas.attr("x", 6).attr("y", 13);
+    }
+    const [detailFormula, detailFold] = [height - 28, height - 8].map((y) =>
+        svg.append("text").attr("x", stage.width - 12).attr("y", y).attr("text-anchor", "end")
+    );
+    detailFormula.attr("class", "strong");
 
     const drawLine = (points, yScale) => linePath(trainingHistory, points, xScale, yScale);
     const drawArea = (points, yScale) =>
@@ -262,15 +284,37 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
                     focusedNeuron?.layerIndex === layerIndex && focusedNeuron?.neuronIndex === neuronIndex
             );
 
-            formulas.text((neuron) => {
+            const describeFormulaNow = (neuron) => {
                 const formula = describeFormula(frame, neuron);
                 return sample === null ? formula : `${formula} ${formatAnswer(outputOf(neuron))}`;
-            });
-            statusMarks.text((neuron) => {
+            };
+            const describeStatus = (neuron) => {
                 if (isDead(neuron)) return "死了";
                 return isGateClosed(neuron) ? "門關著" : "";
-            });
-            footnotes.text((neuron) => describeFolds(frame, neuron, pointsOf(neuron)));
+            };
+            if (isCompact) {
+                const hasFormulaInTile = tileHeight >= FORMULA_TILE_HEIGHT;
+                formulas.text((neuron) => {
+                    const text = hasFormulaInTile ? describeFormulaNow(neuron) : neuron.name;
+                    return isDead(neuron) ? `${text} 死了` : text;
+                });
+                const focused = neurons.find(
+                    ({ layerIndex, neuronIndex }) =>
+                        focusedNeuron?.layerIndex === layerIndex && focusedNeuron?.neuronIndex === neuronIndex
+                );
+                // 小圖裡已經有公式的話, 這裡只寫是哪一顆
+                const describeFocused = hasFormulaInTile ? ({ name }) => name : describeFormulaNow;
+                detailFormula.text(focused ? describeFocused(focused) : "");
+                detailFold.text(
+                    focused
+                        ? [describeStatus(focused), describeFolds(frame, focused, pointsOf(focused))].filter(Boolean).join("，")
+                        : "指著小圖，看那一顆的折點"
+                );
+            } else {
+                formulas.text(describeFormulaNow);
+                statusMarks.text(describeStatus);
+                footnotes.text((neuron) => describeFolds(frame, neuron, pointsOf(neuron)));
+            }
             multipliers.text(({ neuronIndex }) =>
                 hasFixedOutput ? "" : formatMultiplier(frame.output.weights[neuronIndex])
             );
