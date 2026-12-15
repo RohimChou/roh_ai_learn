@@ -56,15 +56,27 @@
         "title": "08 用 list 管理，4 顆 ReLU：y = -|x|"
     },
     {
+        "name": "sin_4_even",
+        "title": "09 sin，4 顆，折點平均放：y = sin(x)"
+    },
+    {
+        "name": "sin_4_left",
+        "title": "09 sin，4 顆，折點擠在左邊：y = sin(x)"
+    },
+    {
+        "name": "sin_16_even",
+        "title": "09 sin，16 顆，折點平均放：y = sin(x)"
+    },
+    {
         "name": "w_4_seed134",
         "title": "10+ W 形，一層：y = ||x|-1|（seed 134）"
     },
     {
-        "name": "w_2-2_seed132",
-        "title": "10+ W 形，兩層：y = ||x|-1|（seed 132）"
-    },
-    {
         "name": "w_2-2_seed25",
         "title": "10+ W 形，兩層：y = ||x|-1|（seed 25）"
+    },
+    {
+        "name": "w_2-2_seed132",
+        "title": "10+ W 形，兩層：y = ||x|-1|（seed 132）"
     }
 ]
