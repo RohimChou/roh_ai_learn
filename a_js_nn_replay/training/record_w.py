@@ -1,11 +1,14 @@
-"""兩層 ReLU 學 W 形: y = ||x| - 1|, 存成 data/w_seed<N>.json
+"""ReLU 學 W 形: y = ||x| - 1|, 幾層、每層幾顆都可以選, 存成 data/w_<每層顆數>_seed<N>.json
+
+兩層 2+2 顆長這樣:
 
     x ──┬─ n1 ─┬─╳─┬─ m1 ─┬── Σ ──→ ŷ
         └─ n2 ─┘   └─ m2 ─┘
         第一層       第二層
         折直線       把第一層折好的形狀再折一次
 
-用法: uv run a_js_nn_replay/training/record_w.py 132 25   # 後面放想試的 seed, 可以一次好幾個
+用法: uv run a_js_nn_replay/training/record_w.py 2+2 132 25   # 兩層各 2 顆, 後面放想試的 seed, 可以一次好幾個
+      uv run a_js_nn_replay/training/record_w.py 4 14         # 一層 4 顆
 """
 import random
 import sys
@@ -23,15 +26,6 @@ from training_recorder import TrainingRecorder
 
 EPOCHS = 2000
 LEARNING_RATE = 0.03
-
-# 每個 seed 的重點不同; 沒寫的 seed 網頁上就不顯示
-TAKEAWAYS = {
-    132: "第二層看不到 x，只看得到 n1、n2 折好的形狀，然後再折一次。"
-         "中間 x = 0 的尖角，就是 m2 自己折出來的。",
-    25: "跟 seed 132 只差在起點。n1、n2 都折在 x = 1，沒有人顧 x = −1；"
-        "左邊的資料讓 m1、m2 的門全關，只推得動 bias，所以補不回來。",
-}
-
 ANSWERS = [SimpleNamespace(key=x, val=abs(abs(x) - 1)) for x in np.arange(-2, 2.01, 0.25).tolist()]
 
 
@@ -44,31 +38,37 @@ def weighted_sum(neuron, inputs):
     return sum(weight * value for weight, value in zip(neuron.weights, inputs)) + neuron.bias
 
 
-def forward(x, layer1, layer2, out):
-    n = [relu(weighted_sum(neuron, [x])) for neuron in layer1]   # 第一層看 x
-    m = [relu(weighted_sum(neuron, n)) for neuron in layer2]     # 第二層看不到 x, 只看得到 n
-    return weighted_sum(out, m), n, m
+def forward(x, layers, out):
+    """回傳 ŷ 與每一站的值: values[0] 是 [x], values[1] 是第一層的輸出, values[2] 是第二層的輸出…"""
+    values = [[x]]
+    for layer in layers:
+        # 每一層只看得到前一站的值, 所以第二層看不到 x
+        values.append([relu(weighted_sum(neuron, values[-1])) for neuron in layer])
+    return weighted_sum(out, values[-1]), values
 
 
-def train_one(x, y, layer1, layer2, out):
+def train_one(x, y, layers, out):
     """拿一筆資料更新所有參數 (backprop)"""
-    y_hat, n, m = forward(x, layer1, layer2, out)
+    y_hat, values = forward(x, layers, out)
 
-    # 先從後往前, 算出每顆 neuron 要負多少責任 (全部算完才更新, 不然會用到改過的 weight)
+    # 從後往前, 算出每顆 neuron 要負多少責任 (全部算完才更新, 不然會用到改過的 weight)
     out_blame = y_hat - y
-    # m 的責任 = 後面的責任 × 連過去的 weight; 門關著 (輸出 0) 就沒有責任
-    m_blames = [out_blame * out.weights[j] if m[j] > 0 else 0.0 for j in range(len(layer2))]
-    # n 同時連到每一顆 m, 所以要把每一條線傳回來的責任加起來
-    n_blames = [
-        sum(m_blames[j] * layer2[j].weights[i] for j in range(len(layer2))) if n[i] > 0 else 0.0
-        for i in range(len(layer1))
-    ]
+    blames_by_layer = []
+    next_layer, next_blames = [out], [out_blame]
+    for layer, outputs in zip(reversed(layers), reversed(values)):
+        # 一顆會連到後一層的每一顆, 所以要把每條線傳回來的責任 (後面的責任 × 那條線的 weight) 加起來
+        # 門關著 (輸出 0) 就沒有責任
+        blames = [
+            sum(blame * neuron.weights[i] for neuron, blame in zip(next_layer, next_blames)) if outputs[i] > 0 else 0.0
+            for i in range(len(layer))
+        ]
+        blames_by_layer.insert(0, blames)
+        next_layer, next_blames = layer, blames
 
-    adjust(out, out_blame, m)
-    for neuron, blame in zip(layer2, m_blames):
-        adjust(neuron, blame, n)
-    for neuron, blame in zip(layer1, n_blames):
-        adjust(neuron, blame, [x])
+    adjust(out, out_blame, values[-1])
+    for layer, blames, inputs in zip(layers, blames_by_layer, values):
+        for neuron, blame in zip(layer, blames):
+            adjust(neuron, blame, inputs)
 
 
 def adjust(neuron, blame, inputs):
@@ -78,15 +78,60 @@ def adjust(neuron, blame, inputs):
     neuron.bias -= LEARNING_RATE * blame
 
 
-def mean_squared_error(network):
-    return np.mean([(forward(ans.key, *network)[0] - ans.val) ** 2 for ans in ANSWERS])
+def train_one_epoch(layers, out):
+    for ans in ANSWERS:
+        train_one(ans.key, ans.val, layers, out)
 
 
-def create_network(seed):
+def mean_squared_error(layers, out):
+    return np.mean([(forward(ans.key, layers, out)[0] - ans.val) ** 2 for ans in ANSWERS])
+
+
+def create_network(layer_sizes, seed):
+    """layer_sizes: 每層幾顆, 例: [2, 2] 是兩層各 2 顆, [4] 是一層 4 顆"""
     random.seed(seed)
-    layer1 = [Neuron(input_cnt=1) for _ in range(2)]
-    layer2 = [Neuron(input_cnt=2) for _ in range(2)]
-    return layer1, layer2, Neuron(input_cnt=2)
+    layers, input_cnt = [], 1
+    for size in layer_sizes:
+        layers.append([Neuron(input_cnt) for _ in range(size)])
+        input_cnt = size   # 這層有幾顆, 下一層就有幾個輸入
+    return layers, Neuron(input_cnt)
+
+
+# ---------- 以下是存檔給網頁用的 ----------
+
+# 每組 (每層顆數, seed) 的重點; 沒寫的, 網頁上就不顯示
+TAKEAWAYS = {
+    ("2+2", 132): "第二層看不到 x，只看得到 n1、n2 折好的形狀，然後再折一次。"
+                  "中間 x = 0 的尖角，就是 m2 自己折出來的。",
+    ("2+2", 25): "跟 seed 132 只差在起點。n1、n2 都折在 x = 1，沒有人顧 x = −1；"
+                 "左邊的資料讓 m1、m2 的門全關，只推得動 bias，所以補不回來。",
+    ("4", 134): "一層也學得會 W，只是每顆只能折一次，所以要 4 顆：n1、n2 顧 x = −1，n3 顧 0，n4 顧 1。"
+                "n3 的 output weight 是負的，才能把中間往下折。",
+}
+
+# 可展開的說明, W 的每份資料都放同一份。表格的數字由 count_w_seeds.py 跑出來
+NOTES = [
+    {
+        "title": "W 一定要兩層才學得會嗎？",
+        "body": [
+            "不用，一層也可以，而且這題一層反而更容易學會。",
+            {
+                "header": ["網路", "學會的 seed"],
+                "rows": [
+                    ["一層 3 顆", "0 / 150，顆數不夠"],
+                    ["一層 4 顆", "14 / 150"],
+                    ["一層 8 顆", "114 / 150"],
+                    ["兩層 2+2 顆", "1 / 150"],
+                ],
+            },
+            "為什麼一層要 4 顆：W 有三個折點，一層的每顆只能折一次，再多一顆調整兩端的斜率，4 顆剛好畫得出來。",
+            "為什麼兩層這麼難：2+2 顆也畫得出 W，但每顆都不能浪費，起點差一點就卡住。多放幾顆，學會的機會就高很多。",
+            "怎麼算的：每種網路各用 150 個 seed 當起點，訓練 2000 個 epoch，MSE 低於 0.001 就算學會。",
+        ],
+    },
+]
+
+LAYER_NAMES = {1: "一層", 2: "兩層", 3: "三層"}
 
 
 def should_record(epoch):
@@ -94,28 +139,35 @@ def should_record(epoch):
     return epoch <= 100 or epoch % 10 == 0
 
 
-def train_and_record(seed):
-    network = create_network(seed)
-    layer1, layer2, out = network
-    recorder = TrainingRecorder(f"W 形 y = ||x|-1|，兩層（seed {seed}）", ANSWERS, TAKEAWAYS.get(seed, ""))
+def train_and_record(shape, seed):
+    """shape: 每層顆數, 用 + 分開。例: 2+2 是兩層各 2 顆, 4 是一層 4 顆"""
+    layer_sizes = [int(size) for size in shape.split("+")]
+    layers, out = create_network(layer_sizes, seed)
+    recorder = TrainingRecorder(
+        f"W 形 y = ||x|-1|，{LAYER_NAMES.get(len(layers), f'{len(layers)} 層')}（seed {seed}）",
+        ANSWERS,
+        takeaway=TAKEAWAYS.get((shape, seed), ""),
+        notes=NOTES,
+    )
 
     def record(epoch):
         recorder.record(
             epoch=epoch,
-            layers=[[(neuron.weights, neuron.bias) for neuron in layer] for layer in (layer1, layer2)],
+            layers=[[(neuron.weights, neuron.bias) for neuron in layer] for layer in layers],
             output=(out.weights, out.bias),
-            loss=mean_squared_error(network),
+            loss=mean_squared_error(layers, out),
         )
 
     record(0)   # 訓練前
     for epoch in range(1, EPOCHS + 1):
-        for ans in ANSWERS:
-            train_one(ans.key, ans.val, *network)
+        train_one_epoch(layers, out)
         if should_record(epoch):
             record(epoch)
-    recorder.save(f"w_seed{seed}")
+    recorder.save(f"w_{shape.replace('+', '-')}_seed{seed}")
 
 
 if __name__ == "__main__":
-    for seed in sys.argv[1:] or ["132"]:   # 沒給 seed 就用學得會的 132
-        train_and_record(int(seed))
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)   # 參數不夠就印出上面的用法
+    for seed in sys.argv[2:]:
+        train_and_record(sys.argv[1], int(seed))

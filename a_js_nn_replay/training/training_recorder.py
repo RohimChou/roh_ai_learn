@@ -21,10 +21,15 @@ class TrainingRecorder:
         recorder.save("abs_v")                          # 存成 data/abs_v.json
     """
 
-    def __init__(self, title, answers, takeaway=""):
-        """takeaway: 這題的重點, 顯示在右圖上方。約 70 個字以內才放得進兩行, 可以不寫"""
+    def __init__(self, title, answers, takeaway="", notes=()):
+        """takeaway 與 notes 都可以不寫
+
+        takeaway: 這題的重點, 顯示在右圖上方。約 70 個字以內才放得進兩行
+        notes: 較長的說明, 顯示在網頁最下面, 點開才看得到。格式看 data/README.md 的「說明」
+        """
         self.title = title
         self.takeaway = takeaway
+        self.notes = list(notes)
         # float(): numpy 的數字不能直接寫進 JSON
         self.samples = [{"x": float(ans.key), "y": float(ans.val)} for ans in answers]
         self.frames = []
@@ -46,7 +51,13 @@ class TrainingRecorder:
     def save(self, name):
         """存成 data/<name>.json, 並更新清單, 網頁的下拉選單就會出現這個練習"""
         path = DATA_DIR / f"{name}.json"
-        content = {"title": self.title, "takeaway": self.takeaway, "samples": self.samples, "frames": self.frames}
+        content = {
+            "title": self.title,
+            "takeaway": self.takeaway,
+            "notes": self.notes,
+            "samples": self.samples,
+            "frames": self.frames,
+        }
         path.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"saved {len(self.frames)} frames -> {path}")
         update_index()

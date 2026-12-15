@@ -12,11 +12,15 @@
         "title": "自由落體 y = 4.9x²（seed 8）"
     },
     {
-        "name": "w_seed132",
+        "name": "w_2-2_seed132",
         "title": "W 形 y = ||x|-1|，兩層（seed 132）"
     },
     {
-        "name": "w_seed25",
+        "name": "w_2-2_seed25",
         "title": "W 形 y = ||x|-1|，兩層（seed 25）"
+    },
+    {
+        "name": "w_4_seed134",
+        "title": "W 形 y = ||x|-1|，一層（seed 134）"
     }
 ]
