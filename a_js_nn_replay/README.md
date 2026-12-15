@@ -26,6 +26,7 @@ python3 a_js_nn_replay/serve.py
 | 04 多項式，step size 0.056 | step size 只大一點點，就發散了 | 同上 |
 | 05 V 形，2 顆 ReLU | 兩顆各管一邊 | `26_05_abs` |
 | 06 碗，4 顆 ReLU | 四段折線怎麼拼成碗 | `26_06_abs_bowl` |
+| 07 倒 V，2 顆 ReLU | 有學 output weight，負的 output weight 把 V 翻過來 | `26_07_abs_down` |
 | 07+ 自由落體 seed 3 | 起點不好，三顆全死（dead ReLU），只剩 bias 在學 | `26_07plus_freefall` |
 | 07+ 自由落體 seed 8 | 有學 output weight，右邊的線會變粗 | 同上 |
 | 10+ W 形，一層 seed 134 | 一層 4 顆也學得會 W，跟兩層的對照著看 | `26_10plus_w` |
@@ -70,7 +71,7 @@ JSON 的欄位與範例寫在 [data/README.md](data/README.md)。
    sys.path.append(str(Path(__file__).resolve().parents[1]))
    ```
 
-2. 訓練時呼叫 `record()`，最後呼叫 `save("名稱")`。照著最像的那題抄：沒有 ReLU 看 `26_01_solve2x`，有 ReLU 看 `26_06_abs_bowl`，有學 output weight 看 `26_07plus_freefall`。
+2. 訓練時呼叫 `record()`，最後呼叫 `save("名稱")`。照著最像的那題抄：沒有 ReLU 看 `26_01_solve2x`，有 ReLU 看 `26_06_abs_bowl`，有學 output weight 看 `26_07_abs_down`。
    記錯的話 `record()` 會直接報錯，告訴你是第幾個 epoch。例如把 n1 的 bias 寫成 n2 的，MSE 就會對不上。
 
 3. 標題前面要加編號，例如 `"07 倒 V"`，選單才會排在對的位置。

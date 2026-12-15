@@ -21,14 +21,14 @@
 
 `a_js_nn_replay/` 可以把訓練過程重播成網頁：每顆 neuron 折成什麼形狀、誰死掉、ŷ 怎麼加出來。打開方式看它的 README。
 
-01～06 都有，另外有兩題選看的：自由落體（`26_07plus_freefall`）和 W 形（`26_10plus_w`）。選單照學習順序排，之後的題目做完再加進去。它只拿來看，**看過重播不算完成練習**。
+01～07 都有，另外有兩題選看的：自由落體（`26_07plus_freefall`）和 W 形（`26_10plus_w`）。選單照學習順序排，之後的題目做完再加進去。它只拿來看，**看過重播不算完成練習**。
 
 ## 接下來的順序
 
 | 順序 | 練習 | 新觀念 | 完成證據 |
 | :-- | :-- | :-- | :-- |
-| 07A | 固定 `relu(x),relu(-x)`，學 `-abs(x)` | output weight 可以為負 | weight 約 -1，內插最大誤差 < 0.05 |
-| 07B | 同一倒 V，放開 hidden | chain rule 多乘 output weight | 手算與七參數有限差分吻合，內插達標 |
+| 07A（跳過） | 固定 `relu(x),relu(-x)`，學 `-abs(x)` | output weight 可以為負 | weight 約 -1，內插最大誤差 < 0.05 |
+| 07B（已寫好） | 同一倒 V，放開 hidden，`26_07_abs_down` | chain rule 多乘 output weight | 手算與七參數有限差分吻合，內插達標 |
 | 08 | 同一題改為 N 顆 | list / array 管理參數 | 兩顆時 forward 與單步更新一致；換數量不用複製更新式 |
 | 09 | sin：固定折點 → 學折點 | 從手設 feature 到學 feature | 比較直線與折線的 validation MSE，分開看外推 |
 | 10 | 少量帶雜訊的 sin | 過擬合、validation、early stopping | train/validation 曲線與未調參的 test 結果 |
@@ -36,11 +36,13 @@
 | 11 | 手寫版對照 PyTorch | tensor 與 autograd | 同資料、同參數的 forward / gradient 吻合 |
 | 12 | 二元分類 → XOR | sigmoid、cross entropy、決策邊界 | 先解線性可分題，再用 hidden 解 XOR，畫平面輸出 |
 
-未來階段均為待做。Python／AI 練習固定在 `0_clean`；使用者表示 OK 後，直接在 `a_js_nn_replay/training/` 建立 `26_xx_topic` 快照並驗證，保留練習區。每篇練習筆記末尾附完整 source 或實際入口與支援檔路徑，並隨歸檔更新。此流程不套用到其他學習主題。
+07A、07B 以外的階段均為待做。2026-12-16 起，練習由 AI 直接寫在 `a_js_nn_replay/training/26_xx_topic/` 並驗證，使用者讀程式和看重播；`0_clean` 留給使用者自己練習。每篇練習筆記末尾附完整 source 或實際入口與支援檔路徑，並隨歸檔更新。此流程不套用到其他學習主題。
 
 ## 練倒 V：拆開新增概念
 
-### 固定 hidden，只學 output
+### 固定 hidden，只學 output（07A，2026-12-16 使用者決定跳過）
+
+跳過的理由：它跟 04 是同一件事，形狀先固定好，只學每個形狀要乘多少。
 
 - 訓練 `x=-3..3`、間隔 0.5，答案 `-abs(x)`。
 - hidden 固定 `relu(x),relu(-x)`，兩個 output weight 與 bias 從 0 開始。

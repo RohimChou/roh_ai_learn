@@ -1,18 +1,18 @@
-# 接續點：06 四顆 ReLU 的碗 → 07 倒 V 的 output weight
+# 接續點：07 倒 V 的 output weight → 08 管理 N 顆
 
-更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔，07 倒 V 尚未實作。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
+更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔。07B 倒 V 已寫在 `a_js_nn_replay/training/26_07_abs_down`。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
 
 ## 目前實際狀態
 
 - `0_clean/main.py` 尚無訓練內容；活動目錄沒有 `model.py`、`plot.py`，不要誤當成碗題完整程式。
 - `a_js_nn_replay/training/26_06_abs_bowl/main.py`：四顆 ReLU + output bias，學 `abs(x+2)+abs(x)+abs(x-2)`；21 筆資料，step size 0.05，500 epoch。
-- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題在 `0_clean` 實作，先做純數值的 07A 即可。
+- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題是 08。
 - 舊計畫提到的 `main_multi.py`、`main.py.bk260825` 與 sin 筆記，目前指定位置都不存在；後續依現有基礎重建。
 - abs 的 C 組與延伸題沒有完成證據，保留作選做回顧，不阻擋前進。
 
 ## 2026-12-16：做了重播工具，順便聊過的觀念
 
-進度沒有往前，下一題仍是 07A。這次新增 `a_js_nn_replay/`，可以把訓練過程重播成網頁。裡面的自由落體是從已退役的 `5_1_freefall_hidden` 複製過去的，只是選看，不代表那題回到主線。
+使用者決定跳過 07A（跟 04 是同一件事）。這次新增 `a_js_nn_replay/`，可以把訓練過程重播成網頁。裡面的自由落體是從已退役的 `5_1_freefall_hidden` 複製過去的，只是選看，不代表那題回到主線。
 
 以下是對話中解釋過的，使用者還沒有自己手算或寫過：
 
@@ -36,13 +36,31 @@
 
 折點約 `-2.1759,0.2204,-2.2416,2.1251`。目前不是精確擬合；能解釋折點、門與殘差，就可以往下走。loss 停滯本身不能證明 local minimum。
 
+## 07B 的驗證
+
+2026-12-16 執行 `26_07_abs_down/main.py`，step size 0.05、200 epoch：
+
+| 項目 | 結果 |
+| :-- | :-- |
+| 訓練 MSE | 小於 0.000001 |
+| 內插最大絕對誤差 | 0.0006（門檻 0.05） |
+| 外推 `-5,5` 最大絕對誤差 | 0.0014 |
+| 七參數對照有限差分 | `check_gradients.py` 在 `x=2`、`x=-1.5` 全部一致 |
+| 忘了乘 output weight 的話 | 第 1 個 epoch 起 hidden 就往反方向走，兩顆都壞掉，MSE 卡在 0.89 |
+
+程式是 AI 依使用者要求直接寫的。使用者還沒表示看懂，不要當成已經學會。
+
 ## 下一次直接做
+
+做 08：同一題倒 V 改用 list 管理 N 顆，設定看 `EXERCISES.md`「管理 N 顆」。兩顆時，每一步都要跟 `26_07_abs_down` 算出一樣的數字。
+
+以下是 07 原本的計畫，留作對照。
 
 先讀 wiki `00 從手寫 ReLU 到現代神經網路 — 學習脈絡`，回顧模型限制與本階要新增的 output weight。
 
 1. 讀 wiki `06 多顆 ReLU — 從 V 到碗`，代入精確參數確認表示能力，作為收尾。
-2. 做 07A `y=-abs(x)`：固定 hidden 為 `relu(x),relu(-x)`，只學兩個 output weight 與 output bias。三個參數從 0 開始，step size 先試 0.01、1000 epoch。
-3. 做 07B，放開 hidden：hidden weight `1,-1`、hidden bias `0,0`、output weight `-0.5,-0.5`、output bias `0`。先手算一筆，再對七參數做有限差分。
+2. 07A 跳過，沒有實作。
+3. 做 07B `y=-abs(x)`，兩顆 ReLU，hidden 和 output weight 一起學。起點：hidden weight `1,-1`、hidden bias `0,0`、output weight `-0.5,-0.5`、output bias `0`。先手算一筆，再對七參數做有限差分。
 4. 內插驗證 `-2.75,-1.25,0.25,2.25`，最大絕對誤差 < 0.05；外推 `-5,5` 另記。這是本題教學門檻。
 
 5. 想看 07 的重播，就在 `main.py` 裡用 `TrainingRecorder` 記錄，標題前面加 `07`，選單就會排在 06 後面。做法在 `a_js_nn_replay/README.md`「加一個新練習」。
@@ -52,6 +70,7 @@
 ## 協作規則
 
 - 預設直接回答；使用者明確開啟引導教學時才改成一題一問。
+- 2026-12-16 起，使用者要求 AI 直接用現有練習的風格寫好程式，不用先出題讓他手算。寫在 `a_js_nn_replay/training/26_xx_topic/`，附上重播，再挑關鍵幾行解釋。
 - 唯一現行路線是 `0_clean` → `26_*`，不引用退役練習。
 - 未完成練習不能勾完成；建議設定不等於已驗證結果。
-- 保存 staged 與未提交工作。Python／AI 練習固定在 `0_clean`；使用者表示 OK 後直接在 `a_js_nn_replay/training/` 建立 `26_xx_topic` 快照，不再重問歸檔授權。保留 `0_clean`，除非使用者要求重設；不覆蓋既有快照。每篇練習筆記末尾放完整 source 或實際入口與支援檔路徑。
+- 保存 staged 與未提交工作。使用者自己在 `0_clean` 寫的練習，他表示 OK 後直接在 `a_js_nn_replay/training/` 建立 `26_xx_topic` 快照，不再重問歸檔授權。保留 `0_clean`，除非使用者要求重設；不覆蓋既有快照。每篇練習筆記末尾放完整 source 或實際入口與支援檔路徑。
