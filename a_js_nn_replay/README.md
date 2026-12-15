@@ -10,7 +10,7 @@
 ## 打開網頁
 
 ```bash
-python3 -m http.server 8000 --directory a_js_nn_replay
+python3 a_js_nn_replay/serve.py
 ```
 
 瀏覽器打開 <http://localhost:8000>，用右上角的「練習」選單切換。選單照學習順序排，編號跟 `EXERCISES.md` 一樣，`+` 是選看的：
@@ -20,7 +20,10 @@ python3 -m http.server 8000 --directory a_js_nn_replay
 | 01 一顆 neuron | weight 從 0 學到 2 | `26_01_solve2x` |
 | 02 兩個輸入 | 兩個 weight 各學各的 | `26_02_two_inputs` |
 | 03 平方特徵 | 先把 x 平方，一顆 neuron 也畫得出曲線 | `26_03_x_squared` |
-| 04 多項式 | step size 太接近發散，MSE 會上下震盪 | `26_04_polynomial` |
+| 04 多項式，step size 0.001 | step size 太小，學得很慢 | `26_04_polynomial` |
+| 04 多項式，step size 0.02 | step size 剛好，很快就學會 | 同上 |
+| 04 多項式，step size 0.05515 | step size 在發散邊緣，MSE 會上下震盪 | 同上 |
+| 04 多項式，step size 0.056 | step size 只大一點點，就發散了 | 同上 |
 | 05 V 形，2 顆 ReLU | 兩顆各管一邊 | `26_05_abs` |
 | 06 碗，4 顆 ReLU | 四段折線怎麼拼成碗 | `26_06_abs_bowl` |
 | 07+ 自由落體 seed 3 | 起點不好，三顆全死（dead ReLU），只剩 bias 在學 | `26_07plus_freefall` |
@@ -35,7 +38,8 @@ python3 -m http.server 8000 --directory a_js_nn_replay
 
 | 狀況 | 原因與做法 |
 | :-- | :-- |
-| 改完 JS 後，畫面停在「載入中」 | 瀏覽器混用了新舊 JS。按 `Cmd+Shift+R`（Windows 按 `Ctrl+Shift+R`）重新抓 |
+| 畫面停在「載入中」 | 瀏覽器混用了新舊 JS。用上面的 `serve.py` 開就不會發生；之前用別的方式開過的話，按一次 `Cmd+Shift+R`（Windows 按 `Ctrl+Shift+R`） |
+| `serve.py` 說 port 8000 已經有 server 在跑 | 先到開它的終端機按 `Ctrl+C`，再執行一次 |
 | 直接點兩下 `index.html`，畫面停在「載入中」 | 瀏覽器不允許這樣讀取 JS 和 JSON。要用上面的指令打開 |
 | 沒有網路 | 網頁要上網下載 D3，連上網路再試 |
 
@@ -67,6 +71,8 @@ JSON 的欄位與範例寫在 [data/README.md](data/README.md)。
    ```
 
 2. 訓練時呼叫 `record()`，最後呼叫 `save("名稱")`。照著最像的那題抄：沒有 ReLU 看 `26_01_solve2x`，有 ReLU 看 `26_06_abs_bowl`，有學 output weight 看 `26_07plus_freefall`。
+   記錯的話 `record()` 會直接報錯，告訴你是第幾個 epoch。例如把 n1 的 bias 寫成 n2 的，MSE 就會對不上。
+
 3. 標題前面要加編號，例如 `"07 倒 V"`，選單才會排在對的位置。
 4. 重新整理網頁，從「練習」選單選它。
 
@@ -100,6 +106,7 @@ JS 不用改，選單也會自動更新。
 
 ```bash
 uv run a_js_nn_replay/training/26_06_abs_bowl/main.py
+uv run a_js_nn_replay/training/26_04_polynomial/main.py 0.02    # 後面放想試的 step size，不寫就是 0.05515
 uv run a_js_nn_replay/training/26_07plus_freefall/main.py 3       # 後面放想試的 seed，不寫就是 8
 uv run a_js_nn_replay/training/26_10plus_w/main.py 2+2 132 25     # 2+2 = 兩層各 2 顆，後面放 seed
 uv run a_js_nn_replay/training/26_10plus_w/main.py 4 134          # 4 = 一層 4 顆
