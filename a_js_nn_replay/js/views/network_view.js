@@ -1,0 +1,277 @@
+// 左圖: x → 第一層 → (第二層 → …) → 加總 Σ → ŷ, 幾層都能畫
+import * as d3 from "d3";
+import { breakpointsByLayer, deadNeurons, foldX, foldsOfLine, layerOutputs, predict } from "../model.js";
+import {
+    formatAnswer,
+    formatCompact,
+    formatFirstLayerNeuron,
+    formatMultiplier,
+    formatNumber,
+    formatWeightedSum,
+    neuronName,
+} from "../format.js";
+import { addSignGradient, signClass } from "../sign_color.js";
+import { maxContribution, maxOutputByLayer, maxWeight, nearestSampleIndex, stageSizes, xDomainOf } from "../scales.js";
+
+const MIN_ROW_HEIGHT = 132;   // 一顆 neuron 至少要佔的高度 (小圖 + 上下文字)
+const TILE_HEIGHT = 80;
+const CIRCLE_RADIUS = 24;   // x、Σ、ŷ 三個圈一樣大, 要放得下 "16.53"
+const INPUT_X = 36;
+const MAX_INPUTS_IN_FORMULA = 2;   // 第二層以後, 輸入超過這個數量公式會太長, 只寫摘要
+
+/** 左右方向的排版: 每層小圖的左緣、小圖寬度、Σ 與 ŷ 的位置 */
+function horizontalLayout(layerCount, width) {
+    if (layerCount === 1) {
+        return { tileXs: [180], tileWidth: 240, sumX: 568, predictX: 684 };
+    }
+    const tileXs = d3.range(layerCount).map((layerIndex) => 110 + layerIndex * 330);
+    return { tileXs, tileWidth: 200, sumX: width - 130, predictX: width - 36 };
+}
+
+export function createNetworkView(container, trainingHistory, { onHover, onLeave }) {
+    const { samples, frames } = trainingHistory;
+    const layerSizes = frames[0].layers.map((layer) => layer.length);
+    const lastLayerIndex = layerSizes.length - 1;
+
+    const stage = stageSizes(layerSizes.length).network;
+    const { tileXs, tileWidth, sumX, predictX } = horizontalLayout(layerSizes.length, stage.width);
+    // 顆數少就平均分配高度, 顆數多就把圖拉高
+    const height = Math.max(stage.height, d3.max(layerSizes) * MIN_ROW_HEIGHT);
+    const centerY = height / 2;
+
+    // 把每一層的 neuron 攤平成一個清單, 一顆對應一張小圖
+    const neurons = layerSizes.flatMap((size, layerIndex) =>
+        d3.range(size).map((neuronIndex) => ({
+            layerIndex,
+            neuronIndex,
+            name: neuronName(layerIndex, neuronIndex),
+            left: tileXs[layerIndex],
+            centerY: (height / size) * (neuronIndex + 0.5),
+        }))
+    );
+    const neuronsIn = (layerIndex) => neurons.filter((neuron) => neuron.layerIndex === layerIndex);
+
+    // 所有連線。source 是 null 代表從 x 出來, target 是 null 代表送進 Σ
+    const links = [
+        ...neuronsIn(0).map((target) => ({ source: null, target })),
+        ...neurons.flatMap((source) => {
+            const targets = source.layerIndex === lastLayerIndex ? [null] : neuronsIn(source.layerIndex + 1);
+            return targets.map((target) => ({ source, target }));
+        }),
+    ];
+
+    // 同一層的小圖共用一組刻度, 高矮才能互相比較
+    const xDomain = xDomainOf(trainingHistory);
+    const xScale = d3.scaleLinear(xDomain, [0, tileWidth]);
+    const yScales = maxOutputByLayer(trainingHistory).map((max) =>
+        d3.scaleLinear([0, max || 1], [TILE_HEIGHT - 8, 6])
+    );
+
+    // 線的粗細: 用整段訓練裡最大的值當最粗, 播放時粗細才有可比性
+    const weightThickness = d3.scaleLinear([0, maxWeight(trainingHistory)], [1, 12]);
+    const contributionThickness = d3.scaleLinear([0, maxContribution(trainingHistory) || 1], [1, 12]);
+
+    const svg = d3.select(container).append("svg").attr("viewBox", [0, 0, stage.width, height]);
+    const signColor = addSignGradient(svg, "neuron-gradient", yScales[0]);   // 每層的 0 都在同樣高度, 共用一個漸層
+
+    // ---------- 連線 (先畫, 才會被方塊蓋在下面) ----------
+    const linkPath = d3.linkHorizontal();
+    const linkLines = svg
+        .append("g")
+        .selectAll("path")
+        .data(links)
+        .join("path")
+        .attr("d", ({ source, target }) =>
+            linkPath({
+                source: source === null ? [INPUT_X, centerY] : [source.left + tileWidth, source.centerY],
+                target: target === null ? [sumX, centerY] : [target.left, target.centerY],
+            })
+        );
+    svg.append("line")
+        .attr("class", "crosshair")
+        .attr("x1", sumX)
+        .attr("x2", predictX)
+        .attr("y1", centerY)
+        .attr("y2", centerY);
+
+    // 送進 Σ 的線旁邊寫 output weight, 例: "× −0.58"; 指著資料時後面接乘完的答案, 例: "× −0.58 = −1.56"
+    // 往下彎的線寫在上方、往上彎的線寫在下方, 字才不會被線切過去
+    const outputWeightLabels = svg
+        .append("g")
+        .selectAll("text")
+        .data(neuronsIn(lastLayerIndex))
+        .join("text")
+        .attr("class", "link-label")
+        .attr("x", (neuron) => neuron.left + tileWidth + 8)
+        .attr("y", (neuron) => neuron.centerY + (neuron.centerY <= centerY ? -12 : 22));
+    const multipliers = outputWeightLabels.append("tspan");
+    const multipliedAnswers = outputWeightLabels.append("tspan").attr("class", "answer-text").attr("dx", 4);
+
+    // ---------- 輸入 x、加總 Σ、ŷ ----------
+    const inputLabel = drawCircleNode(INPUT_X, "x");
+    drawCircleNode(sumX, "Σ");
+    const predictLabel = drawCircleNode(predictX, "?");
+    svg.append("text")
+        .attr("x", predictX)
+        .attr("y", centerY - CIRCLE_RADIUS - 10)
+        .attr("text-anchor", "middle")
+        .text("ŷ");
+    const outputBiasLabel = svg
+        .append("text")
+        .attr("x", sumX)
+        .attr("y", centerY + CIRCLE_RADIUS + 18)
+        .attr("text-anchor", "middle");
+
+    function drawCircleNode(x, text) {
+        svg.append("circle").attr("class", "node").attr("cx", x).attr("cy", centerY).attr("r", CIRCLE_RADIUS);
+        return svg
+            .append("text")
+            .attr("class", "strong circle-text")
+            .attr("x", x)
+            .attr("y", centerY)
+            .attr("dy", "0.35em")
+            .attr("text-anchor", "middle")
+            .text(text);
+    }
+
+    // ---------- 每顆 neuron 一張小圖 ----------
+    const tiles = svg
+        .append("g")
+        .selectAll("g")
+        .data(neurons)
+        .join("g")
+        .attr("class", "neuron")
+        .classed("small-text", layerSizes.length > 1)   // 兩層以上公式較長、小圖又窄, 字小一點才放得下
+        .attr("transform", (neuron) => `translate(${neuron.left}, ${neuron.centerY - TILE_HEIGHT / 2})`)
+        .on("pointermove", function (event, { layerIndex, neuronIndex }) {
+            onHover({
+                sampleIndex: nearestSampleIndex(event, this, xScale, samples),
+                neuron: { layerIndex, neuronIndex },
+            });
+        })
+        .on("pointerleave", onLeave);
+
+    tiles.append("rect").attr("class", "node").attr("width", tileWidth).attr("height", TILE_HEIGHT).attr("rx", 8);
+    const areas = tiles.append("path").attr("class", "curve-area").attr("fill", signColor);
+    const curves = tiles.append("path").attr("class", "curve").attr("stroke", signColor);
+    const crosshairs = tiles.append("line").attr("class", "crosshair").attr("y1", 0).attr("y2", TILE_HEIGHT);
+    const markers = tiles.append("circle").attr("class", "marker").attr("r", 5);
+
+    // 上方寫這顆的公式 (指著資料時後面接答案); 下方左邊寫狀態, 右邊寫折點
+    const formulas = tiles
+        .append("text")
+        .attr("class", "strong formula-label")
+        .attr("y", -8);
+    const statusMarks = tiles.append("text").attr("y", TILE_HEIGHT + 16);
+    const footnotes = tiles.append("text").attr("x", tileWidth).attr("y", TILE_HEIGHT + 16).attr("text-anchor", "end");
+
+    const drawLine = (points, yScale) => d3.line(([x]) => xScale(x), ([, y]) => yScale(y))(points);
+    const drawArea = (points, yScale) => d3.area(([x]) => xScale(x), yScale(0), ([, y]) => yScale(y))(points);
+
+    /** 這顆的公式, 例: "n1 = relu(0.92x − 0.55)"、"m1 = relu(1.24·n1 + 0.71·n2 − 0.92)" */
+    function describeFormula(frame, { layerIndex, neuronIndex, name }) {
+        const neuron = frame.layers[layerIndex][neuronIndex];
+        if (layerIndex === 0) {
+            return `${name} = ${formatFirstLayerNeuron(neuron)}`;
+        }
+        const inputNames = neuronsIn(layerIndex - 1).map((input) => input.name);
+        if (inputNames.length > MAX_INPUTS_IN_FORMULA) {
+            return `${name} = relu(${inputNames[0]}~${inputNames.at(-1)} 加權加總)`;
+        }
+        return `${name} = relu(${formatWeightedSum(neuron, inputNames)})`;
+    }
+
+    /** 折點在哪。第一層只有一個, 第二層以後可能有好幾個 */
+    function describeFolds(frame, { layerIndex, neuronIndex }, points) {
+        if (layerIndex === 0) {
+            // 就算在圖外也寫出來, 例: 死掉的 neuron 折點跑到多遠
+            const fold = foldX(frame.layers[0][neuronIndex]);
+            return fold === null ? "沒有折點" : `折點 x = ${formatNumber(fold)}`;
+        }
+        // 兩個折點很近時, 寫出來會是同一個數字, 只寫一次
+        const folds = new Set(foldsOfLine(points).map(formatCompact));
+        if (folds.size === 0) return "沒有折點";
+        // 位置只夠寫三個, 再多就只寫數量
+        return folds.size > 3 ? `${folds.size} 個折點` : `折點 ${[...folds].join("、")}`;
+    }
+
+    return {
+        render({ frame, sample, focusedNeuron }) {
+            // ---------- 先把這一格要用的數字算好 ----------
+            const dead = deadNeurons(frame, samples);
+            const isDead = ({ layerIndex, neuronIndex }) => dead[layerIndex][neuronIndex];
+
+            // 指著某筆資料時, 每顆 neuron 當下的輸出; 門關著 (輸出 0) 的變淡: 這筆資料不會更新到它
+            const outputsNow = sample === null ? null : layerOutputs(frame, sample.x);
+            const outputOf = ({ layerIndex, neuronIndex }) => outputsNow[layerIndex][neuronIndex];
+            const isGateClosed = (neuron) => sample !== null && outputOf(neuron) === 0;
+
+            const xsByLayer = breakpointsByLayer(frame, xDomain);
+            const pointsOf = ({ layerIndex, neuronIndex }) =>
+                xsByLayer[layerIndex].map((x) => [x, layerOutputs(frame, x)[layerIndex][neuronIndex]]);
+
+            // ---------- 連線 ----------
+            const weightOf = ({ source, target }) => {
+                const receiver = target === null ? frame.output : frame.layers[target.layerIndex][target.neuronIndex];
+                return receiver.weights[source === null ? 0 : source.neuronIndex];
+            };
+            // x 出來的線永遠看 weight; 其他的線在指著某個 x 時改看貢獻, 粗細才會跟下面算式的數字一致
+            const showsContribution = ({ source }) => sample !== null && source !== null;
+            const valueOf = (link) => weightOf(link) * (showsContribution(link) ? outputOf(link.source) : 1);
+            // 兩端只要有一顆死了, 這條線就沒有作用
+            const isDeadLink = ({ source, target }) => [source, target].some((end) => end !== null && isDead(end));
+
+            linkLines
+                .attr("class", (link) => `link ${isDeadLink(link) ? "dead" : signClass(valueOf(link))}`)
+                .attr("stroke-width", (link) => {
+                    if (isDeadLink(link)) return 1.5;
+                    const thickness = showsContribution(link) ? contributionThickness : weightThickness;
+                    return thickness(Math.abs(valueOf(link)));
+                })
+                // 收的那顆門關著, 送過去也沒用, 變淡
+                .classed("faded", (link) => !isDeadLink(link) && link.target !== null && isGateClosed(link.target));
+
+            // ---------- 小圖 ----------
+            areas.attr("d", (neuron) => drawArea(pointsOf(neuron), yScales[neuron.layerIndex]));
+            curves
+                .attr("d", (neuron) => drawLine(pointsOf(neuron), yScales[neuron.layerIndex]))
+                .classed("faded", isGateClosed);
+            tiles.classed(
+                "focused",
+                ({ layerIndex, neuronIndex }) =>
+                    focusedNeuron?.layerIndex === layerIndex && focusedNeuron?.neuronIndex === neuronIndex
+            );
+
+            formulas.text((neuron) => {
+                const formula = describeFormula(frame, neuron);
+                return sample === null ? formula : `${formula} ${formatAnswer(outputOf(neuron))}`;
+            });
+            statusMarks.text((neuron) => {
+                if (isDead(neuron)) return "死了";
+                return isGateClosed(neuron) ? "門關著" : "";
+            });
+            footnotes.text((neuron) => describeFolds(frame, neuron, pointsOf(neuron)));
+            multipliers.text(({ neuronIndex }) => formatMultiplier(frame.output.weights[neuronIndex]));
+            multipliedAnswers.text((neuron) => {
+                const weight = frame.output.weights[neuron.neuronIndex];
+                // 乘 1 等於沒乘, 答案跟小圖上面寫的一樣, 不重複寫
+                return sample === null || weight === 1 ? "" : formatAnswer(outputOf(neuron) * weight);
+            });
+
+            // ---------- 圈圈 ----------
+            inputLabel.text(sample === null ? "x" : formatCompact(sample.x));
+            // 沒指定 x 就沒有單一的 ŷ, 顯示 "?"
+            predictLabel.text(sample === null ? "?" : formatNumber(predict(frame, sample.x)));
+            outputBiasLabel.text(`bias ${formatNumber(frame.output.bias)}`);
+
+            crosshairs.attr("visibility", sample === null ? "hidden" : "visible");
+            markers.attr("visibility", sample === null ? "hidden" : "visible");
+            if (sample !== null) {
+                crosshairs.attr("x1", xScale(sample.x)).attr("x2", xScale(sample.x));
+                markers
+                    .attr("cx", xScale(sample.x))
+                    .attr("cy", (neuron) => yScales[neuron.layerIndex](outputOf(neuron)));
+            }
+        },
+    };
+}

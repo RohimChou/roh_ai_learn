@@ -1,0 +1,52 @@
+// 左圖上方的表格: 一列 x、一列 y (真實答案)、一列 ŷ (唸 y hat, 模型預測的 y)
+// 滑鼠指到哪一欄, 那一欄就反白, 所有圖也切到那一筆
+import { predict } from "../model.js";
+import { formatCompact, formatNumber } from "../format.js";
+
+const DENSE_COLUMNS = 10;   // 超過這個欄數就算擠, 預測值只留一位小數才放得下
+
+export function createSamplesView(element, trainingHistory, { onHover, onLeave }) {
+    const { samples } = trainingHistory;
+    const isDense = samples.length > DENSE_COLUMNS;
+
+    const table = document.createElement("table");
+    table.className = isDense ? "samples dense" : "samples";
+    table.style.setProperty("--columns", samples.length);   // 給 CSS 算表格寬度
+
+    // 前兩列整段訓練都不變, 先填好; 預測值每個 epoch 都不同, 在 render 裡填
+    const xCells = addRow("x", "輸入", (sample) => formatCompact(sample.x));
+    const yCells = addRow("y", "真實答案", (sample) => formatCompact(sample.y));
+    const predictCells = addRow("ŷ", "模型預測的 y", () => "");
+    element.replaceChildren(table);
+
+    // 離開整張表才清掉, 在欄位之間移動時畫面才不會閃
+    table.addEventListener("pointerleave", onLeave);
+
+    /** description: 滑鼠停在符號上時顯示的說明 */
+    function addRow(symbol, description, textOf) {
+        const row = table.insertRow();
+        const header = document.createElement("th");
+        header.scope = "row";
+        header.textContent = symbol;
+        header.title = description;
+        row.append(header);
+
+        return samples.map((sample, sampleIndex) => {
+            const cell = row.insertCell();
+            cell.textContent = textOf(sample);
+            cell.addEventListener("pointerenter", () => onHover({ sampleIndex, neuron: null }));
+            return cell;
+        });
+    }
+
+    return {
+        render({ frame, hoveredSampleIndex }) {
+            predictCells.forEach((cell, index) => {
+                cell.textContent = formatNumber(predict(frame, samples[index].x), isDense ? 1 : 2);
+            });
+            [xCells, yCells, predictCells].forEach((cells) =>
+                cells.forEach((cell, index) => cell.classList.toggle("active", index === hoveredSampleIndex))
+            );
+        },
+    };
+}

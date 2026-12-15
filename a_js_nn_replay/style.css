@@ -1,0 +1,518 @@
+/* 顏色只在這裡定義, 其他地方一律用 var(--名稱) */
+:root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface: #ffffff;
+    --ink: #191919;
+    --ink-soft: #666666;
+    --grid: #e7e7e7;
+    --positive: #257de0;
+    --negative: #f47230;
+    --zero: #a8a8a8;
+    --accent: #183d4e;   /* 播放鍵、時間軸 */
+    --track: #bbbbbb;    /* 滑桿的軌道、下拉選單的底線 */
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --page: #0b0b0b;
+        --surface: #191919;
+        --ink: #efefef;
+        --ink-soft: #9c9c9c;
+        --grid: #303030;
+        --positive: #338ced;
+        --negative: #e76624;
+        --zero: #6e6e6e;
+        --accent: #3d7f9e;
+        --track: #555555;
+    }
+}
+
+/* ---------- 版面 ---------- */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 14px/1.5 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 控制列的底色是整排的, 裡面的內容用這個 class 跟下面的圖對齊左右邊界 */
+.page-width {
+    max-width: 1648px;   /* 一般螢幕會撐滿, 超大螢幕才限制, 避免圖高到要捲動 */
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+#status {
+    padding: 0 24px;
+}
+
+main.page-width {
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+figure {
+    margin: 0;
+    padding: 16px;
+    background: var(--surface);
+    border-radius: 12px;
+}
+
+figcaption {
+    margin-bottom: 8px;
+    color: var(--ink-soft);
+}
+
+svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Σ 的公式, 跟左圖每顆 neuron 的公式同樣醒目 */
+.formula {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* 這題的重點: 剛好填滿左邊表格旁邊的空白, 約兩行 */
+.takeaway {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 19px;
+}
+
+.stage {
+    display: grid;
+    grid-template-columns: var(--stage-columns);   /* 由 main.js 依層數設定 */
+    gap: 16px;
+}
+
+/* 左邊的表格比右邊的標題高, 把圖都推到底部, 左右兩張才會對齊 */
+.stage figure {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+/* 螢幕太窄就改成上下排 */
+@media (max-width: 860px) {
+    .stage {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- 控制列 ---------- */
+.controls-band {
+    padding: 6px 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--grid);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 40px;
+}
+
+/* 一個控制項: 小灰字在上、值在下 */
+.control {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.control .label {
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+
+/* 固定寬度, 數字變長時版面才不會跳 */
+.control .value {
+    min-width: 124px;   /* 放得下 1044.0820 */
+    font-size: 24px;
+    font-weight: 300;
+    line-height: 28px;
+}
+
+.buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.icon-button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.icon-button:hover {
+    background: var(--grid);
+}
+
+.icon-button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+/* 中間的大圓鈕 */
+.play-button,
+.play-button:hover {
+    width: 56px;
+    height: 56px;
+    background: var(--accent);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    color: #ffffff;
+}
+
+.play-button:hover {
+    filter: brightness(1.2);
+}
+
+.play-button .icon {
+    width: 32px;
+    height: 32px;
+}
+
+/* 播放中顯示暫停圖示, 停著顯示播放圖示 */
+.play-button .icon-pause,
+.play-button.playing .icon-play {
+    display: none;
+}
+
+.play-button.playing .icon-pause {
+    display: block;
+}
+
+select {
+    min-width: 88px;
+    max-width: 260px;   /* 練習的標題太長就截掉 */
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--track);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+}
+
+.timeline {
+    flex: 1 1 200px;
+}
+
+/* 滑桿: 細灰線 + 一顆圓點。Chrome/Safari 與 Firefox 的選擇器不同, 不能合併寫 */
+#timeline {
+    height: 28px;
+    margin: 0;
+    appearance: none;
+    background: linear-gradient(var(--track), var(--track)) center / 100% 2px no-repeat;
+    cursor: pointer;
+}
+
+#timeline::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    appearance: none;
+    background: var(--accent);
+}
+
+#timeline::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+/* ---------- 訓練資料表 ---------- */
+/* 螢幕太窄放不下所有欄位時, 只讓表格自己左右捲動 */
+.samples-wrapper {
+    margin-bottom: 8px;
+    overflow-x: auto;
+}
+
+/* 每欄固定一樣寬, 播放時預測值的位數變來變去, 表格才不會晃
+   --columns = 有幾筆資料 (由 samples_view.js 設定); 每欄最寬 56px、最窄 25px */
+.samples {
+    --label-width: 20px;
+    width: max(
+        var(--label-width) + var(--columns) * 25px,
+        min(100%, var(--label-width) + var(--columns) * 56px)
+    );
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.samples th {
+    width: var(--label-width);
+    padding: 0;
+    color: var(--ink-soft);
+    font-weight: 400;
+    text-align: left;
+}
+
+.samples td {
+    padding: 0;
+    cursor: default;
+}
+
+.samples tr:first-child > * {
+    border-bottom: 1px solid var(--grid);
+}
+
+/* 上下幾格接在一起, 看起來像一整欄 */
+.samples td.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+}
+
+.samples tr:first-child td.active { border-radius: 4px 4px 0 0; }
+.samples tr:last-child td.active { border-radius: 0 0 4px 4px; }
+
+/* 資料多、螢幕又不夠寬時, 字小一號才放得下 */
+@media (max-width: 1400px) {
+    .samples.dense {
+        font-size: 11px;
+    }
+}
+
+/* ---------- 算式: 上排來源、下排數字 ---------- */
+.readout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;   /* 運算符號要對齊下排的數字 */
+    gap: 6px 10px;
+    min-height: 52px;        /* 有沒有指著資料都一樣高, 下面的圖才不會跳 */
+    margin: 10px 0 12px;
+}
+
+.readout .hint {
+    align-self: center;
+    color: var(--ink-soft);
+}
+
+.term {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.term .label {
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+
+.term .number {
+    min-width: 72px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 18px;
+    line-height: 30px;
+    text-align: center;
+}
+
+.operator {
+    color: var(--ink-soft);
+    font-size: 18px;
+    line-height: 32px;
+}
+
+/* 底色沿用全站規則: 藍 = 正, 橘 = 負, 灰 = 0 */
+.term.positive .number { background: color-mix(in srgb, var(--positive) 18%, transparent); }
+.term.negative .number { background: color-mix(in srgb, var(--negative) 24%, transparent); }
+.term.zero .number { background: color-mix(in srgb, var(--zero) 18%, transparent); color: var(--ink-soft); }
+
+.term.result .number {
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* 答案不是加出來的, 所以跟左邊的算式隔開, 只畫外框 */
+.term.answer {
+    margin-left: 36px;
+}
+
+.term.answer .number {
+    border-color: var(--track);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 12px 0 0;
+    padding: 0;
+    color: var(--ink-soft);
+    list-style: none;
+}
+
+.legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.key {
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--ink-soft);
+}
+
+.key.positive { background: var(--positive); }
+.key.negative { background: var(--negative); }
+.key.zero { background: var(--zero); }
+.key.thick { height: 8px; }
+.key.dead { height: 0; border-top: 2px dashed var(--zero); border-radius: 0; background: none; }
+.key.dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ---------- SVG 共用 ---------- */
+svg text {
+    fill: var(--ink-soft);
+    font-size: 14px;
+}
+
+svg text.strong {
+    fill: var(--ink);
+    font-weight: 600;
+}
+
+svg text.circle-text {
+    font-size: 13px;
+}
+
+/* 字的外圍描一圈底色, neuron 很多、線從字上經過時也讀得到 */
+svg text.link-label,
+svg text.formula-label {
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 4px;
+}
+
+svg text.link-label {
+    font-size: 13px;
+}
+
+/* 乘完的答案, 跟小圖上面公式的答案同樣醒目 */
+svg .answer-text {
+    fill: var(--ink);
+    font-weight: 600;
+}
+
+.neuron.small-text text {
+    font-size: 12px;
+}
+
+/* 線的顏色用漸層依正負切換, 見 js/sign_color.js */
+.stop-positive { stop-color: var(--positive); }
+.stop-negative { stop-color: var(--negative); }
+.stop-zero { stop-color: var(--zero); }
+
+.curve {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.curve-area {
+    opacity: 0.12;
+}
+
+.axis path {
+    display: none;
+}
+
+.axis line,
+.baseline {
+    stroke: var(--grid);
+}
+
+.crosshair {
+    stroke: var(--ink-soft);
+    stroke-width: 1;
+    pointer-events: none;
+}
+
+.marker {
+    fill: var(--ink);
+    stroke: var(--surface);
+    stroke-width: 2;
+    pointer-events: none;
+}
+
+.faded {
+    opacity: 0.2;
+}
+
+/* ---------- 網路圖 ---------- */
+.link {
+    fill: none;
+    stroke-linecap: round;
+}
+
+.link.positive { stroke: var(--positive); }
+.link.negative { stroke: var(--negative); }
+.link.zero { stroke: var(--zero); }
+.link.dead { stroke: var(--zero); stroke-dasharray: 4 5; }
+
+.node {
+    fill: var(--surface);
+    stroke: var(--grid);
+    stroke-width: 1.5;
+}
+
+.neuron.focused .node {
+    stroke: var(--ink);
+}
+
+/* ---------- 輸出圖、MSE 圖 ---------- */
+.sample {
+    fill: var(--ink-soft);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+}
+
+.loss-line {
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 2;
+}
+
+#loss-chart svg {
+    cursor: pointer;
+}

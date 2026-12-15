@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>訓練過程重播</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="style.css" />
+        <!-- D3 的版本只寫在這裡, 各個 js 一律 import * as d3 from "d3" -->
+        <script type="importmap">
+            { "imports": { "d3": "https://esm.sh/d3@7.9.0" } }
+        </script>
+        <script type="module" src="js/main.js"></script>
+    </head>
+    <body>
+        <!-- 載入成功後 main.js 會把這行藏起來; 一直看得到 = 沒有用 local server 開 -->
+        <p id="status">載入中…（一直停在這裡的話，請照 README 用 local server 打開）</p>
+
+        <div id="app" hidden>
+            <!-- 版型參考 TensorFlow Playground: 小灰字在上、值在下 -->
+            <div class="controls-band">
+                <div class="controls page-width">
+                    <!-- 圖示直接用 inline SVG, 顏色跟著按鈕的文字色走 -->
+                    <div class="buttons">
+                        <button id="restart" class="icon-button" type="button" aria-label="回到開頭" title="回到開頭">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" /></svg>
+                        </button>
+                        <button id="play" class="icon-button play-button" type="button">
+                            <svg class="icon icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                            <svg class="icon icon-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+                        </button>
+                        <button id="step" class="icon-button" type="button" aria-label="往前一格" title="往前一格">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M6 6v12l8.5-6zM16 6h2v12h-2z" /></svg>
+                        </button>
+                    </div>
+                    <div class="control">
+                        <span class="label">Epoch</span>
+                        <span id="epoch" class="value"></span>
+                    </div>
+                    <div class="control">
+                        <span class="label">MSE</span>
+                        <span id="loss" class="value"></span>
+                    </div>
+                    <label class="control timeline">
+                        <span class="label">時間軸</span>
+                        <input id="timeline" type="range" min="0" value="0" />
+                    </label>
+                    <label class="control">
+                        <span class="label">播放速度</span>
+                        <select id="speed">
+                            <option value="5">慢</option>
+                            <option value="20" selected>中</option>
+                            <option value="60">快</option>
+                        </select>
+                    </label>
+                    <!-- 選項由 data/index.json 產生 -->
+                    <label class="control">
+                        <span class="label">練習</span>
+                        <select id="dataset"></select>
+                    </label>
+                </div>
+            </div>
+
+            <main class="page-width">
+                <section id="stage" class="stage">
+                    <figure>
+                        <div id="samples" class="samples-wrapper"></div>
+                        <div id="network"></div>
+                    </figure>
+                    <figure>
+                        <figcaption>
+                            <div id="formula" class="formula"></div>
+                            <p id="takeaway" class="takeaway"></p>
+                        </figcaption>
+                        <div id="output"></div>
+                    </figure>
+                </section>
+
+                <div id="readout" class="readout"></div>
+
+                <figure>
+                    <figcaption>MSE（log 刻度，點一下可以跳到那個 epoch）</figcaption>
+                    <div id="loss-chart"></div>
+                </figure>
+
+                <ul class="legend">
+                    <li><span class="key positive"></span>正</li>
+                    <li><span class="key negative"></span>負</li>
+                    <li><span class="key zero"></span>0（門關著）</li>
+                    <li><span class="key dead"></span>死掉的 neuron（每一筆都輸出 0）</li>
+                    <li><span class="key dot"></span>y（真實答案）</li>
+                    <!-- 這項的字會變長變短, 放最後才不會推到別人; 文字由 legend_view.js 填 -->
+                    <li><span class="key thick"></span><span id="thickness-legend"></span></li>
+                </ul>
+            </main>
+        </div>
+    </body>
+</html>
