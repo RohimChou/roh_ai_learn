@@ -1,12 +1,12 @@
-# 接續點：07 倒 V 的 output weight → 08 管理 N 顆
+# 接續點：08 管理 N 顆 → 09 擬合 sin
 
-更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔。07B 倒 V 已寫在 `a_js_nn_replay/training/26_07_abs_down`。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
+更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔。07B 倒 V 已寫在 `a_js_nn_replay/training/26_07_abs_down`，08 N 顆已寫在 `a_js_nn_replay/training/26_08_n_neurons`。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
 
 ## 目前實際狀態
 
 - `0_clean/main.py` 尚無訓練內容；活動目錄沒有 `model.py`、`plot.py`，不要誤當成碗題完整程式。
 - `a_js_nn_replay/training/26_06_abs_bowl/main.py`：四顆 ReLU + output bias，學 `abs(x+2)+abs(x)+abs(x-2)`；21 筆資料，step size 0.05，500 epoch。
-- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題是 08。
+- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題是 09。
 - 舊計畫提到的 `main_multi.py`、`main.py.bk260825` 與 sin 筆記，目前指定位置都不存在；後續依現有基礎重建。
 - abs 的 C 組與延伸題沒有完成證據，保留作選做回顧，不阻擋前進。
 
@@ -50,9 +50,21 @@
 
 程式是 AI 依使用者要求直接寫的。使用者還沒表示看懂，不要當成已經學會。
 
+## 08 的驗證
+
+2026-12-16 執行 `26_08_n_neurons`，step size 0.05、200 epoch：
+
+| 項目 | 結果 |
+| :-- | :-- |
+| 2 顆時，逐筆跟 07 比 | 更新 2600 次，7 個參數的差距都是 0（`compare_with_07.py`） |
+| 1 顆 | 學不會，MSE 卡在 0.623 |
+| 4 顆 | MSE 小於 0.000001；右邊由 n1、n3 分擔，斜率 -0.6775 + -0.3225 = -1 |
+
 ## 下一次直接做
 
-做 08：同一題倒 V 改用 list 管理 N 顆，設定看 `EXERCISES.md`「管理 N 顆」。兩顆時，每一步都要跟 `26_07_abs_down` 算出一樣的數字。
+做 09：擬合 sin，先固定折點，再學折點。設定看 `EXERCISES.md`「擬合 sin」。
+
+重播網頁要先改兩個地方，不然不好讀：16 顆時左圖會長到約兩個螢幕高；41 筆資料的表格放不下。
 
 以下是 07 原本的計畫，留作對照。
 

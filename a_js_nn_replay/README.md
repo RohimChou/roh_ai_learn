@@ -29,6 +29,8 @@ python3 a_js_nn_replay/serve.py
 | 07 倒 V，2 顆 ReLU | 有學 output weight，負的 output weight 把 V 翻過來 | `26_07_abs_down` |
 | 07+ 自由落體 seed 3 | 起點不好，三顆全死（dead ReLU），只剩 bias 在學 | `26_07plus_freefall` |
 | 07+ 自由落體 seed 8 | 有學 output weight，右邊的線會變粗 | 同上 |
+| 08 用 list 管理，1 顆 | 顆數不夠，只貼得準一小段 | `26_08_n_neurons` |
+| 08 用 list 管理，4 顆 | 程式一樣，只改顆數；同一邊的兩顆分著做 | 同上 |
 | 10+ W 形，一層 seed 134 | 一層 4 顆也學得會 W，跟兩層的對照著看 | `26_10plus_w` |
 | 10+ W 形，兩層 seed 132 | 第二層把第一層折好的形狀再折一次 | 同上 |
 | 10+ W 形，兩層 seed 25 | 起點不好，第一層兩顆折在同一個地方，所以只學會半個 W | 同上 |
@@ -109,6 +111,7 @@ JS 不用改，選單也會自動更新。
 uv run a_js_nn_replay/training/26_06_abs_bowl/main.py
 uv run a_js_nn_replay/training/26_04_polynomial/main.py 0.02    # 後面放想試的 step size，不寫就是 0.05515
 uv run a_js_nn_replay/training/26_07plus_freefall/main.py 3       # 後面放想試的 seed，不寫就是 8
+uv run a_js_nn_replay/training/26_08_n_neurons/main.py 8          # 後面放想要幾顆，不寫就是 4
 uv run a_js_nn_replay/training/26_10plus_w/main.py 2+2 132 25     # 2+2 = 兩層各 2 顆，後面放 seed
 uv run a_js_nn_replay/training/26_10plus_w/main.py 4 134          # 4 = 一層 4 顆
 ```
