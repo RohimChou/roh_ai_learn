@@ -1,12 +1,12 @@
-# 接續點：12 PyTorch → 13 分類與 XOR
+# 接續點：13 會不會及格 → 14 XOR
 
-更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔。07B 倒 V 已寫在 `a_js_nn_replay/training/26_07_abs_down`，08 N 顆已寫在 `a_js_nn_replay/training/26_08_n_neurons`，09 sin 已寫在 `a_js_nn_replay/training/26_09_sin`，10 過擬合已寫在 `a_js_nn_replay/training/26_10_overfitting`。W 形原本編號 10+，2026-12-16 改成正式的 11，在 `a_js_nn_replay/training/26_11_two_layers_w`；PyTorch 順延成 12，已寫在 `a_js_nn_replay/training/26_12_pytorch`；分類順延成 13。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
+更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔。07B 倒 V 已寫在 `a_js_nn_replay/training/26_07_abs_down`，08 N 顆已寫在 `a_js_nn_replay/training/26_08_n_neurons`，09 sin 已寫在 `a_js_nn_replay/training/26_09_sin`，10 過擬合已寫在 `a_js_nn_replay/training/26_10_overfitting`。W 形原本編號 10+，2026-12-16 改成正式的 11，在 `a_js_nn_replay/training/26_11_two_layers_w`；PyTorch 順延成 12，已寫在 `a_js_nn_replay/training/26_12_pytorch`；13 會不會及格已寫在 `a_js_nn_replay/training/26_13_pass_or_fail`。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
 
 ## 目前實際狀態
 
 - `0_clean/main.py` 尚無訓練內容；活動目錄沒有 `model.py`、`plot.py`，不要誤當成碗題完整程式。
 - `a_js_nn_replay/training/26_06_abs_bowl/main.py`：四顆 ReLU + output bias，學 `abs(x+2)+abs(x)+abs(x-2)`；21 筆資料，step size 0.05，500 epoch。
-- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題是 13。
+- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題是 14。
 - 舊計畫提到的 `main_multi.py`、`main.py.bk260825` 與 sin 筆記，目前指定位置都不存在；後續依現有基礎重建。
 - abs 的 C 組與延伸題沒有完成證據，保留作選做回顧，不阻擋前進。
 
@@ -97,11 +97,27 @@
 | 07 倒 V，參數 | 2600 | 1.6e-15 |
 | 11 W 形兩層，參數 | 3400 | 5.1e-15 |
 
+## 13 的驗證
+
+2026-12-16 執行 `26_13_pass_or_fail`，12 筆資料，step size 0.05、500 epoch：
+
+| 項目 | 結果 |
+| :-- | :-- |
+| 學到的參數 | a = 1.44、b = -4.70，分界 3.26 小時，cross entropy 0.3649 |
+| 精確解（Newton 法） | a = 1.42、b = -4.63，分界 3.25 小時，cross entropy 0.3649 |
+| gradient 對照有限差分、PyTorch | `check_gradients.py` 挑三筆來比，全部一致 |
+| 12 個學生猜對幾個 | 10 個。有兩個人的結果跟時數相反，只看時數沒辦法全對 |
+| 從完全猜反的起點開始，改用 MSE | 2000 個 epoch 後只對 6 個；cross entropy 500 個 epoch 就對 10 個（`compare_with_mse.py`） |
+
+重播網頁已經支援 sigmoid 和 cross entropy，`TrainingRecorder` 加 `output_function="sigmoid"` 就會切換。
+
+問使用者的問題（還沒回答）：讀 4 小時的學生沒及格，但模型說 74% 會及格。拿這一筆去更新，a 會變大還是變小？
+
 ## 下一次直接做
 
-做 13：先做線性可分的二元分類，再用 hidden 解 XOR。設定看 `EXERCISES.md`。
+做 14：先讓一顆 neuron 學 XOR，看它學不會；再加 hidden，四個角就都猜對。課程全貌看 `EXERCISES.md`。
 
-重播網頁要先改：支援「兩個輸入 + hidden」和 sigmoid，右圖改成平面圖，MSE 改成 cross entropy。
+重播網頁要先改：支援「兩個輸入 + hidden」，右圖改成平面圖，用顏色畫出每個位置的機率。這張平面圖之後 16～18 的格子地圖、20 的三群也用得到。
 
 以下是 07 原本的計畫，留作對照。
 
@@ -119,6 +135,7 @@
 ## 協作規則
 
 - 預設直接回答；使用者明確開啟引導教學時才改成一題一問。
+- 每題最後問使用者一個問題，讓使用者用自己的話回答，答不出來再補說明。強化學習（15～19）從零開始教，不引用以前的練習。
 - 2026-12-16 起，使用者要求 AI 直接用現有練習的風格寫好程式，不用先出題讓他手算。寫在 `a_js_nn_replay/training/26_xx_topic/`，附上重播，再挑關鍵幾行解釋。
 - 唯一現行路線是 `0_clean` → `26_*`，不引用退役練習。
 - 未完成練習不能勾完成；建議設定不等於已驗證結果。
