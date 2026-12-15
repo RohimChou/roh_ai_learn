@@ -22,9 +22,9 @@ export function formatEpoch(epoch) {
     return epoch.toLocaleString("en-US", { minimumIntegerDigits: 6 });
 }
 
-/** 例: -0.58 → "× −0.58"。剛好是 1 就不寫: 乘 1 等於沒乘, 沒學 output weight 的練習都是 1 */
+/** 例: -0.58 → "× −0.58" */
 export function formatMultiplier(weight) {
-    return weight === 1 ? "" : `× ${formatNumber(weight)}`;
+    return `× ${formatNumber(weight)}`;
 }
 
 /** neuron 的名字: 第一層 n1、n2…, 第二層 m1、m2…, 再多就往下排 */
@@ -37,16 +37,17 @@ export function formatFirstLayerNeuron({ weights: [weight], bias }) {
     return `relu(${formatNumber(weight)}x ${formatAddend(bias)})`;
 }
 
-/** 加權加總的公式, 例: "−0.58·n1 + 0.28·n2 + 1.00"。weight 是 1 就省略, 例: "n1 + n2 − 0.08" */
+/** 加權加總的公式, 例: "−0.58·n1 + 0.28·n2 + 1.00" */
 export function formatWeightedSum({ weights, bias }, inputNames) {
-    const terms = weights.map((weight, index) => {
-        const name = inputNames[index];
-        if (weight === 1) {
-            return index === 0 ? name : `+ ${name}`;
-        }
-        return `${index === 0 ? formatNumber(weight) : formatAddend(weight)}·${name}`;
-    });
+    const terms = weights.map(
+        (weight, index) => `${index === 0 ? formatNumber(weight) : formatAddend(weight)}·${inputNames[index]}`
+    );
     return [...terms, formatAddend(bias)].join(" ");
+}
+
+/** 沒有學 weight 的加總, 不寫 weight, 例: "n1 + n2 − 0.08" */
+export function formatPlainSum({ bias }, inputNames) {
+    return `${inputNames.join(" + ")} ${formatAddend(bias)}`;
 }
 
 /** 算式裡第二項以後的運算符號: 負數寫成減, 不寫 "+ −0.08" */

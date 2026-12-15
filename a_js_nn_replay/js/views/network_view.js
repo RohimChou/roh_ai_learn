@@ -1,6 +1,7 @@
 // 左圖: x → 第一層 → (第二層 → …) → 加總 Σ → ŷ, 幾層都能畫
+// 沒有 hidden 的練習: 輸入 → 送進模型的形狀 (例: x²) → 加總 Σ → ŷ
 import * as d3 from "d3";
-import { breakpointsByLayer, deadNeurons, foldX, foldsOfLine, layerOutputs, predict } from "../model.js";
+import { deadNeurons, foldX, foldsOfLine, layerOutputs, predict } from "../model.js";
 import {
     formatAnswer,
     formatCompact,
@@ -8,10 +9,18 @@ import {
     formatMultiplier,
     formatNumber,
     formatWeightedSum,
-    neuronName,
 } from "../format.js";
 import { addSignGradient, signClass } from "../sign_color.js";
-import { maxContribution, maxOutputByLayer, maxWeight, nearestSampleIndex, stageSizes, xDomainOf } from "../scales.js";
+import {
+    linePath,
+    maxContribution,
+    maxWeight,
+    nearestSampleIndex,
+    outputRangeByColumn,
+    positionsByColumn,
+    stageSizes,
+    xDomainOf,
+} from "../scales.js";
 
 const MIN_ROW_HEIGHT = 132;   // 一顆 neuron 至少要佔的高度 (小圖 + 上下文字)
 const TILE_HEIGHT = 80;
@@ -29,8 +38,8 @@ function horizontalLayout(layerCount, width) {
 }
 
 export function createNetworkView(container, trainingHistory, { onHover, onLeave }) {
-    const { samples, frames } = trainingHistory;
-    const layerSizes = frames[0].layers.map((layer) => layer.length);
+    const { samples, inputNames, inputsAt, columnNames, hasHidden, hasFixedOutput, isOneByOne } = trainingHistory;
+    const layerSizes = columnNames.map((names) => names.length);
     const lastLayerIndex = layerSizes.length - 1;
 
     const stage = stageSizes(layerSizes.length).network;
@@ -44,14 +53,18 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
         d3.range(size).map((neuronIndex) => ({
             layerIndex,
             neuronIndex,
-            name: neuronName(layerIndex, neuronIndex),
+            name: columnNames[layerIndex][neuronIndex],
             left: tileXs[layerIndex],
             centerY: (height / size) * (neuronIndex + 0.5),
         }))
     );
     const neuronsIn = (layerIndex) => neurons.filter((neuron) => neuron.layerIndex === layerIndex);
 
-    // 所有連線。source 是 null 代表從 x 出來, target 是 null 代表送進 Σ
+    // 輸入的圈圈。一個輸入就放中間; 好幾個就各自對齊自己的小圖
+    const inputYs = inputNames.length === 1 ? [centerY] : neuronsIn(0).map((neuron) => neuron.centerY);
+    const inputYOf = (target) => inputYs[inputYs.length === 1 ? 0 : target.neuronIndex];
+
+    // 所有連線。source 是 null 代表從輸入出來, target 是 null 代表送進 Σ
     const links = [
         ...neuronsIn(0).map((target) => ({ source: null, target })),
         ...neurons.flatMap((source) => {
@@ -63,8 +76,8 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
     // 同一層的小圖共用一組刻度, 高矮才能互相比較
     const xDomain = xDomainOf(trainingHistory);
     const xScale = d3.scaleLinear(xDomain, [0, tileWidth]);
-    const yScales = maxOutputByLayer(trainingHistory).map((max) =>
-        d3.scaleLinear([0, max || 1], [TILE_HEIGHT - 8, 6])
+    const yScales = outputRangeByColumn(trainingHistory).map(([min, max]) =>
+        d3.scaleLinear([min, max || 1], [TILE_HEIGHT - 8, 6])
     );
 
     // 線的粗細: 用整段訓練裡最大的值當最粗, 播放時粗細才有可比性
@@ -83,7 +96,7 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
         .join("path")
         .attr("d", ({ source, target }) =>
             linkPath({
-                source: source === null ? [INPUT_X, centerY] : [source.left + tileWidth, source.centerY],
+                source: source === null ? [INPUT_X, inputYOf(target)] : [source.left + tileWidth, source.centerY],
                 target: target === null ? [sumX, centerY] : [target.left, target.centerY],
             })
         );
@@ -107,10 +120,10 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
     const multipliers = outputWeightLabels.append("tspan");
     const multipliedAnswers = outputWeightLabels.append("tspan").attr("class", "answer-text").attr("dx", 4);
 
-    // ---------- 輸入 x、加總 Σ、ŷ ----------
-    const inputLabel = drawCircleNode(INPUT_X, "x");
-    drawCircleNode(sumX, "Σ");
-    const predictLabel = drawCircleNode(predictX, "?");
+    // ---------- 輸入、加總 Σ、ŷ ----------
+    const inputLabels = inputNames.map((name, index) => drawCircleNode(INPUT_X, inputYs[index], name));
+    drawCircleNode(sumX, centerY, "Σ");
+    const predictLabel = drawCircleNode(predictX, centerY, "?");
     svg.append("text")
         .attr("x", predictX)
         .attr("y", centerY - CIRCLE_RADIUS - 10)
@@ -122,13 +135,13 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
         .attr("y", centerY + CIRCLE_RADIUS + 18)
         .attr("text-anchor", "middle");
 
-    function drawCircleNode(x, text) {
-        svg.append("circle").attr("class", "node").attr("cx", x).attr("cy", centerY).attr("r", CIRCLE_RADIUS);
+    function drawCircleNode(x, y, text) {
+        svg.append("circle").attr("class", "node").attr("cx", x).attr("cy", y).attr("r", CIRCLE_RADIUS);
         return svg
             .append("text")
             .attr("class", "strong circle-text")
             .attr("x", x)
-            .attr("y", centerY)
+            .attr("y", y)
             .attr("dy", "0.35em")
             .attr("text-anchor", "middle")
             .text(text);
@@ -153,7 +166,7 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
 
     tiles.append("rect").attr("class", "node").attr("width", tileWidth).attr("height", TILE_HEIGHT).attr("rx", 8);
     const areas = tiles.append("path").attr("class", "curve-area").attr("fill", signColor);
-    const curves = tiles.append("path").attr("class", "curve").attr("stroke", signColor);
+    const curves = tiles.append("path").attr("class", "curve").classed("bars", isOneByOne).attr("stroke", signColor);
     const crosshairs = tiles.append("line").attr("class", "crosshair").attr("y1", 0).attr("y2", TILE_HEIGHT);
     const markers = tiles.append("circle").attr("class", "marker").attr("r", 5);
 
@@ -165,11 +178,13 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
     const statusMarks = tiles.append("text").attr("y", TILE_HEIGHT + 16);
     const footnotes = tiles.append("text").attr("x", tileWidth).attr("y", TILE_HEIGHT + 16).attr("text-anchor", "end");
 
-    const drawLine = (points, yScale) => d3.line(([x]) => xScale(x), ([, y]) => yScale(y))(points);
-    const drawArea = (points, yScale) => d3.area(([x]) => xScale(x), yScale(0), ([, y]) => yScale(y))(points);
+    const drawLine = (points, yScale) => linePath(trainingHistory, points, xScale, yScale);
+    const drawArea = (points, yScale) =>
+        isOneByOne ? "" : d3.area(([x]) => xScale(x), yScale(0), ([, y]) => yScale(y))(points);
 
     /** 這顆的公式, 例: "n1 = relu(0.92x − 0.55)"、"m1 = relu(1.24·n1 + 0.71·n2 − 0.92)" */
     function describeFormula(frame, { layerIndex, neuronIndex, name }) {
+        if (!hasHidden) return name;   // 輸入沒有公式, 只寫名字, 例: "x²"
         const neuron = frame.layers[layerIndex][neuronIndex];
         if (layerIndex === 0) {
             return `${name} = ${formatFirstLayerNeuron(neuron)}`;
@@ -183,6 +198,7 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
 
     /** 折點在哪。第一層只有一個, 第二層以後可能有好幾個 */
     function describeFolds(frame, { layerIndex, neuronIndex }, points) {
+        if (!hasHidden) return "";
         if (layerIndex === 0) {
             // 就算在圖外也寫出來, 例: 死掉的 neuron 折點跑到多遠
             const fold = foldX(frame.layers[0][neuronIndex]);
@@ -198,33 +214,36 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
     return {
         render({ frame, sample, focusedNeuron }) {
             // ---------- 先把這一格要用的數字算好 ----------
+            // 門和死掉都是 relu 才有的事, 沒有 hidden 的練習不會發生
             const dead = deadNeurons(frame, samples);
-            const isDead = ({ layerIndex, neuronIndex }) => dead[layerIndex][neuronIndex];
+            const isDead = ({ layerIndex, neuronIndex }) => hasHidden && dead[layerIndex][neuronIndex];
 
             // 指著某筆資料時, 每顆 neuron 當下的輸出; 門關著 (輸出 0) 的變淡: 這筆資料不會更新到它
-            const outputsNow = sample === null ? null : layerOutputs(frame, sample.x);
+            const outputsNow = sample === null ? null : layerOutputs(frame, sample.inputs);
             const outputOf = ({ layerIndex, neuronIndex }) => outputsNow[layerIndex][neuronIndex];
-            const isGateClosed = (neuron) => sample !== null && outputOf(neuron) === 0;
+            const isGateClosed = (neuron) => hasHidden && sample !== null && outputOf(neuron) === 0;
 
-            const xsByLayer = breakpointsByLayer(frame, xDomain);
+            const positions = positionsByColumn(trainingHistory, frame, xDomain);
             const pointsOf = ({ layerIndex, neuronIndex }) =>
-                xsByLayer[layerIndex].map((x) => [x, layerOutputs(frame, x)[layerIndex][neuronIndex]]);
+                positions[layerIndex].map((x) => [x, layerOutputs(frame, inputsAt(x))[layerIndex][neuronIndex]]);
 
             // ---------- 連線 ----------
+            // 沒有 hidden 時, 輸入到小圖只是照抄或先算成幾次方, 沒有 weight 可以看
+            const isFixedLink = ({ source }) => source === null && !hasHidden;
             const weightOf = ({ source, target }) => {
                 const receiver = target === null ? frame.output : frame.layers[target.layerIndex][target.neuronIndex];
                 return receiver.weights[source === null ? 0 : source.neuronIndex];
             };
             // x 出來的線永遠看 weight; 其他的線在指著某個 x 時改看貢獻, 粗細才會跟下面算式的數字一致
             const showsContribution = ({ source }) => sample !== null && source !== null;
-            const valueOf = (link) => weightOf(link) * (showsContribution(link) ? outputOf(link.source) : 1);
+            const valueOf = (link) => isFixedLink(link) ? 0 : weightOf(link) * (showsContribution(link) ? outputOf(link.source) : 1);
             // 兩端只要有一顆死了, 這條線就沒有作用
             const isDeadLink = ({ source, target }) => [source, target].some((end) => end !== null && isDead(end));
 
             linkLines
                 .attr("class", (link) => `link ${isDeadLink(link) ? "dead" : signClass(valueOf(link))}`)
                 .attr("stroke-width", (link) => {
-                    if (isDeadLink(link)) return 1.5;
+                    if (isDeadLink(link) || isFixedLink(link)) return 1.5;
                     const thickness = showsContribution(link) ? contributionThickness : weightThickness;
                     return thickness(Math.abs(valueOf(link)));
                 })
@@ -251,25 +270,29 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
                 return isGateClosed(neuron) ? "門關著" : "";
             });
             footnotes.text((neuron) => describeFolds(frame, neuron, pointsOf(neuron)));
-            multipliers.text(({ neuronIndex }) => formatMultiplier(frame.output.weights[neuronIndex]));
+            multipliers.text(({ neuronIndex }) =>
+                hasFixedOutput ? "" : formatMultiplier(frame.output.weights[neuronIndex])
+            );
             multipliedAnswers.text((neuron) => {
-                const weight = frame.output.weights[neuron.neuronIndex];
-                // 乘 1 等於沒乘, 答案跟小圖上面寫的一樣, 不重複寫
-                return sample === null || weight === 1 ? "" : formatAnswer(outputOf(neuron) * weight);
+                // 沒學 output weight 的練習都是乘 1, 答案跟小圖上面寫的一樣, 不重複寫
+                if (sample === null || hasFixedOutput) return "";
+                return formatAnswer(outputOf(neuron) * frame.output.weights[neuron.neuronIndex]);
             });
 
             // ---------- 圈圈 ----------
-            inputLabel.text(sample === null ? "x" : formatCompact(sample.x));
-            // 沒指定 x 就沒有單一的 ŷ, 顯示 "?"
-            predictLabel.text(sample === null ? "?" : formatNumber(predict(frame, sample.x)));
+            inputLabels.forEach((label, index) => {
+                label.text(sample === null ? inputNames[index] : formatCompact(sample.rawInputs[index]));
+            });
+            // 沒指著資料就沒有單一的 ŷ, 顯示 "?"
+            predictLabel.text(sample === null ? "?" : formatNumber(predict(frame, sample.inputs)));
             outputBiasLabel.text(`bias ${formatNumber(frame.output.bias)}`);
 
             crosshairs.attr("visibility", sample === null ? "hidden" : "visible");
             markers.attr("visibility", sample === null ? "hidden" : "visible");
             if (sample !== null) {
-                crosshairs.attr("x1", xScale(sample.x)).attr("x2", xScale(sample.x));
+                crosshairs.attr("x1", xScale(sample.position)).attr("x2", xScale(sample.position));
                 markers
-                    .attr("cx", xScale(sample.x))
+                    .attr("cx", xScale(sample.position))
                     .attr("cy", (neuron) => yScales[neuron.layerIndex](outputOf(neuron)));
             }
         },

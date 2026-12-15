@@ -1,14 +1,14 @@
 // 右圖: 模型的 predict 對上訓練資料
 import * as d3 from "d3";
-import { breakpointsByLayer, contributions, predict } from "../model.js";
+import { contributions, predict } from "../model.js";
 import { addSignGradient } from "../sign_color.js";
-import { nearestSampleIndex, stageSizes, xDomainOf } from "../scales.js";
+import { linePath, nearestSampleIndex, positionsByColumn, stageSizes, xDomainOf } from "../scales.js";
 
 const MARGIN = { top: 12, right: 12, bottom: 28, left: 36 };
 
 export function createOutputView(container, trainingHistory, { onHover, onLeave }) {
-    const { samples, frames } = trainingHistory;
-    const { width, height } = stageSizes(frames[0].layers.length).output;
+    const { samples, columnNames, inputsAt, isOneByOne } = trainingHistory;
+    const { width, height } = stageSizes(columnNames.length).output;
 
     const xDomain = xDomainOf(trainingHistory);
     const xScale = d3.scaleLinear(xDomain, [MARGIN.left, width - MARGIN.right]);
@@ -29,7 +29,14 @@ export function createOutputView(container, trainingHistory, { onHover, onLeave 
     svg.append("g")
         .attr("class", "axis")
         .attr("transform", `translate(0, ${height - MARGIN.bottom})`)
-        .call(d3.axisBottom(xScale).ticks(10).tickSize(0).tickPadding(10));
+        .call(
+            d3
+                .axisBottom(xScale)
+                .ticks(10)
+                .tickSize(0)
+                .tickPadding(10)
+                .tickFormat(isOneByOne ? (position) => `第 ${position} 筆` : null)
+        );
 
     // 訓練初期的線可能衝出圖外, 超出的部分裁掉
     svg.append("clipPath")
@@ -41,14 +48,14 @@ export function createOutputView(container, trainingHistory, { onHover, onLeave 
         .attr("height", height - MARGIN.top - MARGIN.bottom);
     const plot = svg.append("g").attr("clip-path", "url(#output-clip)");
 
-    const predictCurve = plot.append("path").attr("class", "curve").attr("stroke", signColor);
-    const focusedCurve = plot.append("path").attr("class", "curve").attr("stroke", signColor);
+    const predictCurve = plot.append("path").attr("class", "curve").classed("bars", isOneByOne).attr("stroke", signColor);
+    const focusedCurve = plot.append("path").attr("class", "curve").classed("bars", isOneByOne).attr("stroke", signColor);
 
     plot.selectAll(".sample")
         .data(samples)
         .join("circle")
         .attr("class", "sample")
-        .attr("cx", (sample) => xScale(sample.x))
+        .attr("cx", (sample) => xScale(sample.position))
         .attr("cy", (sample) => yScale(sample.y))
         .attr("r", 4.5);
 
@@ -59,26 +66,29 @@ export function createOutputView(container, trainingHistory, { onHover, onLeave 
         onHover({ sampleIndex: nearestSampleIndex(event, svg.node(), xScale, samples), neuron: null });
     }).on("pointerleave", onLeave);
 
-    const line = d3.line(([x]) => xScale(x), ([, y]) => yScale(y));
+    const line = (points) => linePath(trainingHistory, points, xScale, yScale);
 
     return {
         render({ frame, sample, focusedNeuron }) {
-            const xs = breakpointsByLayer(frame, xDomain).at(-1);
+            const positions = positionsByColumn(trainingHistory, frame, xDomain).at(-1);
 
             // 滑鼠指著最後一層的某顆 neuron 時, 疊上它單獨的貢獻
             // 前面幾層的沒有直接送進 Σ, 沒有「對 ŷ 的貢獻」可以畫
-            const hasFocus = focusedNeuron !== null && focusedNeuron.layerIndex === frame.layers.length - 1;
-            predictCurve.attr("d", line(xs.map((x) => [x, predict(frame, x)]))).classed("faded", hasFocus);
+            const hasFocus = focusedNeuron !== null && focusedNeuron.layerIndex === columnNames.length - 1;
+            predictCurve
+                .attr("d", line(positions.map((position) => [position, predict(frame, inputsAt(position))])))
+                .classed("faded", hasFocus);
             focusedCurve.attr("visibility", hasFocus ? "visible" : "hidden");
             if (hasFocus) {
-                focusedCurve.attr("d", line(xs.map((x) => [x, contributions(frame, x)[focusedNeuron.neuronIndex]])));
+                const contributionAt = (position) => contributions(frame, inputsAt(position))[focusedNeuron.neuronIndex];
+                focusedCurve.attr("d", line(positions.map((position) => [position, contributionAt(position)])));
             }
 
             crosshair.attr("visibility", sample === null ? "hidden" : "visible");
             marker.attr("visibility", sample === null ? "hidden" : "visible");
             if (sample !== null) {
-                crosshair.attr("x1", xScale(sample.x)).attr("x2", xScale(sample.x));
-                marker.attr("cx", xScale(sample.x)).attr("cy", yScale(predict(frame, sample.x)));
+                crosshair.attr("x1", xScale(sample.position)).attr("x2", xScale(sample.position));
+                marker.attr("cx", xScale(sample.position)).attr("cy", yScale(predict(frame, sample.inputs)));
             }
         },
     };

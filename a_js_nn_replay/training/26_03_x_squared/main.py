@@ -5,6 +5,12 @@ from KeyVal import KeyVal
 from Neuron import Neuron
 from utils import json_utils
 
+# 記錄參數給網頁重播用
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from training_recorder import TrainingRecorder
+
 def ax_plus_b(a: float, x: float, b: float):
     """
     ax² + b : feature (x²) 直接寫在函式裡, 呼叫端照餵 x
@@ -27,6 +33,20 @@ if __name__ == "__main__":
     neu1 = Neuron(1)
     learn_rate = 0.0125
 
+    recorder = TrainingRecorder(
+        "03 平方特徵：y = x²",
+        answers,
+        takeaway="一顆 neuron 只會畫直線。先把 x 平方再送進去，它還是只學一個 weight 和一個 bias，畫出來就彎了。",
+        powers=(2,),
+    )
+
+    def record(epoch):
+        """記下目前的參數, 網頁上就是一格畫面"""
+        errors = [ax_plus_b(neu1.weights[0], ans.key, neu1.bias) - ans.val for ans in answers]
+        recorder.record(epoch, layers=[], output=(neu1.weights, neu1.bias), loss=np.mean(np.square(errors)))
+
+    record(0)   # 訓練前
+
     for i in range(200):
         for ans in answers:
             guess = ax_plus_b(neu1.weights[0], ans.key, neu1.bias)
@@ -35,6 +55,10 @@ if __name__ == "__main__":
             # tune params
             neu1.weights[0] = neu1.weights[0] - error * learn_rate * ans.key ** 2
             neu1.bias = neu1.bias - error * learn_rate * 1
+
+        record(i + 1)
+
+    recorder.save("x_squared")
 
     print(ax_plus_b(neu1.weights[0], 4, neu1.bias))
 

@@ -1,8 +1,12 @@
-from sympy.printing.pretty.pretty_symbology import line_width
-
 from KeyVal import KeyVal
 import matplotlib.pyplot as plt
 import numpy as np
+
+# 記錄參數給網頁重播用
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from training_recorder import TrainingRecorder
 
 def ax2_plus_bx_plus_c(a: float, b: float, c: float, x: float):
     return a * (x ** 2) + b * x + c
@@ -27,6 +31,21 @@ if __name__ == "__main__":
     points = np.linspace(-10, 10, 21)
     fig, ax = plt.subplots()
 
+    recorder = TrainingRecorder(
+        "04 多項式：y = 3x² + 2x + 1",
+        answers,
+        takeaway="x² 和 x 各學各的 weight，再加上 bias。step size 很接近發散，"
+                 "所以 x² 的 weight 一直在 3 的上下晃，跑完 120 個 epoch 還沒停在 3。",
+        powers=(2, 1),
+    )
+
+    def record(epoch):
+        """記下目前的參數, 網頁上就是一格畫面"""
+        errors = [ax2_plus_bx_plus_c(a, b, c, ans.key) - ans.val for ans in answers]
+        recorder.record(epoch, layers=[], output=([a, b], c), loss=np.mean(np.square(errors)))
+
+    record(0)   # 訓練前
+
     for i in range(120):
         for ans in answers:
             predict_val = ax2_plus_bx_plus_c(a, b, c, ans.key)
@@ -42,6 +61,10 @@ if __name__ == "__main__":
                     color='red',
                     alpha= 0.8 - i / 150,
                     linewidth=2)
+
+        record(i + 1)
+
+    recorder.save("polynomial")
 
     print(f"a: {a:.4}, {b:.4}, {c:.4}")
 

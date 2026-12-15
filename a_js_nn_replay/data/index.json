@@ -1,26 +1,46 @@
 [
     {
+        "name": "solve2x",
+        "title": "01 一顆 neuron：y = 2x"
+    },
+    {
+        "name": "two_inputs",
+        "title": "02 兩個輸入：y = 2a + 3b + 4"
+    },
+    {
+        "name": "x_squared",
+        "title": "03 平方特徵：y = x²"
+    },
+    {
+        "name": "polynomial",
+        "title": "04 多項式：y = 3x² + 2x + 1"
+    },
+    {
+        "name": "abs",
+        "title": "05 V 形，2 顆 ReLU：y = |x|"
+    },
+    {
         "name": "abs_bowl",
-        "title": "y = |x+2| + |x| + |x-2|"
+        "title": "06 碗，4 顆 ReLU：y = |x+2| + |x| + |x-2|"
     },
     {
         "name": "freefall_seed3",
-        "title": "自由落體 y = 4.9x²（seed 3）"
+        "title": "07+ 自由落體：y = 4.9x²（seed 3）"
     },
     {
         "name": "freefall_seed8",
-        "title": "自由落體 y = 4.9x²（seed 8）"
-    },
-    {
-        "name": "w_2-2_seed132",
-        "title": "W 形 y = ||x|-1|，兩層（seed 132）"
-    },
-    {
-        "name": "w_2-2_seed25",
-        "title": "W 形 y = ||x|-1|，兩層（seed 25）"
+        "title": "07+ 自由落體：y = 4.9x²（seed 8）"
     },
     {
         "name": "w_4_seed134",
-        "title": "W 形 y = ||x|-1|，一層（seed 134）"
+        "title": "10+ W 形，一層：y = ||x|-1|（seed 134）"
+    },
+    {
+        "name": "w_2-2_seed132",
+        "title": "10+ W 形，兩層：y = ||x|-1|（seed 132）"
+    },
+    {
+        "name": "w_2-2_seed25",
+        "title": "10+ W 形，兩層：y = ||x|-1|（seed 25）"
     }
 ]

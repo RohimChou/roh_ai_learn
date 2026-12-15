@@ -3,10 +3,16 @@
 //    n1     n2     bias     ŷ            y     ŷ − y     ← 上排: 這個數字從哪來
 //   4.44 + 0.00 − 0.08  =  4.36         4.50   −0.14      ← 下排: 純數學
 import { contributions, predict } from "../model.js";
-import { formatMultiplier, formatNumber, formatOperator, neuronName } from "../format.js";
+import { formatMultiplier, formatNumber, formatOperator } from "../format.js";
 import { signClass } from "../sign_color.js";
 
-export function createReadoutView(element) {
+export function createReadoutView(element, { columnNames, hasFixedOutput }) {
+    /** 例: "n1 × −0.50", 讓人知道值有被 output weight 乘過; 沒學 output weight 的就只寫 "n1" */
+    function describeSource(frame, index) {
+        const name = columnNames.at(-1)[index];
+        return hasFixedOutput ? name : `${name} ${formatMultiplier(frame.output.weights[index])}`;
+    }
+
     return {
         render({ frame, sample }) {
             if (sample === null) {
@@ -14,10 +20,10 @@ export function createReadoutView(element) {
                 return;
             }
 
-            const predicted = predict(frame, sample.x);
+            const predicted = predict(frame, sample.inputs);
             const difference = predicted - sample.y;
             const addends = [
-                ...contributions(frame, sample.x).map((value, index) => ({ label: describeSource(frame, index), value })),
+                ...contributions(frame, sample.inputs).map((value, index) => ({ label: describeSource(frame, index), value })),
                 { label: "bias", value: frame.output.bias },
             ];
 
@@ -30,12 +36,6 @@ export function createReadoutView(element) {
             );
         },
     };
-}
-
-/** 例: "n1 × −0.50", 讓人知道值有被 output weight 乘過; 乘 1 的就只寫 "n1" */
-function describeSource(frame, index) {
-    const name = neuronName(frame.layers.length - 1, index);
-    return `${name} ${formatMultiplier(frame.output.weights[index])}`.trim();
 }
 
 /** 一個加數 = 運算符號 + 數字。負數寫成 "− 0.08", 不寫 "+ −0.08"; 第一項前面沒有運算符號 */

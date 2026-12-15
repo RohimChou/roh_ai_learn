@@ -7,8 +7,8 @@
         第一層       第二層
         折直線       把第一層折好的形狀再折一次
 
-用法: uv run a_js_nn_replay/training/record_w.py 2+2 132 25   # 兩層各 2 顆, 後面放想試的 seed, 可以一次好幾個
-      uv run a_js_nn_replay/training/record_w.py 4 14         # 一層 4 顆
+用法: uv run a_js_nn_replay/training/26_10plus_w/main.py 2+2 132 25   # 兩層各 2 顆, 後面放想試的 seed, 可以一次好幾個
+      uv run a_js_nn_replay/training/26_10plus_w/main.py 4 134        # 一層 4 顆
 """
 import random
 import sys
@@ -17,11 +17,10 @@ from types import SimpleNamespace
 
 import numpy as np
 
-# Neuron (隨機的 weights 與 bias) 直接用自由落體練習的
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "5_1_freefall_hidden"))
-
 from Neuron import Neuron
+
+# training_recorder.py 在上一層資料夾
+sys.path.append(str(Path(__file__).resolve().parents[1]))
 from training_recorder import TrainingRecorder
 
 EPOCHS = 2000
@@ -144,7 +143,7 @@ def train_and_record(shape, seed):
     layer_sizes = [int(size) for size in shape.split("+")]
     layers, out = create_network(layer_sizes, seed)
     recorder = TrainingRecorder(
-        f"W 形 y = ||x|-1|，{LAYER_NAMES.get(len(layers), f'{len(layers)} 層')}（seed {seed}）",
+        f"10+ W 形，{LAYER_NAMES.get(len(layers), f'{len(layers)} 層')}：y = ||x|-1|（seed {seed}）",
         ANSWERS,
         takeaway=TAKEAWAYS.get((shape, seed), ""),
         notes=NOTES,

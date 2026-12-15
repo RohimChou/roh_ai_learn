@@ -286,7 +286,7 @@ select {
     cursor: default;
 }
 
-.samples tr:first-child > * {
+.samples tr.last-input > * {
     border-bottom: 1px solid var(--grid);
 }
 
@@ -386,6 +386,11 @@ select {
     gap: 6px;
 }
 
+/* 沒有 hidden 的練習用不到這幾項, 由 main.js 切換 */
+.no-relu .relu-only {
+    display: none;
+}
+
 /* ---------- 可展開的說明 ---------- */
 .notes details {
     margin-top: 6px;
@@ -481,6 +486,16 @@ svg .answer-text {
     stroke-width: 2.5;
     stroke-linejoin: round;
     stroke-linecap: round;
+}
+
+/* 一筆一條的畫法 (好幾個輸入的練習)。右圖比較寬, 長條也粗一點 */
+.curve.bars {
+    stroke-width: 12;
+    stroke-linecap: butt;
+}
+
+#output .curve.bars {
+    stroke-width: 28;
 }
 
 .curve-area {

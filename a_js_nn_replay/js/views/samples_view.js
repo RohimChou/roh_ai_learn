@@ -1,4 +1,4 @@
-// 左圖上方的表格: 一列 x、一列 y (真實答案)、一列 ŷ (唸 y hat, 模型預測的 y)
+// 左圖上方的表格: 每個輸入一列 (通常只有 x)、一列 y (真實答案)、一列 ŷ (唸 y hat, 模型預測的 y)
 // 滑鼠指到哪一欄, 那一欄就反白, 所有圖也切到那一筆
 import { predict } from "../model.js";
 import { formatCompact, formatNumber } from "../format.js";
@@ -6,15 +6,18 @@ import { formatCompact, formatNumber } from "../format.js";
 const DENSE_COLUMNS = 10;   // 超過這個欄數就算擠, 預測值只留一位小數才放得下
 
 export function createSamplesView(element, trainingHistory, { onHover, onLeave }) {
-    const { samples } = trainingHistory;
+    const { samples, inputNames } = trainingHistory;
     const isDense = samples.length > DENSE_COLUMNS;
 
     const table = document.createElement("table");
     table.className = isDense ? "samples dense" : "samples";
     table.style.setProperty("--columns", samples.length);   // 給 CSS 算表格寬度
 
-    // 前兩列整段訓練都不變, 先填好; 預測值每個 epoch 都不同, 在 render 裡填
-    const xCells = addRow("x", "輸入", (sample) => formatCompact(sample.x));
+    // 輸入和答案整段訓練都不變, 先填好; 預測值每個 epoch 都不同, 在 render 裡填
+    const inputRows = inputNames.map((name, index) =>
+        addRow(name, "輸入", (sample) => formatCompact(sample.rawInputs[index]))
+    );
+    table.rows[table.rows.length - 1].className = "last-input";   // 輸入和答案之間畫一條分隔線
     const yCells = addRow("y", "真實答案", (sample) => formatCompact(sample.y));
     const predictCells = addRow("ŷ", "模型預測的 y", () => "");
     element.replaceChildren(table);
@@ -42,9 +45,9 @@ export function createSamplesView(element, trainingHistory, { onHover, onLeave }
     return {
         render({ frame, hoveredSampleIndex }) {
             predictCells.forEach((cell, index) => {
-                cell.textContent = formatNumber(predict(frame, samples[index].x), isDense ? 1 : 2);
+                cell.textContent = formatNumber(predict(frame, samples[index].inputs), isDense ? 1 : 2);
             });
-            [xCells, yCells, predictCells].forEach((cells) =>
+            [...inputRows, yCells, predictCells].forEach((cells) =>
                 cells.forEach((cell, index) => cell.classList.toggle("active", index === hoveredSampleIndex))
             );
         },

@@ -16,7 +16,7 @@ import { createOutputView } from "./views/output_view.js";
 import { createReadoutView } from "./views/readout_view.js";
 import { createSamplesView } from "./views/samples_view.js";
 
-const DEFAULT_DATASET = "abs_bowl";
+const DEFAULT_DATASET = "solve2x";   // 學習順序的第一題
 const find = (id) => document.getElementById(id);
 
 async function start() {
@@ -70,12 +70,15 @@ async function start() {
     find("takeaway").textContent = trainingHistory.takeaway ?? "";   // 這題的重點, 整段訓練都不變; 沒寫就留白
     renderNotes(find("notes"), trainingHistory.notes ?? []);
 
+    // 沒有 hidden 的練習就沒有 relu, 圖例不用解釋門和死掉
+    find("app").classList.toggle("no-relu", !trainingHistory.hasHidden);
+
     // 要先顯示出來再畫圖
     find("status").hidden = true;
     find("app").hidden = false;
 
     // 左右兩張圖的寬度比例: 層數越多, 左邊越寬
-    const sizes = stageSizes(trainingHistory.frames[0].layers.length);
+    const sizes = stageSizes(trainingHistory.columnNames.length);
     find("stage").style.setProperty("--stage-columns", `${sizes.network.width}fr ${sizes.output.width}fr`);
 
     const views = [
@@ -94,11 +97,11 @@ async function start() {
         ),
         createSamplesView(find("samples"), trainingHistory, hoverHandlers),
         createNetworkView(find("network"), trainingHistory, hoverHandlers),
-        createFormulaView(find("formula")),
+        createFormulaView(find("formula"), trainingHistory),
         createOutputView(find("output"), trainingHistory, hoverHandlers),
-        createReadoutView(find("readout")),
+        createReadoutView(find("readout"), trainingHistory),
         createLossView(find("loss-chart"), trainingHistory, { onSeek: seek }),
-        createLegendView(find("thickness-legend")),
+        createLegendView(find("thickness-legend"), trainingHistory),
     ];
 
     function update(changes) {

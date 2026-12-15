@@ -1,6 +1,7 @@
 // 模型的算式: 對應 Python 訓練程式的 forward。這裡只管數學, 不碰畫面。
 // frame = 某個 epoch 的所有參數 { layers: [[neuron, ...], ...], output: neuron }
 // neuron = { weights: [...], bias }, 最後加總的 Σ (output) 也是一顆 neuron, 只是不過 relu
+// inputs = 送進模型的數字, 例: [x]、[x², x]、[a, b], 見 inputs.js
 
 export function relu(x) {
     return Math.max(0, x);
@@ -11,23 +12,27 @@ export function weightedSum(neuron, inputs) {
     return neuron.weights.reduce((sum, weight, index) => sum + weight * inputs[index], neuron.bias);
 }
 
-/** 每一層、每一顆的輸出, 例 (兩層): [[n1, n2], [m1, m2]] */
-export function layerOutputs(frame, x) {
-    let inputs = [x];   // 第一層看到的是 x, 之後每一層看到的是上一層的輸出
+/**
+ * 每一層、每一顆的輸出, 例 (兩層): [[n1, n2], [m1, m2]]
+ * 沒有 hidden 的練習, 輸入直接送進 Σ, 就把輸入當成唯一的一層, 例: [[x², x]]
+ */
+export function layerOutputs(frame, inputs) {
+    if (frame.layers.length === 0) return [inputs];
+    let previous = inputs;   // 第一層看到的是輸入, 之後每一層看到的是上一層的輸出
     return frame.layers.map((layer) => {
-        inputs = layer.map((neuron) => relu(weightedSum(neuron, inputs)));
-        return inputs;
+        previous = layer.map((neuron) => relu(weightedSum(neuron, previous)));
+        return previous;
     });
 }
 
 /** 整個模型的輸出 ŷ */
-export function predict(frame, x) {
-    return weightedSum(frame.output, layerOutputs(frame, x).at(-1));
+export function predict(frame, inputs) {
+    return weightedSum(frame.output, layerOutputs(frame, inputs).at(-1));
 }
 
 /** 最後一層每顆 neuron 對 ŷ 貢獻多少 = 自己的輸出 × output weight */
-export function contributions(frame, x) {
-    return layerOutputs(frame, x)
+export function contributions(frame, inputs) {
+    return layerOutputs(frame, inputs)
         .at(-1)
         .map((output, index) => output * frame.output.weights[index]);
 }
@@ -37,7 +42,7 @@ export function contributions(frame, x) {
  * 輸出 0 就不會更新。第一層的死了就再也活不過來; 後面的層還有機會, 因為它的輸入會跟著前一層變
  */
 export function deadNeurons(frame, samples) {
-    const outputs = samples.map((sample) => layerOutputs(frame, sample.x));
+    const outputs = samples.map((sample) => layerOutputs(frame, sample.inputs));
     return frame.layers.map((layer, layerIndex) =>
         layer.map((_, neuronIndex) => outputs.every((output) => output[layerIndex][neuronIndex] === 0))
     );
@@ -56,7 +61,7 @@ export function breakpointsByLayer(frame, [xMin, xMax]) {
     let xs = [xMin, xMax];
     return frame.layers.map((layer, layerIndex) => {
         // 在目前的折點之間, 這層看到的輸入都是直線, 所以正負號改變的地方可以直接用比例算出來
-        const inputsAt = xs.map((x) => (layerIndex === 0 ? [x] : layerOutputs(frame, x)[layerIndex - 1]));
+        const inputsAt = xs.map((x) => (layerIndex === 0 ? [x] : layerOutputs(frame, [x])[layerIndex - 1]));
         const newFolds = layer.flatMap((neuron) => {
             const sums = inputsAt.map((inputs) => weightedSum(neuron, inputs));
             return xs.slice(1).flatMap((right, index) => {

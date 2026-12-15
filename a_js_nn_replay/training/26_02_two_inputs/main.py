@@ -4,6 +4,12 @@ from utils import json_utils
 from InputOutput import InputOutput
 from Neuron import Neuron
 
+# 記錄參數給網頁重播用
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from training_recorder import TrainingRecorder
+
 def ax_plus_by_plus_c(a: float, x: float, b: float, y: float, c: float):
     return a * x + b * y + c
 
@@ -31,6 +37,24 @@ if __name__ == "__main__":
     b_values = []
     c_values = []
 
+    recorder = TrainingRecorder(
+        "02 兩個輸入：y = 2a + 3b + 4",
+        answers,
+        takeaway="a 和 b 各有自己的 weight。有兩個輸入就沒辦法只用一個 x 當橫軸，所以改成一筆一條："
+                 "長條是 ŷ，灰點是答案，長條頂到灰點就是猜對了。",
+        inputs=("a", "b"),
+    )
+
+    def record(epoch):
+        """記下目前的參數, 網頁上就是一格畫面"""
+        errors = [
+            ax_plus_by_plus_c(neu1.weights[0], ans.input1, neu1.weights[1], ans.input2, neu1.bias) - ans.output1
+            for ans in answers
+        ]
+        recorder.record(epoch, layers=[], output=(neu1.weights, neu1.bias), loss=np.mean(np.square(errors)))
+
+    record(0)   # 訓練前
+
     for i in range(200):
         for ans in answers:
             predict = ax_plus_by_plus_c(
@@ -53,6 +77,10 @@ if __name__ == "__main__":
             a_values.append(neu1.weights[0])
             b_values.append(neu1.weights[1])
             c_values.append(neu1.bias)
+
+        record(i + 1)
+
+    recorder.save("two_inputs")
 
     display_count = 300
     updates = range(1, display_count + 1)

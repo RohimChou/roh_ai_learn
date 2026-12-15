@@ -14,21 +14,36 @@ export function stageSizes(layerCount) {
     };
 }
 
-/** x 軸範圍: 訓練資料的範圍, 兩邊各多留一點 */
+/** 橫軸範圍: 訓練資料的範圍, 兩邊各多留一點 */
 export function xDomainOf(trainingHistory) {
-    const [min, max] = d3.extent(trainingHistory.samples, (sample) => sample.x);
+    const [min, max] = d3.extent(trainingHistory.samples, (sample) => sample.position);
     const padding = (max - min) * 0.05;
     return [min - padding, max + padding];
 }
 
-/** 整段訓練裡, 每一層的 neuron 輸出過的最大值, 一層一個數字。折線的最大值一定在折點或兩端 */
-export function maxOutputByLayer(trainingHistory) {
+/** 畫線要用到的橫軸位置, 左圖一欄一份。有 ReLU 的是折線, 只需要折點; 沒有 hidden 的形狀不會變 */
+export function positionsByColumn(trainingHistory, frame, xDomain) {
+    return trainingHistory.hasHidden ? breakpointsByLayer(frame, xDomain) : [trainingHistory.plainPositions(xDomain)];
+}
+
+/** 把 [[橫軸位置, 高度], ...] 變成 path。平常連成一條線; 橫軸是「第幾筆」時, 兩筆中間沒有東西, 改畫一筆一條 */
+export function linePath({ isOneByOne }, points, xScale, yScale) {
+    if (isOneByOne) {
+        return points.map(([position, y]) => `M${xScale(position)},${yScale(0)}V${yScale(y)}`).join("");
+    }
+    return d3.line(([position]) => xScale(position), ([, y]) => yScale(y))(points);
+}
+
+/** 整段訓練裡, 左圖每一欄輸出過的 [最小值, 最大值], 一定包含 0。折線的最大最小值一定在折點或兩端 */
+export function outputRangeByColumn(trainingHistory) {
+    const { frames, columnNames, inputsAt } = trainingHistory;
     const xDomain = xDomainOf(trainingHistory);
-    const maxInFrame = trainingHistory.frames.map((frame) => {
-        const outputs = breakpointsByLayer(frame, xDomain).at(-1).map((x) => layerOutputs(frame, x));
-        return frame.layers.map((_, layerIndex) => d3.max(outputs, (output) => d3.max(output[layerIndex])));
-    });
-    return trainingHistory.frames[0].layers.map((_, layerIndex) => d3.max(maxInFrame, (maxes) => maxes[layerIndex]));
+    const outputs = frames.flatMap((frame) =>
+        positionsByColumn(trainingHistory, frame, xDomain)
+            .at(-1)
+            .map((position) => layerOutputs(frame, inputsAt(position)))
+    );
+    return columnNames.map((_, columnIndex) => d3.extent([0, ...outputs.flatMap((output) => output[columnIndex])]));
 }
 
 /** 整段訓練裡最大的 weight (不管正負, 包含 output weight) */
@@ -43,7 +58,7 @@ export function maxContribution({ frames, samples }) {
     return d3.max(frames, (frame) => {
         const receivers = [...frame.layers.slice(1), [frame.output]];
         return d3.max(samples, (sample) =>
-            d3.max(layerOutputs(frame, sample.x), (outputs, layerIndex) =>
+            d3.max(layerOutputs(frame, sample.inputs), (outputs, layerIndex) =>
                 d3.max(receivers[layerIndex], (receiver) =>
                     d3.max(outputs, (output, index) => Math.abs(output * receiver.weights[index]))
                 )
@@ -55,5 +70,5 @@ export function maxContribution({ frames, samples }) {
 /** 滑鼠移到圖上時, 找出離它最近的那筆訓練資料是第幾筆 */
 export function nearestSampleIndex(event, element, xScale, samples) {
     const x = xScale.invert(d3.pointer(event, element)[0]);
-    return d3.leastIndex(samples, (left, right) => Math.abs(left.x - x) - Math.abs(right.x - x));
+    return d3.leastIndex(samples, (left, right) => Math.abs(left.position - x) - Math.abs(right.position - x));
 }
