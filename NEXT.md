@@ -1,12 +1,12 @@
-# 接續點：10 過擬合、11 兩層 W → 12 PyTorch
+# 接續點：12 PyTorch → 13 分類與 XOR
 
-更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔。07B 倒 V 已寫在 `a_js_nn_replay/training/26_07_abs_down`，08 N 顆已寫在 `a_js_nn_replay/training/26_08_n_neurons`，09 sin 已寫在 `a_js_nn_replay/training/26_09_sin`，10 過擬合已寫在 `a_js_nn_replay/training/26_10_overfitting`。W 形原本編號 10+，2026-12-16 改成正式的 11，在 `a_js_nn_replay/training/26_11_two_layers_w`；PyTorch 順延成 12，分類順延成 13。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
+更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔。07B 倒 V 已寫在 `a_js_nn_replay/training/26_07_abs_down`，08 N 顆已寫在 `a_js_nn_replay/training/26_08_n_neurons`，09 sin 已寫在 `a_js_nn_replay/training/26_09_sin`，10 過擬合已寫在 `a_js_nn_replay/training/26_10_overfitting`。W 形原本編號 10+，2026-12-16 改成正式的 11，在 `a_js_nn_replay/training/26_11_two_layers_w`；PyTorch 順延成 12，已寫在 `a_js_nn_replay/training/26_12_pytorch`；分類順延成 13。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
 
 ## 目前實際狀態
 
 - `0_clean/main.py` 尚無訓練內容；活動目錄沒有 `model.py`、`plot.py`，不要誤當成碗題完整程式。
 - `a_js_nn_replay/training/26_06_abs_bowl/main.py`：四顆 ReLU + output bias，學 `abs(x+2)+abs(x)+abs(x-2)`；21 筆資料，step size 0.05，500 epoch。
-- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題是 12。
+- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題是 13。
 - 舊計畫提到的 `main_multi.py`、`main.py.bk260825` 與 sin 筆記，目前指定位置都不存在；後續依現有基礎重建。
 - abs 的 C 組與延伸題沒有完成證據，保留作選做回顧，不阻擋前進。
 
@@ -87,9 +87,21 @@
 
 11 的 W 形程式早就寫好，backprop 也驗過，使用者看過重播，不用重做。
 
+## 12 的驗證
+
+2026-12-16 用 `uv add torch` 裝了 torch 2.15.0（Python 3.14 可用）。執行 `26_12_pytorch/compare_with_handwritten.py`：
+
+| 跟誰比 | 更新次數 | 最大差距 |
+| :-- | :-- | :-- |
+| 07 倒 V，gradient | 2600 | 6.3e-15 |
+| 07 倒 V，參數 | 2600 | 1.6e-15 |
+| 11 W 形兩層，參數 | 3400 | 5.1e-15 |
+
 ## 下一次直接做
 
-做 12：同一題改用 PyTorch，跟手寫版對答案。設定看 `EXERCISES.md`。`pyproject.toml` 還沒裝 torch，要先確認它支援目前的 Python 版本。
+做 13：先做線性可分的二元分類，再用 hidden 解 XOR。設定看 `EXERCISES.md`。
+
+重播網頁要先改：支援「兩個輸入 + hidden」和 sigmoid，右圖改成平面圖，MSE 改成 cross entropy。
 
 以下是 07 原本的計畫，留作對照。
 
