@@ -1,4 +1,4 @@
-// 上方控制列: 重來、播放、往前一格、目前 epoch 與 MSE、step size、時間軸、速度、切換練習
+// 上方控制列: 重來、播放、往前一格、目前 epoch 與誤差、step size、時間軸、速度、切換練習
 import { formatEpoch, formatNumber } from "../format.js";
 
 export function createControlsView(

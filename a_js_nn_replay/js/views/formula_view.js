@@ -3,7 +3,7 @@
 import { formatManySum, formatPlainSum, formatWeightedSum } from "../format.js";
 import { MAX_DETAILED_NEURONS } from "../scales.js";
 
-export function createFormulaView(element, { columnNames, hasFixedOutput }) {
+export function createFormulaView(element, { columnNames, hasFixedOutput, isProbability }) {
     const names = columnNames.at(-1);
 
     function describeSum(output) {
@@ -13,7 +13,8 @@ export function createFormulaView(element, { columnNames, hasFixedOutput }) {
 
     return {
         render({ frame }) {
-            element.textContent = `模型預測 ŷ = ${describeSum(frame.output)}`;
+            const sum = describeSum(frame.output);
+            element.textContent = isProbability ? `模型預測的機率 ŷ = sigmoid(${sum})` : `模型預測 ŷ = ${sum}`;
         },
     };
 }

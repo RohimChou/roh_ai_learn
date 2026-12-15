@@ -1,6 +1,5 @@
 // 左圖上方的表格: 每個輸入一列 (通常只有 x)、一列 y (真實答案)、一列 ŷ (唸 y hat, 模型預測的 y)
 // 滑鼠指到哪一欄, 那一欄就反白, 所有圖也切到那一筆
-import { predict } from "../model.js";
 import { formatCompact, formatShort } from "../format.js";
 
 const DENSE_COLUMNS = 10;   // 超過這個欄數就算擠, 預測值只留一位小數才放得下
@@ -10,12 +9,15 @@ const CHARACTER_WIDTH = 6.5;
 const COLUMN_PADDING = 4;
 
 export function createSamplesView(element, trainingHistory, { onHover, onLeave }) {
-    const { samples, inputNames } = trainingHistory;
+    const { samples, inputNames, isProbability, predict } = trainingHistory;
     const longestText = Math.max(
         ...samples.flatMap(({ rawInputs, y }) => [...rawInputs, y].map((value) => formatCompact(value).length))
     );
     const isScrolling = samples.length * (longestText * CHARACTER_WIDTH + COLUMN_PADDING) > TABLE_WIDTH;
     const isDense = samples.length > DENSE_COLUMNS && !isScrolling;
+
+    // 機率最長就是 "0.25", 再擠也放得下兩位
+    const predictDigits = isDense && !isProbability ? 1 : 2;
 
     const table = document.createElement("table");
     table.className = "samples";
@@ -67,7 +69,7 @@ export function createSamplesView(element, trainingHistory, { onHover, onLeave }
         render({ frame, hoveredSampleIndex }) {
             if (isScrolling && hoveredSampleIndex !== null) scrollToColumn(hoveredSampleIndex);
             predictCells.forEach((cell, index) => {
-                cell.textContent = formatShort(predict(frame, samples[index].inputs), isDense ? 1 : 2);
+                cell.textContent = formatShort(predict(frame, samples[index].inputs), predictDigits);
             });
             [...inputRows, yCells, predictCells].forEach((cells) =>
                 cells.forEach((cell, index) => cell.classList.toggle("active", index === hoveredSampleIndex))

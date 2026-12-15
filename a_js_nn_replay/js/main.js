@@ -73,6 +73,11 @@ async function start() {
     // 沒有 hidden 的練習就沒有 relu, 圖例不用解釋門和死掉
     find("app").classList.toggle("no-relu", !trainingHistory.hasHidden);
 
+    // 誤差的名字: MSE 或 Cross entropy
+    document.querySelectorAll(".loss-name").forEach((element) => {
+        element.textContent = trainingHistory.lossName;
+    });
+
     // 沒有驗證資料的練習, 把相關的數字和圖例藏起來
     find("app").classList.toggle("no-validation", !trainingHistory.validation?.length);
 

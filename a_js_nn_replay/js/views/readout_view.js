@@ -4,12 +4,16 @@
 //   4.44 + 0.00 − 0.08  =  4.36         4.50   −0.14      ← 下排: 純數學
 //
 // 顆數太多時一行放不下, 改成兩堆: 幾顆往上推、幾顆往下拉
-import { contributions, predict } from "../model.js";
+//
+// 猜機率的練習多兩步: 加總的結果 z 過 sigmoid 才是 ŷ, 最後再寫這一筆的誤差
+//   x × 1.44   bias       z               ŷ            y     ŷ − y    誤差 −ln(0.74)
+//     5.76  −  4.70   =  1.06  sigmoid → 0.74         1.00   −0.26      0.30   ← 例: 讀 4 小時, 如果有及格
+import { contributions, outputSum } from "../model.js";
 import { formatMultiplier, formatNumber, formatOperator } from "../format.js";
 import { MAX_DETAILED_NEURONS } from "../scales.js";
 import { signClass } from "../sign_color.js";
 
-export function createReadoutView(element, { columnNames, hasFixedOutput }) {
+export function createReadoutView(element, { columnNames, hasFixedOutput, isProbability, predict }) {
     /** 例: "n1 × −0.50", 讓人知道值有被 output weight 乘過; 沒學 output weight 的就只寫 "n1" */
     function describeSource(frame, index) {
         const name = columnNames.at(-1)[index];
@@ -30,6 +34,12 @@ export function createReadoutView(element, { columnNames, hasFixedOutput }) {
         ];
     }
 
+    /** cross entropy: 先看模型給「真正的結果」多少機率, 越低罰越重。例: 答案是 0、ŷ = 0.9 → −ln(0.1) = 2.30 */
+    function createPenaltyTerm(predicted, answer) {
+        const probabilityOfTruth = answer === 1 ? predicted : 1 - predicted;
+        return createTerm(`誤差 −ln(${formatNumber(probabilityOfTruth)})`, formatNumber(-Math.log(Math.max(probabilityOfTruth, 1e-15))), "answer");
+    }
+
     return {
         render({ frame, sample }) {
             if (sample === null) {
@@ -47,9 +57,13 @@ export function createReadoutView(element, { columnNames, hasFixedOutput }) {
             element.replaceChildren(
                 ...addends.flatMap(createAddend),
                 createSpan("operator", "="),
+                ...(isProbability
+                    ? [createTerm("z", formatNumber(outputSum(frame, sample.inputs)), ""), createSpan("operator", "→ sigmoid →")]
+                    : []),
                 createTerm("ŷ", formatNumber(predicted), "result"),
                 createTerm("y", formatNumber(sample.y), "answer"),
-                createTerm("ŷ − y", formatNumber(difference), shownSignClass(difference))
+                createTerm("ŷ − y", formatNumber(difference), shownSignClass(difference)),
+                ...(isProbability ? [createPenaltyTerm(predicted, sample.y)] : [])
             );
         },
     };

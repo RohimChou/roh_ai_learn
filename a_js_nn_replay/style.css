@@ -103,7 +103,7 @@ svg {
     min-width: 0;
 }
 
-/* 一層超過 4 顆時左圖會拉高: 左圖佔滿左邊, 右邊由上往下放右圖、算式、MSE 圖 */
+/* 一層超過 4 顆時左圖會拉高: 左圖佔滿左邊, 右邊由上往下放右圖、算式、誤差圖 */
 .tall-stage main {
     display: grid;
     grid-template-columns: var(--stage-columns);
@@ -155,7 +155,7 @@ svg {
     gap: 12px 40px;
 }
 
-/* 多了驗證 MSE, 間隔縮小才放得下一行 */
+/* 多了驗證的誤差, 間隔縮小才放得下一行 */
 #app:not(.no-validation) .controls {
     column-gap: 28px;
 }
@@ -622,7 +622,15 @@ svg .answer-text {
     stroke: var(--ink);
 }
 
-/* ---------- 輸出圖、MSE 圖 ---------- */
+/* ---------- 輸出圖、誤差圖 ---------- */
+/* 猜機率的練習: 機率剛好 50% 的地方 */
+.boundary {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+    pointer-events: none;
+}
+
 .sample {
     fill: var(--ink-soft);
     stroke: var(--surface);

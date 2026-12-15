@@ -69,14 +69,15 @@ uv run a_js_nn_replay/training/training_recorder.py
 | `inputs` | 文字陣列 | 輸入的名字，有好幾個輸入才要寫，例：`["a", "b"]`。**可以不寫**，不寫就是 `["x"]` |
 | `powers` | 整數陣列 | 先把 x 算成幾次方再送進模型，例：`[2, 1]` 代表送進 x² 和 x。**可以不寫**，不寫就是 `[1]` |
 | `stepSize` | 數字 | 每次修正的幅度，顯示在網頁上方。**可以不寫**，不寫就不顯示 |
+| `outputFunction` | 文字 | 猜機率的練習填 `"sigmoid"`：加總完再過 sigmoid 才是 ŷ，誤差也改用 cross entropy。**可以不寫**，不寫就直接拿加總當 ŷ、誤差用 MSE |
 | `samples` | 陣列 | 訓練資料，整段訓練都不變 |
 | `samples[].x` | 數字 | 輸入。有好幾個輸入時放陣列，例：`[1, 2]` |
-| `samples[].y` | 數字 | 正確答案 |
-| `validation` | 陣列 | 沒拿來訓練的資料，格式同 `samples`。**可以不寫**，不寫就不畫驗證 MSE |
+| `samples[].y` | 數字 | 正確答案。`outputFunction` 是 `"sigmoid"` 時只能是 `0` 或 `1` |
+| `validation` | 陣列 | 沒拿來訓練的資料，格式同 `samples`。**可以不寫**，不寫就不畫驗證資料的誤差 |
 | `frames` | 陣列 | 訓練途中記下的參數，一格就是網頁上的一個畫面 |
 | `frames[].epoch` | 整數 | 已經跑完幾個 epoch，`0` 代表訓練前 |
-| `frames[].loss` | 數字 | 用這一格的參數算出的 MSE |
-| `frames[].validationLoss` | 數字 | 用這一格的參數、`validation` 的資料算出的 MSE。有寫 `validation` 就一定要有 |
+| `frames[].loss` | 數字 | 用這一格的參數算出的 MSE（`"sigmoid"` 的練習是平均的 cross entropy） |
+| `frames[].validationLoss` | 數字 | 用這一格的參數、`validation` 的資料算出的誤差。有寫 `validation` 就一定要有 |
 | `frames[].layers` | 陣列 | 一層放一個陣列，從靠近 `x` 的那層開始排。兩層就有兩個，沒有 ReLU 的練習就放 `[]` |
 | `frames[].layers[][]` | neuron | 那一層的每顆 neuron。畫面上第一層叫 n1、n2，第二層叫 m1、m2 |
 | `frames[].output` | neuron | 最後加總的 Σ，它也是一顆 neuron，只是不過 relu |
@@ -120,7 +121,7 @@ uv run a_js_nn_replay/training/training_recorder.py
 
 ```
 每顆 neuron 的加總 = 每個輸入 × 自己的 weight，加起來，再加 bias
-layers 裡的 neuron 再過 relu；output 不用
+layers 裡的 neuron 再過 relu；output 不用（outputFunction 是 "sigmoid" 時，output 要過 sigmoid）
 ```
 
 拿範例的 epoch 0 算 `x = 1`：
@@ -136,11 +137,11 @@ n2 = relu(-1 × 1 + 0) = 0
 | 規則 | 沒遵守會怎樣 |
 | :-- | :-- |
 | 好幾個 `inputs`、或 `powers` 不是 `[1]` 時，`layers` 只能是 `[]` | 網頁目前不支援這種搭配，會畫錯 |
-| `frames` 要照 `epoch` 由小排到大。可以跳著存，例如 0, 1, 2, 10, 20 | MSE 圖會畫亂，點圖也會跳到錯的格 |
+| `frames` 要照 `epoch` 由小排到大。可以跳著存，例如 0, 1, 2, 10, 20 | 誤差圖會畫亂，點圖也會跳到錯的格 |
 | 每一格的層數、每層的 neuron 數量和順序都要一樣 | 網頁會畫錯或壞掉，因為它只看第一格決定要畫幾顆 |
 | 數字不能是 `NaN` 或 `Infinity` | 網頁會顯示「載入失敗」。訓練發散時會出現這種值，通常要把 step size 調小 |
 
-用 `TrainingRecorder` 記錄的話，違反上面任何一條都會直接報錯。它也會用記下來的參數重算 MSE，跟你傳進來的 `loss` 對不上一樣會報錯。自己手寫 JSON 就沒有這些檢查。
+用 `TrainingRecorder` 記錄的話，違反上面任何一條都會直接報錯。它也會用記下來的參數重算誤差，跟你傳進來的 `loss` 對不上一樣會報錯。自己手寫 JSON 就沒有這些檢查。
 
 存檔時它會四捨五入：參數留 4 位小數，`loss` 留 6 位。
 

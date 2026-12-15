@@ -38,12 +38,12 @@
                         <span id="epoch" class="value"></span>
                     </div>
                     <div class="control">
-                        <span class="label">MSE</span>
+                        <span class="label loss-name"></span>
                         <span id="loss" class="value"></span>
                     </div>
-                    <!-- 沒訓練過的資料的 MSE, 有給驗證資料的練習才顯示 -->
-                    <div class="control validation-only" title="用沒拿來訓練的資料算的 MSE">
-                        <span class="label">驗證 MSE</span>
+                    <!-- 沒訓練過的資料的誤差, 有給驗證資料的練習才顯示 -->
+                    <div class="control validation-only" title="用沒拿來訓練的資料算的誤差">
+                        <span class="label">驗證 <span class="loss-name"></span></span>
                         <span id="validation-loss" class="value"></span>
                     </div>
                     <!-- 整段訓練都不變; JSON 沒寫的話, controls_view.js 會把它藏起來 -->
@@ -89,7 +89,7 @@
                 <div id="readout" class="readout"></div>
 
                 <figure>
-                    <figcaption>MSE（log 刻度，點一下可以跳到那個 epoch）<span id="best-epoch"></span></figcaption>
+                    <figcaption><span class="loss-name"></span>（log 刻度，點一下可以跳到那個 epoch）<span id="best-epoch"></span></figcaption>
                     <div id="loss-chart"></div>
                 </figure>
 

@@ -7,6 +7,11 @@ export function relu(x) {
     return Math.max(0, x);
 }
 
+/** 把任何數字壓到 0 到 1 之間, 當作機率。例: -2 → 0.12, 0 → 0.5, 2 → 0.88 */
+export function sigmoid(x) {
+    return 1 / (1 + Math.exp(-x));
+}
+
 /** 每顆 neuron 都一樣: 每個輸入 × 自己的 weight, 加起來, 再加 bias */
 export function weightedSum(neuron, inputs) {
     return neuron.weights.reduce((sum, weight, index) => sum + weight * inputs[index], neuron.bias);
@@ -25,12 +30,12 @@ export function layerOutputs(frame, inputs) {
     });
 }
 
-/** 整個模型的輸出 ŷ */
-export function predict(frame, inputs) {
+/** 最後的 Σ 加總出來的數字。大部分的練習這就是 ŷ; 猜機率的練習還要再過 sigmoid, 見 inputs.js 的 predict */
+export function outputSum(frame, inputs) {
     return weightedSum(frame.output, layerOutputs(frame, inputs).at(-1));
 }
 
-/** 最後一層每顆 neuron 對 ŷ 貢獻多少 = 自己的輸出 × output weight */
+/** 最後一層每顆 neuron 對 Σ 貢獻多少 = 自己的輸出 × output weight */
 export function contributions(frame, inputs) {
     return layerOutputs(frame, inputs)
         .at(-1)

@@ -1,7 +1,8 @@
 // 左圖: x → 第一層 → (第二層 → …) → 加總 Σ → ŷ, 幾層都能畫
 // 沒有 hidden 的練習: 輸入 → 送進模型的形狀 (例: x²) → 加總 Σ → ŷ
+// 猜機率的練習: Σ 和 ŷ 中間多一步 sigmoid
 import * as d3 from "d3";
-import { deadNeurons, foldX, foldsOfLine, layerOutputs, predict } from "../model.js";
+import { deadNeurons, foldX, foldsOfLine, layerOutputs, outputSum } from "../model.js";
 import {
     formatAnswer,
     formatCompact,
@@ -43,7 +44,8 @@ function horizontalLayout(layerCount, width) {
 }
 
 export function createNetworkView(container, trainingHistory, { onHover, onLeave }) {
-    const { samples, inputNames, inputsAt, columnNames, hasHidden, hasFixedOutput, isOneByOne } = trainingHistory;
+    const { samples, inputNames, inputsAt, columnNames, hasHidden, hasFixedOutput, isOneByOne, isProbability, predict } =
+        trainingHistory;
     const layerSizes = columnNames.map((names) => names.length);
     const lastLayerIndex = layerSizes.length - 1;
 
@@ -147,6 +149,16 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
         .attr("x", sumX)
         .attr("y", centerY + CIRCLE_RADIUS + 18)
         .attr("text-anchor", "middle");
+
+    // 猜機率的練習: 在 Σ 到 ŷ 的線上面寫 sigmoid, 線下面寫還沒過 sigmoid 的加總 z
+    const [, sumLabel] = [["sigmoid", -8], ["", 18]].map(([text, offset]) =>
+        svg
+            .append("text")
+            .attr("x", (sumX + predictX) / 2)
+            .attr("y", centerY + offset)
+            .attr("text-anchor", "middle")
+            .text(isProbability ? text : "")
+    );
 
     function drawCircleNode(x, y, text) {
         svg.append("circle").attr("class", "node").attr("cx", x).attr("cy", y).attr("r", CIRCLE_RADIUS);
@@ -331,6 +343,7 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
             // 沒指著資料就沒有單一的 ŷ, 顯示 "?"
             predictLabel.text(sample === null ? "?" : formatShort(predict(frame, sample.inputs)));
             outputBiasLabel.text(`bias ${formatNumber(frame.output.bias)}`);
+            sumLabel.text(isProbability && sample !== null ? `z ${formatShort(outputSum(frame, sample.inputs))}` : "");
 
             crosshairs.attr("visibility", sample === null ? "hidden" : "visible");
             markers.attr("visibility", sample === null ? "hidden" : "visible");

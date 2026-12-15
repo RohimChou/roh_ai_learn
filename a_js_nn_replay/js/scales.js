@@ -9,7 +9,7 @@ const STAGE_WIDTH = 1440;   // 左右兩張加起來
 /** 一層超過這個顆數, 左圖就拉高 (見 isTallStage), 右圖標題和算式也改用精簡寫法, 不然太長 */
 export const MAX_DETAILED_NEURONS = 4;
 
-/** 左圖要不要拉高。拉高時, 算式和 MSE 圖會移到右圖下面, 見 style.css 的 .tall-stage */
+/** 左圖要不要拉高。拉高時, 算式和誤差圖會移到右圖下面, 見 style.css 的 .tall-stage */
 export function isTallStage(columnNames) {
     return columnNames.some((names) => names.length > MAX_DETAILED_NEURONS);
 }

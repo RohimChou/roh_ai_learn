@@ -13,6 +13,7 @@ class TrainingRecorder:
     能用的練習:
         一個輸入 x → 幾層 ReLU → 加總
         沒有 ReLU, 輸入直接加總 (layers 填 []), 這種可以有好幾個輸入, 也可以先把 x 算成幾次方
+        上面兩種加總完都可以再過 sigmoid, 變成機率 (output_function)
 
     用法:
         recorder = TrainingRecorder("07 倒 V：y = -|x|", answers)
@@ -27,7 +28,8 @@ class TrainingRecorder:
         recorder.save("abs_v")                          # 存成 data/abs_v.json
     """
 
-    def __init__(self, title, answers, takeaway="", notes=(), inputs=("x",), powers=(1,), step_size=None, validation=()):
+    def __init__(self, title, answers, takeaway="", notes=(), inputs=("x",), powers=(1,), step_size=None, validation=(),
+                 output_function=None):
         """只有 title 和 answers 一定要給
 
         title: 前面加編號, 例: "05 V 形"。網頁的選單照 title 排序, 這樣就會照學習順序排
@@ -36,7 +38,8 @@ class TrainingRecorder:
         inputs: 有好幾個輸入才要寫, 例: ("a", "b")。這時 answers 要有 input1、input2、output1
         powers: 先把 x 算成幾次方再送進去才要寫, 例: (2, 1) 代表送進 x² 和 x
         step_size: 每次修正的幅度, 顯示在網頁上方。沒給就不顯示
-        validation: 沒拿來訓練的資料, 格式同 answers。有給的話, 網頁會多畫一條它的 MSE (在這裡算, 不用自己傳)
+        validation: 沒拿來訓練的資料, 格式同 answers。有給的話, 網頁會多畫一條它的誤差 (在這裡算, 不用自己傳)
+        output_function: 猜機率的練習填 "sigmoid", 最後加總完會再過 sigmoid, 誤差也從 MSE 改成 cross entropy
         """
         self.title = title
         self.takeaway = takeaway
@@ -44,9 +47,12 @@ class TrainingRecorder:
         self.inputs = list(inputs)
         self.powers = list(powers)
         self.step_size = step_size
+        self.output_function = output_function
         self.samples = self._to_samples(answers)
         self.validation = self._to_samples(validation)
         self.frames = []
+        if self.output_function == "sigmoid" and any(sample["y"] not in (0, 1) for sample in self.samples + self.validation):
+            raise ValueError("用 sigmoid 猜機率時, 答案只能是 0 或 1")
 
     def _to_samples(self, answers):
         # float(): numpy 的數字不能直接寫進 JSON
@@ -60,7 +66,7 @@ class TrainingRecorder:
         epoch: 已經跑完幾個 epoch, 0 = 訓練前。可以跳著記, 例: 0, 1, 2, 10, 20
         layers: 從靠近 x 的那層開始排。每顆的 weights 數量 = 上一層有幾顆 (第一層只有 x, 所以是 1 個)
         output: 沒有學 output weight 的練習, weights 就都填 1
-        loss: 這一刻的 MSE。會用上面的參數重算一次來比對, 對不上就報錯
+        loss: 這一刻的 MSE (用 sigmoid 的練習是平均的 cross entropy)。會用上面的參數重算一次來比對, 對不上就報錯
         """
         self._check(epoch, layers, output, loss)
         frame = {
@@ -70,7 +76,7 @@ class TrainingRecorder:
             "output": _neuron_to_dict(output),
         }
         if self.validation:
-            frame["validationLoss"] = round(self._mse(layers, output, self.validation), 8)   # 多留兩位, 才分得出哪一格最低
+            frame["validationLoss"] = round(self._loss(layers, output, self.validation), 8)   # 多留兩位, 才分得出哪一格最低
         self.frames.append(frame)
 
     def _check(self, epoch, layers, output, loss):
@@ -97,14 +103,23 @@ class TrainingRecorder:
                     stop("參數變成 NaN 或無限大, 訓練發散了, 把 step size 調小再試")
             input_count = len(layer)
 
-        mse = self._mse(layers, output, self.samples)
-        if not math.isclose(mse, loss, rel_tol=1e-6, abs_tol=1e-9):
-            stop(f"用記下來的參數算, MSE 是 {mse:.6g}, 但傳進來的 loss 是 {float(loss):.6g}。"
+        expected_loss = self._loss(layers, output, self.samples)
+        if not math.isclose(expected_loss, loss, rel_tol=1e-6, abs_tol=1e-9):
+            loss_name = "cross entropy" if self.output_function == "sigmoid" else "MSE"
+            stop(f"用記下來的參數算, {loss_name} 是 {expected_loss:.6g}, 但傳進來的 loss 是 {float(loss):.6g}。"
                  "檢查 layers 和 output 有沒有寫錯, 例: n1 的 bias 寫成 n2 的")
 
-    def _mse(self, layers, output, samples):
-        errors = [self._predict(layers, output, sample) - sample["y"] for sample in samples]
-        return sum(error * error for error in errors) / len(errors)
+    def _loss(self, layers, output, samples):
+        """每一筆的誤差取平均"""
+        def loss_of(sample):
+            predict = self._predict(layers, output, sample)
+            if self.output_function == "sigmoid":
+                # cross entropy: 模型給「真正的結果」多少機率, 越低罰越重。機率是 0 的話 log 會算不出來, 用很小的數代替
+                probability_of_truth = predict if sample["y"] == 1 else 1 - predict
+                return -math.log(max(probability_of_truth, 1e-15))
+            return (predict - sample["y"]) ** 2
+
+        return sum(loss_of(sample) for sample in samples) / len(samples)
 
     def _inputs_of(self, sample):
         """送進模型的數字, 例: [x]、[x², x]、[a, b]"""
@@ -119,7 +134,9 @@ class TrainingRecorder:
         values = self._inputs_of(sample)
         for layer in layers:
             values = [max(0.0, weighted_sum(neuron, values)) for neuron in layer]
-        return weighted_sum(output, values)
+        total = weighted_sum(output, values)
+        # min: 加總是很大的負數時 exp 會大到算不出來, 先擋住, 結果一樣是 0
+        return 1 / (1 + math.exp(min(-total, 700))) if self.output_function == "sigmoid" else total
 
     def save(self, name):
         """存成 data/<name>.json, 並更新清單, 網頁的下拉選單就會出現這個練習"""
@@ -131,6 +148,7 @@ class TrainingRecorder:
             "inputs": self.inputs,
             "powers": self.powers,
             "stepSize": self.step_size,
+            "outputFunction": self.output_function,
             "samples": self.samples,
             "validation": self.validation,
             "frames": self.frames,

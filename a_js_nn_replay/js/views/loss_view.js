@@ -1,4 +1,4 @@
-// 下圖: 每個 epoch 的 MSE, 也當時間軸用。有驗證資料的練習多畫一條虛線
+// 下圖: 每個 epoch 的誤差 (MSE 或 cross entropy), 也當時間軸用。有驗證資料的練習多畫一條虛線
 import * as d3 from "d3";
 import { isTallStage } from "../scales.js";
 
@@ -7,12 +7,12 @@ const HALF_SIZE = { WIDTH: 720, HEIGHT: 200 };    // 左圖拉高時: 放在右�
 const MARGIN = { top: 10, right: 20, bottom: 24, left: 76 };   // 左邊要放得下 0.000001
 
 export function createLossView(container, bestEpochElement, trainingHistory, { onSeek }) {
-    const { frames, columnNames, validation = [] } = trainingHistory;
+    const { frames, columnNames, validation = [], lossName } = trainingHistory;
     const hasValidation = validation.length > 0;
     const { WIDTH, HEIGHT } = isTallStage(columnNames) ? HALF_SIZE : WIDE_SIZE;
     const epochs = frames.map((frame) => frame.epoch);   // 可能跳著存, 例: 0, 1, 2, 10, 20
 
-    // log 刻度不能有 0, 完美擬合 (MSE = 0) 時用很小的數代替
+    // log 刻度不能有 0, 完美擬合 (誤差 = 0) 時用很小的數代替
     const lossOf = (frame) => Math.max(frame.loss, 1e-6);
     const validationLossOf = (frame) => Math.max(frame.validationLoss, 1e-6);
     const allLosses = hasValidation ? [...frames.map(lossOf), ...frames.map(validationLossOf)] : frames.map(lossOf);
@@ -24,7 +24,7 @@ export function createLossView(container, bestEpochElement, trainingHistory, { o
 
     // 只標 0.1、1、10 這種整數次方, log 刻度的其他數字太擠
     const powersOfTen = yScale.ticks().filter((value) => Number.isInteger(Math.round(Math.log10(value) * 1e6) / 1e6));
-    // MSE 跨很多次方時 (例: 10 → 0.000001) 隔幾個才標一個, 最多標 5 個, 才不會疊在一起
+    // 誤差跨很多次方時 (例: 10 → 0.000001) 隔幾個才標一個, 最多標 5 個, 才不會疊在一起
     const tickStep = Math.ceil(powersOfTen.length / 5);
     svg.append("g")
         .attr("class", "axis")
@@ -48,7 +48,7 @@ export function createLossView(container, bestEpochElement, trainingHistory, { o
 
     if (hasValidation) drawValidation();
 
-    /** 虛線是驗證 MSE, 最低的地方畫一個圈: 再訓練下去, 沒看過的資料就越猜越差 */
+    /** 虛線是驗證資料的誤差, 最低的地方畫一個圈: 再訓練下去, 沒看過的資料就越猜越差 */
     function drawValidation() {
         svg.append("path")
             .attr("class", "loss-line validation")
@@ -57,7 +57,7 @@ export function createLossView(container, bestEpochElement, trainingHistory, { o
         const best = d3.least(frames, validationLossOf);
         const [x, y] = [xScale(best.epoch), yScale(validationLossOf(best))];
         svg.append("circle").attr("class", "best-mark").attr("cx", x).attr("cy", y).attr("r", 6);
-        bestEpochElement.textContent = `。圈起來的是驗證 MSE 最低的地方：第 ${best.epoch} 個 epoch`;
+        bestEpochElement.textContent = `。圈起來的是驗證 ${lossName} 最低的地方：第 ${best.epoch} 個 epoch`;
 
         // 兩條線的名字寫在最右邊, 高的那條寫在線上面、低的寫在下面, 才不會疊在一起
         const last = frames.at(-1);
