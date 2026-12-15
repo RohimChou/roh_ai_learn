@@ -36,6 +36,10 @@
         "title": "06 碗，4 顆 ReLU：y = |x+2| + |x| + |x-2|"
     },
     {
+        "name": "abs_down",
+        "title": "07 倒 V，2 顆 ReLU：y = -|x|"
+    },
+    {
         "name": "freefall_seed3",
         "title": "07+ 自由落體：y = 4.9x²（seed 3）"
     },
