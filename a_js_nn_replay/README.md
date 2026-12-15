@@ -2,7 +2,10 @@
 
 把 Python 訓練途中的參數存下來，用網頁重播。網頁**不會訓練**，只會播放存好的結果。
 
-適用：一個輸入 x → 幾層 ReLU → 加總的練習（幾層、幾顆都可以）。
+適用的練習有兩種：
+
+- 一個輸入 x → 幾層 ReLU → 加總（幾層、幾顆都可以）
+- 沒有 ReLU，輸入直接加總。這種可以有好幾個輸入，也可以先把 x 平方再送進去
 
 ## 打開網頁
 
@@ -10,16 +13,21 @@
 python3 -m http.server 8000 --directory a_js_nn_replay
 ```
 
-瀏覽器打開 <http://localhost:8000>，用右上角的「練習」選單切換：
+瀏覽器打開 <http://localhost:8000>，用右上角的「練習」選單切換。選單照學習順序排，編號跟 `EXERCISES.md` 一樣，`+` 是選看的：
 
-| 練習 | 看什麼 |
-| :-- | :-- |
-| 06 碗，4 顆 ReLU | 四段折線怎麼拼成碗 |
-| 自由落體 seed 8，3 顆 ReLU | 有學 output weight，右邊的線會變粗 |
-| 自由落體 seed 3，運氣不好的起點 | 三顆全死（dead ReLU），只剩 bias 在學 |
-| W 形 seed 132，兩層各 2 顆 | 第二層把第一層折好的形狀再折一次 |
-| W 形 seed 25，運氣不好的起點 | 第一層兩顆折在同一個地方，所以只學會半個 W |
-| W 形 seed 134，一層 4 顆 | 一層也學得會 W，跟兩層的對照著看 |
+| 練習 | 看什麼 | 資料夾（在 `training/`） |
+| :-- | :-- | :-- |
+| 01 一顆 neuron | weight 從 0 學到 2 | `26_01_solve2x` |
+| 02 兩個輸入 | 兩個 weight 各學各的 | `26_02_two_inputs` |
+| 03 平方特徵 | 先把 x 平方，一顆 neuron 也畫得出曲線 | `26_03_x_squared` |
+| 04 多項式 | step size 太接近發散，MSE 會上下震盪 | `26_04_polynomial` |
+| 05 V 形，2 顆 ReLU | 兩顆各管一邊 | `26_05_abs` |
+| 06 碗，4 顆 ReLU | 四段折線怎麼拼成碗 | `26_06_abs_bowl` |
+| 07+ 自由落體 seed 3 | 起點不好，三顆全死（dead ReLU），只剩 bias 在學 | `26_07plus_freefall` |
+| 07+ 自由落體 seed 8 | 有學 output weight，右邊的線會變粗 | 同上 |
+| 10+ W 形，一層 seed 134 | 一層 4 顆也學得會 W，跟兩層的對照著看 | `26_10plus_w` |
+| 10+ W 形，兩層 seed 132 | 第二層把第一層折好的形狀再折一次 | 同上 |
+| 10+ W 形，兩層 seed 25 | 起點不好，第一層兩顆折在同一個地方，所以只學會半個 W | 同上 |
 
 每題的重點寫在網頁右圖的公式下面，有些練習最下面還有可以點開的說明。滑鼠指到表格或圖上的某個 x，就會看到那一筆從左算到右的過程。
 
@@ -34,10 +42,12 @@ python3 -m http.server 8000 --directory a_js_nn_replay
 ## 資料怎麼流動
 
 ```
-training/record_abs_bowl.py ──訓練並記下參數──▶ data/abs_bowl.json ──讀取──▶ 網頁
+training/26_06_abs_bowl/main.py ──訓練並記下參數──▶ data/abs_bowl.json ──讀取──▶ 網頁
 ```
 
 JSON 的欄位與範例寫在 [data/README.md](data/README.md)。
+
+每題一個資料夾，裡面的 `main.py` 就是那題的練習。執行它會照常訓練，同時用 `training/training_recorder.py` 存 JSON。
 
 ## 加一個新練習
 
@@ -46,12 +56,19 @@ JSON 的欄位與範例寫在 [data/README.md](data/README.md)。
    ```python
    import sys
    from pathlib import Path
-   sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "a_js_nn_replay" / "training"))
+   sys.path.append(str(Path(__file__).resolve().parents[1] / "a_js_nn_replay" / "training"))
    from training_recorder import TrainingRecorder
    ```
 
-2. 訓練時呼叫 `record()`，最後呼叫 `save("名稱")`。用法寫在 `training/training_recorder.py` 開頭，完整例子看 `training/record_w.py`。
-3. 重新整理網頁，從「練習」選單選它。
+   練習存成 `training/26_xx_topic/` 快照後，`main.py` 離 `training/` 變近了，第三行要改成：
+
+   ```python
+   sys.path.append(str(Path(__file__).resolve().parents[1]))
+   ```
+
+2. 訓練時呼叫 `record()`，最後呼叫 `save("名稱")`。照著最像的那題抄：沒有 ReLU 看 `26_01_solve2x`，有 ReLU 看 `26_06_abs_bowl`，有學 output weight 看 `26_07plus_freefall`。
+3. 標題前面要加編號，例如 `"07 倒 V"`，選單才會排在對的位置。
+4. 重新整理網頁，從「練習」選單選它。
 
 JS 不用改，選單也會自動更新。
 
@@ -61,6 +78,7 @@ JS 不用改，選單也會自動更新。
 | :-- | :-- |
 | 顏色、字級、版面 | `style.css` |
 | 模型算式（例：換掉 ReLU） | `js/model.js` |
+| 送進模型的輸入、橫軸代表什麼 | `js/inputs.js` |
 | 控制列：播放、時間軸 | `index.html` 與 `js/views/controls_view.js` |
 | 左圖上方的表格：x、y（真實答案）、ŷ（模型預測） | `js/views/samples_view.js` |
 | 左圖：每顆 neuron | `js/views/network_view.js` |
@@ -69,7 +87,7 @@ JS 不用改，選單也會自動更新。
 | 中間的算式 | `js/views/readout_view.js` |
 | 下圖：MSE | `js/views/loss_view.js` |
 | 圖例 | `index.html` 與 `js/views/legend_view.js` |
-| 最下面可展開的說明：內容 | 各題的訓練程式，例：`training/record_w.py` 的 `NOTES` |
+| 最下面可展開的說明：內容 | 各題的 `main.py`，例：`training/26_10plus_w/main.py` 的 `NOTES` |
 | 最下面可展開的說明：怎麼畫 | `js/notes.js` |
 | 播放速度 | `index.html` 的 `<select id="speed">` |
 | 加一張新的圖 | 在 `js/views/` 寫一個 view，再放進 `js/main.js` 的 `views` |
@@ -78,15 +96,17 @@ JS 不用改，選單也會自動更新。
 
 ## 重新產生資料
 
+執行那一題的 `main.py` 就會重新產生。有些題目會跳出訓練圖的視窗，看完關掉就好。
+
 ```bash
-uv run a_js_nn_replay/training/record_abs_bowl.py
-uv run a_js_nn_replay/training/record_freefall.py 8 3   # 後面放想試的 seed
-uv run a_js_nn_replay/training/record_w.py 2+2 132 25   # 2+2 = 兩層各 2 顆
-uv run a_js_nn_replay/training/record_w.py 4 134        # 4 = 一層 4 顆
+uv run a_js_nn_replay/training/26_06_abs_bowl/main.py
+uv run a_js_nn_replay/training/26_07plus_freefall/main.py 3       # 後面放想試的 seed，不寫就是 8
+uv run a_js_nn_replay/training/26_10plus_w/main.py 2+2 132 25     # 2+2 = 兩層各 2 顆，後面放 seed
+uv run a_js_nn_replay/training/26_10plus_w/main.py 4 134          # 4 = 一層 4 顆
 ```
 
 想知道某種形狀的網路容不容易學會 W，用這支統計（約 5 秒）：
 
 ```bash
-uv run a_js_nn_replay/training/count_w_seeds.py 3 4 8 2+2
+uv run a_js_nn_replay/training/26_10plus_w/count_w_seeds.py 3 4 8 2+2
 ```

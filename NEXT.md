@@ -1,18 +1,18 @@
 # 接續點：06 四顆 ReLU 的碗 → 07 倒 V 的 output weight
 
-更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔，07 倒 V 尚未實作。碗題請讀 `26_06_abs_bowl` 快照。
+更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔，07 倒 V 尚未實作。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
 
 ## 目前實際狀態
 
 - `0_clean/main.py` 尚無訓練內容；活動目錄沒有 `model.py`、`plot.py`，不要誤當成碗題完整程式。
-- `26_06_abs_bowl/main.py`：四顆 ReLU + output bias，學 `abs(x+2)+abs(x)+abs(x-2)`；21 筆資料，step size 0.05，500 epoch。
+- `a_js_nn_replay/training/26_06_abs_bowl/main.py`：四顆 ReLU + output bias，學 `abs(x+2)+abs(x)+abs(x-2)`；21 筆資料，step size 0.05，500 epoch。
 - 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題在 `0_clean` 實作，先做純數值的 07A 即可。
 - 舊計畫提到的 `main_multi.py`、`main.py.bk260825` 與 sin 筆記，目前指定位置都不存在；後續依現有基礎重建。
 - abs 的 C 組與延伸題沒有完成證據，保留作選做回顧，不阻擋前進。
 
 ## 2026-12-16：做了重播工具，順便聊過的觀念
 
-進度沒有往前，下一題仍是 07A。這次新增 `a_js_nn_replay/`，可以把訓練過程重播成網頁。它引用了已退役的 `5_1_freefall_hidden`，只是拿來展示，不代表那題回到主線。
+進度沒有往前，下一題仍是 07A。這次新增 `a_js_nn_replay/`，可以把訓練過程重播成網頁。裡面的自由落體是從已退役的 `5_1_freefall_hidden` 複製過去的，只是選看，不代表那題回到主線。
 
 以下是對話中解釋過的，使用者還沒有自己手算或寫過：
 
@@ -45,7 +45,7 @@
 3. 做 07B，放開 hidden：hidden weight `1,-1`、hidden bias `0,0`、output weight `-0.5,-0.5`、output bias `0`。先手算一筆，再對七參數做有限差分。
 4. 內插驗證 `-2.75,-1.25,0.25,2.25`，最大絕對誤差 < 0.05；外推 `-5,5` 另記。這是本題教學門檻。
 
-5. 想看 07 的重播，就在訓練程式裡用 `TrainingRecorder` 記錄，做法在 `a_js_nn_replay/README.md`「加一個新練習」。
+5. 想看 07 的重播，就在 `main.py` 裡用 `TrainingRecorder` 記錄，標題前面加 `07`，選單就會排在 06 後面。做法在 `a_js_nn_replay/README.md`「加一個新練習」。
 
 推導與單步更新參考在 wiki `07 output weight — 讓折線能加也能減`；後續順序在 `EXERCISES.md`。
 
@@ -54,4 +54,4 @@
 - 預設直接回答；使用者明確開啟引導教學時才改成一題一問。
 - 唯一現行路線是 `0_clean` → `26_*`，不引用退役練習。
 - 未完成練習不能勾完成；建議設定不等於已驗證結果。
-- 保存 staged 與未提交工作。Python／AI 練習固定在 `0_clean`；使用者表示 OK 後直接建立 `26_xx_topic` 快照，不再重問歸檔授權。保留 `0_clean`，除非使用者要求重設；不覆蓋既有快照。每篇練習筆記末尾放完整 source 或實際入口與支援檔路徑。
+- 保存 staged 與未提交工作。Python／AI 練習固定在 `0_clean`；使用者表示 OK 後直接在 `a_js_nn_replay/training/` 建立 `26_xx_topic` 快照，不再重問歸檔授權。保留 `0_clean`，除非使用者要求重設；不覆蓋既有快照。每篇練習筆記末尾放完整 source 或實際入口與支援檔路徑。

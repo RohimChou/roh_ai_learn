@@ -4,13 +4,15 @@
 
 ## 已走過的主線
 
+每題一個資料夾，都放在 `a_js_nn_replay/training/`。執行裡面的 `main.py` 會訓練，也會產生網頁重播用的 JSON。
+
 | 階段 | 內容 | 現況 |
 | :-- | :-- | :-- |
 | 01 | `2x`：neuron 與學習迴圈 | `26_01_solve2x` 與筆記 |
 | 02 | `2a+3b+4`：多輸入與 bias | `26_02_two_inputs` 與筆記 |
 | 03 | `x²`：直線限制與 feature | `26_03_x_squared` 與筆記 |
 | 04 | 多項式迴歸 | `26_04_polynomial` 與筆記；部分延伸題未勾完 |
-| 05 | abs：兩顆 ReLU 拼出 V | wiki `05 _ y = abs(x) — 兩顆一起折` 保留完整教學 source |
+| 05 | abs：兩顆 ReLU 拼出 V | `26_05_abs`，程式取自 wiki `05 _ y = abs(x) — 兩顆一起折` 的教學版 |
 | 06 | 四顆 ReLU 的碗 + output bias | 已保存 `26_06_abs_bowl`，仍有殘差；活動 `0_clean/main.py` 目前為 `Hello World` |
 
 `2x+3` 的 bias 已在後續題使用，不另重做。N 輸入的收納需求延到 N 顆 hidden。舊 sin 暫停紀錄是背景，目前沒有對應程式與筆記可直接接續。
@@ -19,7 +21,7 @@
 
 `a_js_nn_replay/` 可以把訓練過程重播成網頁：每顆 neuron 折成什麼形狀、誰死掉、ŷ 怎麼加出來。打開方式看它的 README。
 
-目前有碗（06）、自由落體、兩層 W 三題。它只拿來看，**看過重播不算完成練習**。
+01～06 都有，另外有兩題選看的：自由落體（`26_07plus_freefall`）和 W 形（`26_10plus_w`）。選單照學習順序排，之後的題目做完再加進去。它只拿來看，**看過重播不算完成練習**。
 
 ## 接下來的順序
 
@@ -34,7 +36,7 @@
 | 11 | 手寫版對照 PyTorch | tensor 與 autograd | 同資料、同參數的 forward / gradient 吻合 |
 | 12 | 二元分類 → XOR | sigmoid、cross entropy、決策邊界 | 先解線性可分題，再用 hidden 解 XOR，畫平面輸出 |
 
-未來階段均為待做。Python／AI 練習固定在 `0_clean`；使用者表示 OK 後，直接建立 `26_xx_topic` 快照並驗證，保留練習區。每篇練習筆記末尾附完整 source 或實際入口與支援檔路徑，並隨歸檔更新。此流程不套用到其他學習主題。
+未來階段均為待做。Python／AI 練習固定在 `0_clean`；使用者表示 OK 後，直接在 `a_js_nn_replay/training/` 建立 `26_xx_topic` 快照並驗證，保留練習區。每篇練習筆記末尾附完整 source 或實際入口與支援檔路徑，並隨歸檔更新。此流程不套用到其他學習主題。
 
 ## 練倒 V：拆開新增概念
 
@@ -89,7 +91,7 @@
 3. 最後才換成隨機起點。2+2 顆很看運氣：`random.uniform(-1,1)` 起點、step size 0.03、2000 epoch，seed 0–149 只有 132 的 MSE 低於 0.001。
 4. 同一題改成一層 4 顆，比較看看。W 不一定要兩層：同樣條件下一層 4 顆有 14/150 個 seed 學會，一層 8 顆有 114/150。多一層的好處要到折點很多時才明顯。
 
-參考程式：`a_js_nn_replay/training/record_w.py`（backprop 已用有限差分驗過）。想自己推導的話，先不要看。
+參考程式：`a_js_nn_replay/training/26_10plus_w/main.py`（backprop 已用有限差分驗過）。想自己推導的話，先不要看。
 
 ## 後續方向
 
