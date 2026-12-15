@@ -108,7 +108,7 @@ TAKEAWAYS = {
                 "n3 的 output weight 是負的，才能把中間往下折。",
 }
 
-# 可展開的說明, W 的每份資料都放同一份。表格的數字由 count_w_seeds.py 跑出來
+# 網頁最下面的說明, W 的每份資料都放同一份。表格的數字由 count_w_seeds.py 跑出來
 NOTES = [
     {
         "title": "W 一定要兩層才學得會嗎？",

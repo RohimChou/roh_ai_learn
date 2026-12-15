@@ -1,4 +1,4 @@
-// 網頁最下面的說明: 平常只顯示標題, 點開才看得到內容。整段訓練都不變, 所以只畫一次, 不算 view
+// 網頁最下面的說明: 預設全部展開, 點標題可以收起來。整段訓練都不變, 所以只畫一次, 不算 view
 
 /** notes = [{ title, body: [...] }], body 裡的文字畫成段落, { header, rows } 畫成表格, { code } 畫成程式碼 */
 export function renderNotes(container, notes) {
@@ -7,16 +7,10 @@ export function renderNotes(container, notes) {
 
 function createNote({ title, body }) {
     const details = document.createElement("details");
+    details.open = true;
     const summary = document.createElement("summary");
     summary.textContent = title;
     details.append(summary, ...body.map(createBlock));
-
-    // 說明在畫面最下面, 點開後自動捲下去, 才看得到內容
-    details.addEventListener("toggle", () => {
-        if (details.open) {
-            details.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-    });
     return details;
 }
 

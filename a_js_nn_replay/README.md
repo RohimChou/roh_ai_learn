@@ -40,7 +40,7 @@ python3 a_js_nn_replay/serve.py
 | 11 W 形，兩層 seed 25 | 起點不好，第一層兩顆折在同一個地方，所以只學會半個 W | 同上 |
 | 11 W 形，兩層 seed 132 | 第二層把第一層折好的形狀再折一次 | 同上 |
 
-每題的重點寫在網頁右圖的公式下面，有些練習最下面還有可以點開的說明。滑鼠指到表格或圖上的某個 x，就會看到那一筆從左算到右的過程。
+每題的重點寫在網頁右圖的公式下面，有些練習最下面還有較長的說明（預設展開，點標題可以收起來）。滑鼠指到表格或圖上的某個 x，就會看到那一筆從左算到右的過程。
 
 ### 打不開的時候
 
@@ -101,8 +101,8 @@ JS 不用改，選單也會自動更新。
 | 中間的算式 | `js/views/readout_view.js` |
 | 下圖：MSE | `js/views/loss_view.js` |
 | 圖例 | `index.html` 與 `js/views/legend_view.js` |
-| 最下面可展開的說明：內容 | 各題的資料夾，例：`training/26_09_sin/notes.py` |
-| 最下面可展開的說明：怎麼畫 | `js/notes.js` |
+| 最下面的說明：內容 | 各題的資料夾，例：`training/26_09_sin/notes.py` |
+| 最下面的說明：怎麼畫 | `js/notes.js` |
 | 播放速度 | `index.html` 的 `<select id="speed">` |
 | 加一張新的圖 | 在 `js/views/` 寫一個 view，再放進 `js/main.js` 的 `views` |
 

@@ -32,7 +32,7 @@ class TrainingRecorder:
 
         title: 前面加編號, 例: "05 V 形"。網頁的選單照 title 排序, 這樣就會照學習順序排
         takeaway: 這題的重點, 顯示在右圖上方。約 70 個字以內才放得進兩行
-        notes: 較長的說明, 顯示在網頁最下面, 點開才看得到。格式看 data/README.md 的「說明」
+        notes: 較長的說明, 顯示在網頁最下面, 預設展開。格式看 data/README.md 的「說明」
         inputs: 有好幾個輸入才要寫, 例: ("a", "b")。這時 answers 要有 input1、input2、output1
         powers: 先把 x 算成幾次方再送進去才要寫, 例: (2, 1) 代表送進 x² 和 x
         step_size: 每次修正的幅度, 顯示在網頁上方。沒給就不顯示

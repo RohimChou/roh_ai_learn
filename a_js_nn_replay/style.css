@@ -448,7 +448,7 @@ select {
     display: none;
 }
 
-/* ---------- 可展開的說明 ---------- */
+/* ---------- 說明 (預設展開, 可以收起來) ---------- */
 .notes details {
     margin-top: 6px;
     padding: 6px 16px;
