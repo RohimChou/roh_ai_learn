@@ -8,6 +8,7 @@ import {
     formatFirstLayerNeuron,
     formatMultiplier,
     formatNumber,
+    formatShort,
     formatWeightedSum,
 } from "../format.js";
 import { addSignGradient, signClass } from "../sign_color.js";
@@ -284,7 +285,7 @@ export function createNetworkView(container, trainingHistory, { onHover, onLeave
                 label.text(sample === null ? inputNames[index] : formatCompact(sample.rawInputs[index]));
             });
             // 沒指著資料就沒有單一的 ŷ, 顯示 "?"
-            predictLabel.text(sample === null ? "?" : formatNumber(predict(frame, sample.inputs)));
+            predictLabel.text(sample === null ? "?" : formatShort(predict(frame, sample.inputs)));
             outputBiasLabel.text(`bias ${formatNumber(frame.output.bias)}`);
 
             crosshairs.attr("visibility", sample === null ? "hidden" : "visible");

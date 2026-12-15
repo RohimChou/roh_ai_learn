@@ -38,6 +38,7 @@ if __name__ == "__main__":
         answers,
         takeaway="一顆 neuron 只會畫直線。先把 x 平方再送進去，它還是只學一個 weight 和一個 bias，畫出來就彎了。",
         powers=(2,),
+        step_size=learn_rate,
     )
 
     def record(epoch):

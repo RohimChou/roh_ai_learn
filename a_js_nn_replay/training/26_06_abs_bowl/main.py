@@ -36,6 +36,7 @@ if __name__ == "__main__":
         answers,
         takeaway="每顆 ReLU 只能折一次，四顆加起來就有好幾折，拼成碗。"
                  "n1、n3 折在幾乎同一個地方，等於浪費一顆，所以還差一點沒貼準。",
+        step_size=step_size,
     )
 
     def record(epoch):

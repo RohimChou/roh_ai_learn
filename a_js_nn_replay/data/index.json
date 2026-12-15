@@ -12,8 +12,20 @@
         "title": "03 平方特徵：y = x²"
     },
     {
-        "name": "polynomial",
-        "title": "04 多項式：y = 3x² + 2x + 1"
+        "name": "polynomial_step0.001",
+        "title": "04 多項式，step size 0.001：y = 3x² + 2x + 1"
+    },
+    {
+        "name": "polynomial_step0.02",
+        "title": "04 多項式，step size 0.02：y = 3x² + 2x + 1"
+    },
+    {
+        "name": "polynomial_step0.05515",
+        "title": "04 多項式，step size 0.05515：y = 3x² + 2x + 1"
+    },
+    {
+        "name": "polynomial_step0.056",
+        "title": "04 多項式，step size 0.056：y = 3x² + 2x + 1"
     },
     {
         "name": "abs",

@@ -147,6 +147,7 @@ def train_and_record(shape, seed):
         ANSWERS,
         takeaway=TAKEAWAYS.get((shape, seed), ""),
         notes=NOTES,
+        step_size=LEARNING_RATE,
     )
 
     def record(epoch):

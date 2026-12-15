@@ -41,6 +41,11 @@
                         <span class="label">MSE</span>
                         <span id="loss" class="value"></span>
                     </div>
+                    <!-- 整段訓練都不變; JSON 沒寫的話, controls_view.js 會把它藏起來 -->
+                    <div id="step-size-control" class="control">
+                        <span class="label">Step size</span>
+                        <span id="step-size" class="value fixed"></span>
+                    </div>
                     <label class="control timeline">
                         <span class="label">時間軸</span>
                         <input id="timeline" type="range" min="0" value="0" />

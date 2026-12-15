@@ -1,4 +1,5 @@
 import json
+import math
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -25,7 +26,7 @@ class TrainingRecorder:
         recorder.save("abs_v")                          # 存成 data/abs_v.json
     """
 
-    def __init__(self, title, answers, takeaway="", notes=(), inputs=("x",), powers=(1,)):
+    def __init__(self, title, answers, takeaway="", notes=(), inputs=("x",), powers=(1,), step_size=None):
         """只有 title 和 answers 一定要給
 
         title: 前面加編號, 例: "05 V 形"。網頁的選單照 title 排序, 這樣就會照學習順序排
@@ -33,12 +34,14 @@ class TrainingRecorder:
         notes: 較長的說明, 顯示在網頁最下面, 點開才看得到。格式看 data/README.md 的「說明」
         inputs: 有好幾個輸入才要寫, 例: ("a", "b")。這時 answers 要有 input1、input2、output1
         powers: 先把 x 算成幾次方再送進去才要寫, 例: (2, 1) 代表送進 x² 和 x
+        step_size: 每次修正的幅度, 顯示在網頁上方。沒給就不顯示
         """
         self.title = title
         self.takeaway = takeaway
         self.notes = list(notes)
         self.inputs = list(inputs)
         self.powers = list(powers)
+        self.step_size = step_size
         # float(): numpy 的數字不能直接寫進 JSON
         if len(self.inputs) == 1:
             self.samples = [{"x": float(ans.key), "y": float(ans.val)} for ans in answers]
@@ -52,13 +55,60 @@ class TrainingRecorder:
         epoch: 已經跑完幾個 epoch, 0 = 訓練前。可以跳著記, 例: 0, 1, 2, 10, 20
         layers: 從靠近 x 的那層開始排。每顆的 weights 數量 = 上一層有幾顆 (第一層只有 x, 所以是 1 個)
         output: 沒有學 output weight 的練習, weights 就都填 1
+        loss: 這一刻的 MSE。會用上面的參數重算一次來比對, 對不上就報錯
         """
+        self._check(epoch, layers, output, loss)
         self.frames.append({
             "epoch": epoch,
             "loss": round(float(loss), 6),
             "layers": [[_neuron_to_dict(neuron) for neuron in layer] for layer in layers],
             "output": _neuron_to_dict(output),
         })
+
+    def _check(self, epoch, layers, output, loss):
+        """記錯就馬上停下來。不檢查的話, 網頁會安靜地畫出一張錯的圖, 很難發現"""
+        def stop(reason):
+            raise ValueError(f"epoch {epoch} 記錯了: {reason}")
+
+        if self.frames and epoch <= self.frames[-1]["epoch"]:
+            stop(f"epoch 要越記越大, 上一次記的是 {self.frames[-1]['epoch']}")
+        if layers and (len(self.inputs) > 1 or self.powers != [1]):
+            stop("有 ReLU 的練習, 網頁目前只支援一個輸入 x, 不能用 inputs 或 powers")
+
+        shape = [len(layer) for layer in layers]
+        if self.frames and shape != [len(layer) for layer in self.frames[0]["layers"]]:
+            stop(f"每層的顆數跟第一次記的不一樣, 這次是 {shape}")
+
+        # 每顆的 weights 數量, 要等於前一層送過來幾個數字
+        input_count = len(self._inputs_of(self.samples[0]))
+        for layer in [*layers, [output]]:
+            for weights, bias in layer:
+                if len(weights) != input_count:
+                    stop(f"有一顆的 weights 有 {len(weights)} 個, 但前一層送過來 {input_count} 個數字")
+                if not all(math.isfinite(number) for number in [*weights, bias, loss]):
+                    stop("參數變成 NaN 或無限大, 訓練發散了, 把 step size 調小再試")
+            input_count = len(layer)
+
+        errors = [self._predict(layers, output, sample) - sample["y"] for sample in self.samples]
+        mse = sum(error * error for error in errors) / len(errors)
+        if not math.isclose(mse, loss, rel_tol=1e-6, abs_tol=1e-9):
+            stop(f"用記下來的參數算, MSE 是 {mse:.6g}, 但傳進來的 loss 是 {float(loss):.6g}。"
+                 "檢查 layers 和 output 有沒有寫錯, 例: n1 的 bias 寫成 n2 的")
+
+    def _inputs_of(self, sample):
+        """送進模型的數字, 例: [x]、[x², x]、[a, b]"""
+        return sample["x"] if len(self.inputs) > 1 else [sample["x"] ** power for power in self.powers]
+
+    def _predict(self, layers, output, sample):
+        """用記下來的參數算 ŷ, 算法跟網頁的 js/model.js 一樣"""
+        def weighted_sum(neuron, values):
+            weights, bias = neuron
+            return sum(weight * value for weight, value in zip(weights, values)) + bias
+
+        values = self._inputs_of(sample)
+        for layer in layers:
+            values = [max(0.0, weighted_sum(neuron, values)) for neuron in layer]
+        return weighted_sum(output, values)
 
     def save(self, name):
         """存成 data/<name>.json, 並更新清單, 網頁的下拉選單就會出現這個練習"""
@@ -69,6 +119,7 @@ class TrainingRecorder:
             "notes": self.notes,
             "inputs": self.inputs,
             "powers": self.powers,
+            "stepSize": self.step_size,
             "samples": self.samples,
             "frames": self.frames,
         }
@@ -92,7 +143,8 @@ def update_index():
         for path in DATA_DIR.glob("*.json")
         if path != INDEX_PATH
     ]
-    datasets.sort(key=lambda dataset: dataset["title"])
+    # 「：」會排在數字後面, 害 0.05515 排到 0.05 前面, 所以比較時先換成空白
+    datasets.sort(key=lambda dataset: dataset["title"].replace("：", " "))
     INDEX_PATH.write_text(json.dumps(datasets, ensure_ascii=False, indent=4) + "\n", encoding="utf-8")
 
 

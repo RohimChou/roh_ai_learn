@@ -145,6 +145,16 @@ svg {
     line-height: 28px;
 }
 
+/* 上面的 display 會蓋掉 hidden, 要另外寫才藏得起來 */
+.control[hidden] {
+    display: none;
+}
+
+/* 整段訓練都不變的值, 不用留空間給變長的數字 */
+.control .value.fixed {
+    min-width: 0;
+}
+
 .buttons {
     display: flex;
     align-items: center;

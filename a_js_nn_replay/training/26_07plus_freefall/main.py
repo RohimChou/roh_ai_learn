@@ -70,7 +70,7 @@ if __name__ == "__main__":
     out_neuron = Neuron(input_cnt=3)
     learning_rate = 0.001
 
-    recorder = TrainingRecorder(f"07+ 自由落體：y = 4.9x²（seed {seed}）", training_data, TAKEAWAYS.get(seed, ""))
+    recorder = TrainingRecorder(f"07+ 自由落體：y = 4.9x²（seed {seed}）", training_data, TAKEAWAYS.get(seed, ""), step_size=learning_rate)
 
     def record(epoch):
         """記下目前的參數, 網頁上就是一格畫面"""

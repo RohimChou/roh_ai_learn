@@ -43,6 +43,7 @@ if __name__ == "__main__":
         takeaway="a 和 b 各有自己的 weight。有兩個輸入就沒辦法只用一個 x 當橫軸，所以改成一筆一條："
                  "長條是 ŷ，灰點是答案，長條頂到灰點就是猜對了。",
         inputs=("a", "b"),
+        step_size=step_size,
     )
 
     def record(epoch):

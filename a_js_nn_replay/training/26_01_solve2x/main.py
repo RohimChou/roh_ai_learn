@@ -36,6 +36,7 @@ if __name__ == "__main__":
         "01 一顆 neuron：y = 2x",
         training_data,
         takeaway="整題只有 Σ 這一顆 neuron：x 乘上 weight，再加 bias。weight 從 0 學到 2，bias 學回 0。",
+        step_size=learning_rate,
     )
 
     def record(epoch):

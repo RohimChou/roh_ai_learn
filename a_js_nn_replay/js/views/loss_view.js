@@ -28,7 +28,7 @@ export function createLossView(container, trainingHistory, { onSeek }) {
             d3
                 .axisLeft(yScale)
                 .tickValues(powersOfTen.filter((_, index) => index % tickStep === 0))
-                .tickFormat(String)
+                .tickFormat((value) => (value > 1000000 ? value.toExponential(0) : String(value)))   // 太大的數字放不下, 例: 1e+8
                 .tickSize(-(WIDTH - MARGIN.left - MARGIN.right))
                 .tickPadding(8)
         );

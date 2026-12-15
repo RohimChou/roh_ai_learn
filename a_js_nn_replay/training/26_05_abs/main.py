@@ -24,6 +24,7 @@ recorder = TrainingRecorder(
     "05 V 形，2 顆 ReLU：y = |x|",
     [SimpleNamespace(key=x, val=abs(x)) for x in inputs],
     takeaway="一顆 ReLU 只有一邊是斜的。V 的兩邊都要斜，所以要兩顆：n1 管右邊，n2 管左邊，再加起來。",
+    step_size=learning_rate,
 )
 
 

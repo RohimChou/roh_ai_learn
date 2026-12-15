@@ -1,10 +1,25 @@
 // 數字怎麼顯示, 統一在這裡
 
+const HUGE_NUMBER = 10000;
+
 /** 例: -2.176 → "−2.18" (用真正的負號, 比 "-" 好認) */
 export function formatNumber(value, digits = 2) {
+    // 訓練發散時數字會大到放不下, 改用科學記號, 例: 219876543 → "2.2e+8" (= 2.2 × 10 的 8 次方)
+    if (Math.abs(value) >= HUGE_NUMBER) {
+        return value.toExponential(1).replace(/^-/, "−");
+    }
     const text = Math.abs(value).toFixed(digits);
     // 四捨五入後是 0 就不帶負號, 避免出現 "−0.00"
     return value < 0 && Number(text) !== 0 ? `−${text}` : text;
+}
+
+/** 圈圈和表格裡的數字, 位置只放得下 6 個字。例: 16.53 → "16.53", -163.2 → "−163", -22345 → "−2e+4" */
+export function formatShort(value, digits = 2) {
+    const size = Math.abs(value);
+    if (size >= HUGE_NUMBER) {
+        return value.toExponential(0).replace(/^-/, "−");
+    }
+    return formatNumber(value, size >= 100 ? 0 : digits);
 }
 
 /** 接在公式後面的答案, 例: "= 12.44"。剛好是 0 代表門關著, 寫 "= 0" 就好 */

@@ -1,4 +1,4 @@
-// 上方控制列: 重來、播放、往前一格、目前 epoch 與 MSE、時間軸、速度、切換練習
+// 上方控制列: 重來、播放、往前一格、目前 epoch 與 MSE、step size、時間軸、速度、切換練習
 import { formatEpoch, formatNumber } from "../format.js";
 
 export function createControlsView(
@@ -15,6 +15,10 @@ export function createControlsView(
 
     const lastFrameIndex = trainingHistory.frames.length - 1;
     timeline.max = lastFrameIndex;
+
+    const { stepSize = null } = trainingHistory;
+    find("step-size-control").hidden = stepSize === null;
+    find("step-size").textContent = stepSize ?? "";
 
     // 目前這個練習不在清單裡 (例: 自己手寫的 JSON), 也要放進選單, 不然會顯示成別的練習
     const isListed = datasets.some((dataset) => dataset.name === datasetName);

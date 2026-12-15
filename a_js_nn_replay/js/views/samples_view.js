@@ -1,7 +1,7 @@
 // 左圖上方的表格: 每個輸入一列 (通常只有 x)、一列 y (真實答案)、一列 ŷ (唸 y hat, 模型預測的 y)
 // 滑鼠指到哪一欄, 那一欄就反白, 所有圖也切到那一筆
 import { predict } from "../model.js";
-import { formatCompact, formatNumber } from "../format.js";
+import { formatCompact, formatShort } from "../format.js";
 
 const DENSE_COLUMNS = 10;   // 超過這個欄數就算擠, 預測值只留一位小數才放得下
 
@@ -45,7 +45,7 @@ export function createSamplesView(element, trainingHistory, { onHover, onLeave }
     return {
         render({ frame, hoveredSampleIndex }) {
             predictCells.forEach((cell, index) => {
-                cell.textContent = formatNumber(predict(frame, samples[index].inputs), isDense ? 1 : 2);
+                cell.textContent = formatShort(predict(frame, samples[index].inputs), isDense ? 1 : 2);
             });
             [...inputRows, yCells, predictCells].forEach((cells) =>
                 cells.forEach((cell, index) => cell.classList.toggle("active", index === hoveredSampleIndex))
