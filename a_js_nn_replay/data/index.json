@@ -48,6 +48,14 @@
         "title": "07+ 自由落體：y = 4.9x²（seed 8）"
     },
     {
+        "name": "n_neurons_1",
+        "title": "08 用 list 管理，1 顆 ReLU：y = -|x|"
+    },
+    {
+        "name": "n_neurons_4",
+        "title": "08 用 list 管理，4 顆 ReLU：y = -|x|"
+    },
+    {
         "name": "w_4_seed134",
         "title": "10+ W 形，一層：y = ||x|-1|（seed 134）"
     },
