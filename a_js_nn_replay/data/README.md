@@ -86,7 +86,7 @@ uv run a_js_nn_replay/training/training_recorder.py
 | 欄位 | 型別 | 意思 |
 | :-- | :-- | :-- |
 | `notes[].title` | 文字 | 平常只看得到這一行，點了才展開 |
-| `notes[].body` | 陣列 | 內容，照順序往下排。放文字就是一個段落；放 `{ "header": [...], "rows": [[...], ...] }` 就是一張表格 |
+| `notes[].body` | 陣列 | 內容，照順序往下排。放文字就是一個段落；放 `{ "header": [...], "rows": [[...], ...] }` 就是一張表格；放 `{ "code": "..." }` 就是一段程式碼，換行寫 `\n` |
 
 **每顆 neuron 都長一樣**，包括 `output`：
 

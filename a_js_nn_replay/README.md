@@ -31,9 +31,12 @@ python3 a_js_nn_replay/serve.py
 | 07+ 自由落體 seed 8 | 有學 output weight，右邊的線會變粗 | 同上 |
 | 08 用 list 管理，1 顆 | 顆數不夠，只貼得準一小段 | `26_08_n_neurons` |
 | 08 用 list 管理，4 顆 | 程式一樣，只改顆數；同一邊的兩顆分著做 | 同上 |
+| 09 sin，4 顆，折點平均放 | 折點一開始就放得不錯，固定不動也學得會 | `26_09_sin` |
+| 09 sin，4 顆，折點擠在左邊 | 折點固定時學不會；第 1000 個 epoch 之後折點也學，n4 的折點移到右邊。最下面有講解 | 同上 |
+| 09 sin，16 顆，折點平均放 | 折越多越像曲線 | 同上 |
 | 10+ W 形，一層 seed 134 | 一層 4 顆也學得會 W，跟兩層的對照著看 | `26_10plus_w` |
-| 10+ W 形，兩層 seed 132 | 第二層把第一層折好的形狀再折一次 | 同上 |
 | 10+ W 形，兩層 seed 25 | 起點不好，第一層兩顆折在同一個地方，所以只學會半個 W | 同上 |
+| 10+ W 形，兩層 seed 132 | 第二層把第一層折好的形狀再折一次 | 同上 |
 
 每題的重點寫在網頁右圖的公式下面，有些練習最下面還有可以點開的說明。滑鼠指到表格或圖上的某個 x，就會看到那一筆從左算到右的過程。
 
@@ -96,7 +99,7 @@ JS 不用改，選單也會自動更新。
 | 中間的算式 | `js/views/readout_view.js` |
 | 下圖：MSE | `js/views/loss_view.js` |
 | 圖例 | `index.html` 與 `js/views/legend_view.js` |
-| 最下面可展開的說明：內容 | 各題的 `main.py`，例：`training/26_10plus_w/main.py` 的 `NOTES` |
+| 最下面可展開的說明：內容 | 各題的資料夾，例：`training/26_09_sin/notes.py` |
 | 最下面可展開的說明：怎麼畫 | `js/notes.js` |
 | 播放速度 | `index.html` 的 `<select id="speed">` |
 | 加一張新的圖 | 在 `js/views/` 寫一個 view，再放進 `js/main.js` 的 `views` |
@@ -112,9 +115,12 @@ uv run a_js_nn_replay/training/26_06_abs_bowl/main.py
 uv run a_js_nn_replay/training/26_04_polynomial/main.py 0.02    # 後面放想試的 step size，不寫就是 0.05515
 uv run a_js_nn_replay/training/26_07plus_freefall/main.py 3       # 後面放想試的 seed，不寫就是 8
 uv run a_js_nn_replay/training/26_08_n_neurons/main.py 8          # 後面放想要幾顆，不寫就是 4
+uv run a_js_nn_replay/training/26_09_sin/main.py 4 left           # 幾顆、折點放哪（even 平均、left 擠在左邊）
 uv run a_js_nn_replay/training/26_10plus_w/main.py 2+2 132 25     # 2+2 = 兩層各 2 顆，後面放 seed
 uv run a_js_nn_replay/training/26_10plus_w/main.py 4 134          # 4 = 一層 4 顆
 ```
+
+一層超過 4 顆時，左圖會拉到一個畫面高，算式和 MSE 圖移到右圖下面。滑鼠指著哪一顆，左圖右下角就寫它的折點。
 
 想知道某種形狀的網路容不容易學會 W，用這支統計（約 5 秒）：
 
