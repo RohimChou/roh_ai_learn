@@ -19,8 +19,9 @@ python3 -m http.server 8000 --directory a_js_nn_replay
 | 自由落體 seed 3，運氣不好的起點 | 三顆全死（dead ReLU），只剩 bias 在學 |
 | W 形 seed 132，兩層各 2 顆 | 第二層把第一層折好的形狀再折一次 |
 | W 形 seed 25，運氣不好的起點 | 第一層兩顆折在同一個地方，所以只學會半個 W |
+| W 形 seed 134，一層 4 顆 | 一層也學得會 W，跟兩層的對照著看 |
 
-每題的重點寫在網頁右圖的公式下面。滑鼠指到表格或圖上的某個 x，就會看到那一筆從左算到右的過程。
+每題的重點寫在網頁右圖的公式下面，有些練習最下面還有可以點開的說明。滑鼠指到表格或圖上的某個 x，就會看到那一筆從左算到右的過程。
 
 ### 打不開的時候
 
@@ -67,7 +68,9 @@ JS 不用改，選單也會自動更新。
 | 右圖：predict 與訓練資料 | `js/views/output_view.js` |
 | 中間的算式 | `js/views/readout_view.js` |
 | 下圖：MSE | `js/views/loss_view.js` |
-| 最下面的圖例 | `index.html` 與 `js/views/legend_view.js` |
+| 圖例 | `index.html` 與 `js/views/legend_view.js` |
+| 最下面可展開的說明：內容 | 各題的訓練程式，例：`training/record_w.py` 的 `NOTES` |
+| 最下面可展開的說明：怎麼畫 | `js/notes.js` |
 | 播放速度 | `index.html` 的 `<select id="speed">` |
 | 加一張新的圖 | 在 `js/views/` 寫一個 view，再放進 `js/main.js` 的 `views` |
 
@@ -78,5 +81,12 @@ JS 不用改，選單也會自動更新。
 ```bash
 uv run a_js_nn_replay/training/record_abs_bowl.py
 uv run a_js_nn_replay/training/record_freefall.py 8 3   # 後面放想試的 seed
-uv run a_js_nn_replay/training/record_w.py 132 25
+uv run a_js_nn_replay/training/record_w.py 2+2 132 25   # 2+2 = 兩層各 2 顆
+uv run a_js_nn_replay/training/record_w.py 4 134        # 4 = 一層 4 顆
+```
+
+想知道某種形狀的網路容不容易學會 W，用這支統計（約 5 秒）：
+
+```bash
+uv run a_js_nn_replay/training/count_w_seeds.py 3 4 8 2+2
 ```

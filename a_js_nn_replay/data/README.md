@@ -18,6 +18,15 @@ uv run a_js_nn_replay/training/training_recorder.py
 {
     "title": "y = -|x|",
     "takeaway": "兩顆 ReLU 先拼成 V，再用負的 output weight 翻過來。",
+    "notes": [
+        {
+            "title": "為什麼一定要有負的 output weight？",
+            "body": [
+                "relu 的輸出不會是負的，全部用正的加起來只能往上彎。",
+                { "header": ["output weight", "形狀"], "rows": [["正的", "V"], ["負的", "倒 V"]] }
+            ]
+        }
+    ],
     "samples": [
         { "x": -1, "y": -1 },
         { "x": 0, "y": 0 },
@@ -56,6 +65,7 @@ uv run a_js_nn_replay/training/training_recorder.py
 | :-- | :-- | :-- |
 | `title` | 文字 | 練習的名稱，顯示在「練習」選單和瀏覽器分頁 |
 | `takeaway` | 文字 | 這題的重點，顯示在右圖上方，約 70 個字以內。**可以不寫** |
+| `notes` | 陣列 | 網頁最下面可展開的說明，一個項目是一則，格式看下面的「說明」。**可以不寫** |
 | `samples` | 陣列 | 訓練資料，整段訓練都不變 |
 | `samples[].x` | 數字 | 輸入 |
 | `samples[].y` | 數字 | 正確答案 |
@@ -66,7 +76,14 @@ uv run a_js_nn_replay/training/training_recorder.py
 | `frames[].layers[][]` | neuron | 那一層的每顆 neuron。畫面上第一層叫 n1、n2，第二層叫 m1、m2 |
 | `frames[].output` | neuron | 最後加總的 Σ，它也是一顆 neuron，只是不過 relu |
 
-除了 `takeaway`，其他欄位都必填。
+除了 `takeaway` 和 `notes`，其他欄位都必填。
+
+### 說明（`notes`）
+
+| 欄位 | 型別 | 意思 |
+| :-- | :-- | :-- |
+| `notes[].title` | 文字 | 平常只看得到這一行，點了才展開 |
+| `notes[].body` | 陣列 | 內容，照順序往下排。放文字就是一個段落；放 `{ "header": [...], "rows": [[...], ...] }` 就是一張表格 |
 
 **每顆 neuron 都長一樣**，包括 `output`：
 
