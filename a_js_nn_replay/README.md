@@ -40,6 +40,7 @@ python3 a_js_nn_replay/serve.py
 | 11 W 形，兩層 seed 25 | 起點不好，第一層兩顆折在同一個地方，所以只學會半個 W | 同上 |
 | 11 W 形，兩層 seed 132 | 第二層把第一層折好的形狀再折一次 | 同上 |
 | 12 PyTorch 版倒 V | 畫面跟 07 一樣，gradient 改由 PyTorch 自動算；最下面有講解 | `26_12_pytorch` |
+| 13 會不會及格 | ŷ 變成機率，線變成 S 形；虛線是機率剛好 50% 的分界 | `26_13_pass_or_fail` |
 
 每題的重點寫在網頁右圖的公式下面，有些練習最下面還有較長的說明（預設展開，點標題可以收起來）。滑鼠指到表格或圖上的某個 x，就會看到那一筆從左算到右的過程。
 
@@ -79,7 +80,7 @@ JSON 的欄位與範例寫在 [data/README.md](data/README.md)。
    sys.path.append(str(Path(__file__).resolve().parents[1]))
    ```
 
-2. 訓練時呼叫 `record()`，最後呼叫 `save("名稱")`。照著最像的那題抄：沒有 ReLU 看 `26_01_solve2x`，有 ReLU 看 `26_06_abs_bowl`，有學 output weight 看 `26_07_abs_down`，用 PyTorch 看 `26_12_pytorch`。
+2. 訓練時呼叫 `record()`，最後呼叫 `save("名稱")`。照著最像的那題抄：沒有 ReLU 看 `26_01_solve2x`，有 ReLU 看 `26_06_abs_bowl`，有學 output weight 看 `26_07_abs_down`，用 PyTorch 看 `26_12_pytorch`，猜機率看 `26_13_pass_or_fail`。
    記錯的話 `record()` 會直接報錯，告訴你是第幾個 epoch。例如把 n1 的 bias 寫成 n2 的，MSE 就會對不上。
 
 3. 標題前面要加編號，例如 `"07 倒 V"`，選單才會排在對的位置。
@@ -100,7 +101,7 @@ JS 不用改，選單也會自動更新。
 | 右圖標題：Σ 的公式 | `js/views/formula_view.js` |
 | 右圖：predict 與訓練資料 | `js/views/output_view.js` |
 | 中間的算式 | `js/views/readout_view.js` |
-| 下圖：MSE | `js/views/loss_view.js` |
+| 下圖：誤差（MSE 或 cross entropy） | `js/views/loss_view.js` |
 | 圖例 | `index.html` 與 `js/views/legend_view.js` |
 | 最下面的說明：內容 | 各題的資料夾，例：`training/26_09_sin/notes.py` |
 | 最下面的說明：怎麼畫 | `js/notes.js` |
@@ -126,7 +127,7 @@ uv run a_js_nn_replay/training/26_11_two_layers_w/main.py 4 134          # 4 = �
 
 給 `TrainingRecorder` 傳 `validation=驗證資料`，網頁就會多畫一條驗證 MSE，右圖也會用空心圈畫出驗證資料。完整例子看 `26_10_overfitting`。
 
-一層超過 4 顆時，左圖會拉到一個畫面高，算式和 MSE 圖移到右圖下面。滑鼠指著哪一顆，左圖右下角就寫它的折點。
+一層超過 4 顆時，左圖會拉到一個畫面高，算式和誤差圖移到右圖下面。滑鼠指著哪一顆，左圖右下角就寫它的折點。
 
 想知道某種形狀的網路容不容易學會 W，用這支統計（約 5 秒）：
 

@@ -90,5 +90,9 @@
     {
         "name": "pytorch_abs_down",
         "title": "12 PyTorch 版倒 V，2 顆 ReLU：y = -|x|"
+    },
+    {
+        "name": "pass_or_fail",
+        "title": "13 會不會及格：讀書時數 → 機率"
     }
 ]
