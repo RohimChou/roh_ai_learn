@@ -41,6 +41,11 @@
                         <span class="label">MSE</span>
                         <span id="loss" class="value"></span>
                     </div>
+                    <!-- 沒訓練過的資料的 MSE, 有給驗證資料的練習才顯示 -->
+                    <div class="control validation-only" title="用沒拿來訓練的資料算的 MSE">
+                        <span class="label">驗證 MSE</span>
+                        <span id="validation-loss" class="value"></span>
+                    </div>
                     <!-- 整段訓練都不變; JSON 沒寫的話, controls_view.js 會把它藏起來 -->
                     <div id="step-size-control" class="control">
                         <span class="label">Step size</span>
@@ -84,7 +89,7 @@
                 <div id="readout" class="readout"></div>
 
                 <figure>
-                    <figcaption>MSE（log 刻度，點一下可以跳到那個 epoch）</figcaption>
+                    <figcaption>MSE（log 刻度，點一下可以跳到那個 epoch）<span id="best-epoch"></span></figcaption>
                     <div id="loss-chart"></div>
                 </figure>
 
@@ -94,6 +99,7 @@
                     <li class="relu-only"><span class="key zero"></span>0（門關著）</li>
                     <li class="relu-only"><span class="key dead"></span>死掉的 neuron（每一筆都輸出 0）</li>
                     <li><span class="key dot"></span>y（真實答案）</li>
+                    <li class="validation-only"><span class="key ring"></span>驗證資料（沒拿來訓練）</li>
                     <!-- 這項的字會變長變短, 放最後才不會推到別人; 文字由 legend_view.js 填 -->
                     <li><span class="key thick"></span><span id="thickness-legend"></span></li>
                 </ul>

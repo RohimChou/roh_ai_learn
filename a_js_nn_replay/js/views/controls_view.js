@@ -50,6 +50,7 @@ export function createControlsView(
             timeline.value = frameIndex;
             find("epoch").textContent = formatEpoch(frame.epoch);
             find("loss").textContent = formatNumber(frame.loss, 4);
+            find("validation-loss").textContent = formatNumber(frame.validationLoss ?? 0, 4);
         },
     };
 }

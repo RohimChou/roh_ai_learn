@@ -7,14 +7,14 @@ import { linePath, nearestSampleIndex, positionsByColumn, stageSizes, xDomainOf 
 const MARGIN = { top: 12, right: 12, bottom: 28, left: 36 };
 
 export function createOutputView(container, trainingHistory, { onHover, onLeave }) {
-    const { samples, columnNames, inputsAt, isOneByOne } = trainingHistory;
+    const { samples, validation = [], columnNames, inputsAt, isOneByOne } = trainingHistory;
     const { width, height } = stageSizes(columnNames).output;
 
     const xDomain = xDomainOf(trainingHistory);
     const xScale = d3.scaleLinear(xDomain, [MARGIN.left, width - MARGIN.right]);
 
     // y 軸範圍一定要包含 0, 再上下各留一點空間
-    const [yMin, yMax] = d3.extent([0, ...samples.map((sample) => sample.y)]);
+    const [yMin, yMax] = d3.extent([0, ...[...samples, ...validation].map((sample) => sample.y)]);
     const yPadding = (yMax - yMin) * 0.12;
     const yScale = d3.scaleLinear([yMin - yPadding, yMax + yPadding], [height - MARGIN.bottom, MARGIN.top]);
 
@@ -50,6 +50,15 @@ export function createOutputView(container, trainingHistory, { onHover, onLeave 
 
     const predictCurve = plot.append("path").attr("class", "curve").classed("bars", isOneByOne).attr("stroke", signColor);
     const focusedCurve = plot.append("path").attr("class", "curve").classed("bars", isOneByOne).attr("stroke", signColor);
+
+    // 驗證資料畫成空心的小圈, 跟訓練資料的實心點區分
+    plot.selectAll(".validation-sample")
+        .data(validation)
+        .join("circle")
+        .attr("class", "validation-sample")
+        .attr("cx", (sample) => xScale(sample.x))
+        .attr("cy", (sample) => yScale(sample.y))
+        .attr("r", 3.5);
 
     plot.selectAll(".sample")
         .data(samples)

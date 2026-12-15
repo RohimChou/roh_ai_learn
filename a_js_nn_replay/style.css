@@ -155,6 +155,11 @@ svg {
     gap: 12px 40px;
 }
 
+/* 多了驗證 MSE, 間隔縮小才放得下一行 */
+#app:not(.no-validation) .controls {
+    column-gap: 28px;
+}
+
 /* 一個控制項: 小灰字在上、值在下 */
 .control {
     display: flex;
@@ -438,7 +443,8 @@ select {
 }
 
 /* 沒有 hidden 的練習用不到這幾項, 由 main.js 切換 */
-.no-relu .relu-only {
+.no-relu .relu-only,
+.no-validation .validation-only {
     display: none;
 }
 
@@ -498,6 +504,7 @@ select {
 .key.thick { height: 8px; }
 .key.dead { height: 0; border-top: 2px dashed var(--zero); border-radius: 0; background: none; }
 .key.dot { width: 8px; height: 8px; border-radius: 50%; }
+.key.ring { width: 9px; height: 9px; border: 1.5px solid var(--ink-soft); border-radius: 50%; background: none; }
 
 /* ---------- SVG 共用 ---------- */
 svg text {
@@ -516,7 +523,8 @@ svg text.circle-text {
 
 /* 字的外圍描一圈底色, neuron 很多、線從字上經過時也讀得到 */
 svg text.link-label,
-svg text.formula-label {
+svg text.formula-label,
+svg text.halo {
     paint-order: stroke;
     stroke: var(--surface);
     stroke-width: 4px;
@@ -619,6 +627,23 @@ svg .answer-text {
     fill: var(--ink-soft);
     stroke: var(--surface);
     stroke-width: 1.5;
+}
+
+/* 驗證資料: 空心圈 */
+.validation-sample {
+    fill: var(--surface);
+    stroke: var(--ink-soft);
+    stroke-width: 1.5;
+}
+
+.loss-line.validation {
+    stroke-dasharray: 6 4;
+}
+
+.best-mark {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
 }
 
 .loss-line {

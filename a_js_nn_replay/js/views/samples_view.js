@@ -4,11 +4,17 @@ import { predict } from "../model.js";
 import { formatCompact, formatShort } from "../format.js";
 
 const DENSE_COLUMNS = 10;   // 超過這個欄數就算擠, 預測值只留一位小數才放得下
-const SCROLL_COLUMNS = 25;   // 再多就放不下, 改成左右捲動, 欄位寬一點、小數也能留兩位
+// 全部的欄位加起來超過表格寬度, 就改成左右捲動, 欄位寬一點、小數也能留兩位
+const TABLE_WIDTH = 650;
+const CHARACTER_WIDTH = 6.5;
+const COLUMN_PADDING = 4;
 
 export function createSamplesView(element, trainingHistory, { onHover, onLeave }) {
     const { samples, inputNames } = trainingHistory;
-    const isScrolling = samples.length > SCROLL_COLUMNS;
+    const longestText = Math.max(
+        ...samples.flatMap(({ rawInputs, y }) => [...rawInputs, y].map((value) => formatCompact(value).length))
+    );
+    const isScrolling = samples.length * (longestText * CHARACTER_WIDTH + COLUMN_PADDING) > TABLE_WIDTH;
     const isDense = samples.length > DENSE_COLUMNS && !isScrolling;
 
     const table = document.createElement("table");

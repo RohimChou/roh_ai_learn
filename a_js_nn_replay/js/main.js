@@ -73,6 +73,9 @@ async function start() {
     // 沒有 hidden 的練習就沒有 relu, 圖例不用解釋門和死掉
     find("app").classList.toggle("no-relu", !trainingHistory.hasHidden);
 
+    // 沒有驗證資料的練習, 把相關的數字和圖例藏起來
+    find("app").classList.toggle("no-validation", !trainingHistory.validation?.length);
+
     // 要先顯示出來再畫圖
     find("status").hidden = true;
     find("app").hidden = false;
@@ -101,7 +104,7 @@ async function start() {
         createFormulaView(find("formula"), trainingHistory),
         createOutputView(find("output"), trainingHistory, hoverHandlers),
         createReadoutView(find("readout"), trainingHistory),
-        createLossView(find("loss-chart"), trainingHistory, { onSeek: seek }),
+        createLossView(find("loss-chart"), find("best-epoch"), trainingHistory, { onSeek: seek }),
         createLegendView(find("thickness-legend"), trainingHistory),
     ];
 

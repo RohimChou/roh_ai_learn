@@ -27,7 +27,7 @@ class TrainingRecorder:
         recorder.save("abs_v")                          # 存成 data/abs_v.json
     """
 
-    def __init__(self, title, answers, takeaway="", notes=(), inputs=("x",), powers=(1,), step_size=None):
+    def __init__(self, title, answers, takeaway="", notes=(), inputs=("x",), powers=(1,), step_size=None, validation=()):
         """只有 title 和 answers 一定要給
 
         title: 前面加編號, 例: "05 V 形"。網頁的選單照 title 排序, 這樣就會照學習順序排
@@ -36,6 +36,7 @@ class TrainingRecorder:
         inputs: 有好幾個輸入才要寫, 例: ("a", "b")。這時 answers 要有 input1、input2、output1
         powers: 先把 x 算成幾次方再送進去才要寫, 例: (2, 1) 代表送進 x² 和 x
         step_size: 每次修正的幅度, 顯示在網頁上方。沒給就不顯示
+        validation: 沒拿來訓練的資料, 格式同 answers。有給的話, 網頁會多畫一條它的 MSE (在這裡算, 不用自己傳)
         """
         self.title = title
         self.takeaway = takeaway
@@ -43,12 +44,15 @@ class TrainingRecorder:
         self.inputs = list(inputs)
         self.powers = list(powers)
         self.step_size = step_size
+        self.samples = self._to_samples(answers)
+        self.validation = self._to_samples(validation)
+        self.frames = []
+
+    def _to_samples(self, answers):
         # float(): numpy 的數字不能直接寫進 JSON
         if len(self.inputs) == 1:
-            self.samples = [{"x": float(ans.key), "y": float(ans.val)} for ans in answers]
-        else:
-            self.samples = [{"x": [float(ans.input1), float(ans.input2)], "y": float(ans.output1)} for ans in answers]
-        self.frames = []
+            return [{"x": float(ans.key), "y": float(ans.val)} for ans in answers]
+        return [{"x": [float(ans.input1), float(ans.input2)], "y": float(ans.output1)} for ans in answers]
 
     def record(self, epoch, layers, output, loss):
         """記下這一刻的所有參數 (= 網頁上的一格畫面)
@@ -59,12 +63,15 @@ class TrainingRecorder:
         loss: 這一刻的 MSE。會用上面的參數重算一次來比對, 對不上就報錯
         """
         self._check(epoch, layers, output, loss)
-        self.frames.append({
+        frame = {
             "epoch": epoch,
             "loss": round(float(loss), 6),
             "layers": [[_neuron_to_dict(neuron) for neuron in layer] for layer in layers],
             "output": _neuron_to_dict(output),
-        })
+        }
+        if self.validation:
+            frame["validationLoss"] = round(self._mse(layers, output, self.validation), 8)   # 多留兩位, 才分得出哪一格最低
+        self.frames.append(frame)
 
     def _check(self, epoch, layers, output, loss):
         """記錯就馬上停下來。不檢查的話, 網頁會安靜地畫出一張錯的圖, 很難發現"""
@@ -90,11 +97,14 @@ class TrainingRecorder:
                     stop("參數變成 NaN 或無限大, 訓練發散了, 把 step size 調小再試")
             input_count = len(layer)
 
-        errors = [self._predict(layers, output, sample) - sample["y"] for sample in self.samples]
-        mse = sum(error * error for error in errors) / len(errors)
+        mse = self._mse(layers, output, self.samples)
         if not math.isclose(mse, loss, rel_tol=1e-6, abs_tol=1e-9):
             stop(f"用記下來的參數算, MSE 是 {mse:.6g}, 但傳進來的 loss 是 {float(loss):.6g}。"
                  "檢查 layers 和 output 有沒有寫錯, 例: n1 的 bias 寫成 n2 的")
+
+    def _mse(self, layers, output, samples):
+        errors = [self._predict(layers, output, sample) - sample["y"] for sample in samples]
+        return sum(error * error for error in errors) / len(errors)
 
     def _inputs_of(self, sample):
         """送進模型的數字, 例: [x]、[x², x]、[a, b]"""
@@ -122,6 +132,7 @@ class TrainingRecorder:
             "powers": self.powers,
             "stepSize": self.step_size,
             "samples": self.samples,
+            "validation": self.validation,
             "frames": self.frames,
         }
         path.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
