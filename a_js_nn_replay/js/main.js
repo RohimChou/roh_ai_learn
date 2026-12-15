@@ -3,6 +3,7 @@
 // 資料流只有一個方向:
 //   使用者操作 → update() 改 state → 每個 view 用新的 state 重畫
 // view 之間不互相呼叫, 要加新圖就多寫一個 view、放進 views 陣列
+import { renderNotes } from "./notes.js";
 import { createPlayer } from "./player.js";
 import { stageSizes } from "./scales.js";
 import { loadDatasets, loadTrainingHistory } from "./training_history.js";
@@ -67,6 +68,7 @@ async function start() {
 
     document.title = trainingHistory.title;   // 瀏覽器分頁的名稱
     find("takeaway").textContent = trainingHistory.takeaway ?? "";   // 這題的重點, 整段訓練都不變; 沒寫就留白
+    renderNotes(find("notes"), trainingHistory.notes ?? []);
 
     // 要先顯示出來再畫圖
     find("status").hidden = true;

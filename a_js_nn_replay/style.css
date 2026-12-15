@@ -315,7 +315,7 @@ select {
     align-items: flex-end;   /* 運算符號要對齊下排的數字 */
     gap: 6px 10px;
     min-height: 52px;        /* 有沒有指著資料都一樣高, 下面的圖才不會跳 */
-    margin: 10px 0 12px;
+    margin: 6px 0 8px;
 }
 
 .readout .hint {
@@ -374,7 +374,7 @@ select {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 20px;
-    margin: 12px 0 0;
+    margin: 8px 0 0;
     padding: 0;
     color: var(--ink-soft);
     list-style: none;
@@ -384,6 +384,40 @@ select {
     display: flex;
     align-items: center;
     gap: 6px;
+}
+
+/* ---------- 可展開的說明 ---------- */
+.notes details {
+    margin-top: 6px;
+    padding: 6px 16px;
+    background: var(--surface);
+    border-radius: 12px;
+}
+
+.notes summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.notes p {
+    max-width: 720px;   /* 一行太長不好讀 */
+    margin: 10px 0;
+}
+
+.notes table {
+    border-collapse: collapse;
+}
+
+.notes th,
+.notes td {
+    padding: 6px 24px 6px 0;
+    border-bottom: 1px solid var(--grid);
+    text-align: left;
+}
+
+.notes th {
+    color: var(--ink-soft);
+    font-weight: 400;
 }
 
 .key {
