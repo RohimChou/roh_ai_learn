@@ -7,8 +7,8 @@
         第一層       第二層
         折直線       把第一層折好的形狀再折一次
 
-用法: uv run a_js_nn_replay/training/26_10plus_w/main.py 2+2 132 25   # 兩層各 2 顆, 後面放想試的 seed, 可以一次好幾個
-      uv run a_js_nn_replay/training/26_10plus_w/main.py 4 134        # 一層 4 顆
+用法: uv run a_js_nn_replay/training/26_11_two_layers_w/main.py 2+2 132 25   # 兩層各 2 顆, 後面放想試的 seed, 可以一次好幾個
+      uv run a_js_nn_replay/training/26_11_two_layers_w/main.py 4 134        # 一層 4 顆
 """
 import random
 import sys
@@ -143,7 +143,7 @@ def train_and_record(shape, seed):
     layer_sizes = [int(size) for size in shape.split("+")]
     layers, out = create_network(layer_sizes, seed)
     recorder = TrainingRecorder(
-        f"10+ W 形，{LAYER_NAMES.get(len(layers), f'{len(layers)} 層')}：y = ||x|-1|（seed {seed}）",
+        f"11 W 形，{LAYER_NAMES.get(len(layers), f'{len(layers)} 層')}：y = ||x|-1|（seed {seed}）",
         ANSWERS,
         takeaway=TAKEAWAYS.get((shape, seed), ""),
         notes=NOTES,

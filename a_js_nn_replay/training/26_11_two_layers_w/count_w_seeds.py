@@ -1,6 +1,6 @@
 """統計不同形狀的網路, 有多少個 seed 學得會 W。main.py 說明區的表格就是用這支跑出來的
 
-用法: uv run a_js_nn_replay/training/26_10plus_w/count_w_seeds.py 3 4 8 2+2   # 後面放想比的形狀, 2+2 是兩層各 2 顆
+用法: uv run a_js_nn_replay/training/26_11_two_layers_w/count_w_seeds.py 3 4 8 2+2   # 後面放想比的形狀, 2+2 是兩層各 2 顆
 """
 import sys
 from multiprocessing import Pool
