@@ -72,9 +72,11 @@ uv run a_js_nn_replay/training/training_recorder.py
 | `samples` | 陣列 | 訓練資料，整段訓練都不變 |
 | `samples[].x` | 數字 | 輸入。有好幾個輸入時放陣列，例：`[1, 2]` |
 | `samples[].y` | 數字 | 正確答案 |
+| `validation` | 陣列 | 沒拿來訓練的資料，格式同 `samples`。**可以不寫**，不寫就不畫驗證 MSE |
 | `frames` | 陣列 | 訓練途中記下的參數，一格就是網頁上的一個畫面 |
 | `frames[].epoch` | 整數 | 已經跑完幾個 epoch，`0` 代表訓練前 |
 | `frames[].loss` | 數字 | 用這一格的參數算出的 MSE |
+| `frames[].validationLoss` | 數字 | 用這一格的參數、`validation` 的資料算出的 MSE。有寫 `validation` 就一定要有 |
 | `frames[].layers` | 陣列 | 一層放一個陣列，從靠近 `x` 的那層開始排。兩層就有兩個，沒有 ReLU 的練習就放 `[]` |
 | `frames[].layers[][]` | neuron | 那一層的每顆 neuron。畫面上第一層叫 n1、n2，第二層叫 m1、m2 |
 | `frames[].output` | neuron | 最後加總的 Σ，它也是一顆 neuron，只是不過 relu |

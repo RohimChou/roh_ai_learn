@@ -21,7 +21,7 @@
 
 `a_js_nn_replay/` 可以把訓練過程重播成網頁：每顆 neuron 折成什麼形狀、誰死掉、ŷ 怎麼加出來。打開方式看它的 README。
 
-01～09 都有，另外有兩題選看的：自由落體（`26_07plus_freefall`）和 W 形（`26_10plus_w`）。選單照學習順序排，之後的題目做完再加進去。它只拿來看，**看過重播不算完成練習**。
+01～11 都有，另外有一題選看的：自由落體（`26_07plus_freefall`）。選單照學習順序排，之後的題目做完再加進去。它只拿來看，**看過重播不算完成練習**。
 
 ## 接下來的順序
 
@@ -31,12 +31,12 @@
 | 07B（已寫好） | 同一倒 V，放開 hidden，`26_07_abs_down` | chain rule 多乘 output weight | 手算與七參數有限差分吻合，內插達標 |
 | 08（已寫好） | 同一題改為 N 顆，`26_08_n_neurons` | list / array 管理參數 | 兩顆時 forward 與單步更新一致；換數量不用複製更新式 |
 | 09（已寫好） | `26_09_sin`，sin：固定折點 → 學折點 | 從手設 feature 到學 feature | 比較直線與折線的 validation MSE，分開看外推 |
-| 10 | 少量帶雜訊的 sin | 過擬合、validation、early stopping | train/validation 曲線與未調參的 test 結果 |
-| 10+（選做） | 兩層 ReLU 學 W：`||x|-1|` | 第二層拿第一層折好的形狀再折一次 | 手算與有限差分吻合；指得出哪一折是第二層自己折的 |
-| 11 | 手寫版對照 PyTorch | tensor 與 autograd | 同資料、同參數的 forward / gradient 吻合 |
-| 12 | 二元分類 → XOR | sigmoid、cross entropy、決策邊界 | 先解線性可分題，再用 hidden 解 XOR，畫平面輸出 |
+| 10（已寫好） | 少量帶雜訊的 sin，`26_10_overfitting` | 過擬合、validation、early stopping | train/validation 曲線與未調參的 test 結果 |
+| 11（已寫好） | 兩層 ReLU 學 W：`||x|-1|`，`26_11_two_layers_w` | 第二層拿第一層折好的形狀再折一次 | 手算與有限差分吻合；指得出哪一折是第二層自己折的 |
+| 12 | 手寫版對照 PyTorch | tensor 與 autograd | 同資料、同參數的 forward / gradient 吻合 |
+| 13 | 二元分類 → XOR | sigmoid、cross entropy、決策邊界 | 先解線性可分題，再用 hidden 解 XOR，畫平面輸出 |
 
-10 以後的階段均為待做。2026-12-16 起，練習由 AI 直接寫在 `a_js_nn_replay/training/26_xx_topic/` 並驗證，使用者讀程式和看重播；`0_clean` 留給使用者自己練習。每篇練習筆記末尾附完整 source 或實際入口與支援檔路徑，並隨歸檔更新。此流程不套用到其他學習主題。
+12 以後的階段均為待做。2026-12-16 起，練習由 AI 直接寫在 `a_js_nn_replay/training/26_xx_topic/` 並驗證，使用者讀程式和看重播；`0_clean` 留給使用者自己練習。每篇練習筆記末尾附完整 source 或實際入口與支援檔路徑，並隨歸檔更新。此流程不套用到其他學習主題。
 
 ## 練倒 V：拆開新增概念
 
@@ -81,7 +81,7 @@
 
 比較 4 與 32 顆、短與長訓練，畫 train/validation loss。保存 validation 最佳參數，另留獨立 test 點，只在選定設定後評估。若沒有出現過擬合，就如實記錄，不強迫符合故事。
 
-## 兩層 ReLU：折好的形狀再折一次（選做）
+## 兩層 ReLU：折好的形狀再折一次（11，原本編號 10+）
 
 狀態：2026-12-16 看過重播，尚未手寫。先做完 08（會用 list 管理 N 顆）再來。
 
@@ -93,7 +93,7 @@
 3. 最後才換成隨機起點。2+2 顆很看運氣：`random.uniform(-1,1)` 起點、step size 0.03、2000 epoch，seed 0–149 只有 132 的 MSE 低於 0.001。
 4. 同一題改成一層 4 顆，比較看看。W 不一定要兩層：同樣條件下一層 4 顆有 14/150 個 seed 學會，一層 8 顆有 114/150。多一層的好處要到折點很多時才明顯。
 
-參考程式：`a_js_nn_replay/training/26_10plus_w/main.py`（backprop 已用有限差分驗過）。想自己推導的話，先不要看。
+參考程式：`a_js_nn_replay/training/26_11_two_layers_w/main.py`（backprop 已用有限差分驗過）。想自己推導的話，先不要看。
 
 ## 後續方向
 

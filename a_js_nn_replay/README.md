@@ -34,9 +34,11 @@ python3 a_js_nn_replay/serve.py
 | 09 sin，4 顆，折點平均放 | 折點一開始就放得不錯，固定不動也學得會 | `26_09_sin` |
 | 09 sin，4 顆，折點擠在左邊 | 折點固定時學不會；第 1000 個 epoch 之後折點也學，n4 的折點移到右邊。最下面有講解 | 同上 |
 | 09 sin，16 顆，折點平均放 | 折越多越像曲線 | 同上 |
-| 10+ W 形，一層 seed 134 | 一層 4 顆也學得會 W，跟兩層的對照著看 | `26_10plus_w` |
-| 10+ W 形，兩層 seed 25 | 起點不好，第一層兩顆折在同一個地方，所以只學會半個 W | 同上 |
-| 10+ W 形，兩層 seed 132 | 第二層把第一層折好的形狀再折一次 | 同上 |
+| 10 過擬合，4 顆 | 折點少，不太會把雜訊背起來，但也沒那麼準 | `26_10_overfitting` |
+| 10 過擬合，16 顆 | 訓練 MSE 一路下降，驗證 MSE 先降後升；最下面有講解 | 同上 |
+| 11 W 形，一層 seed 134 | 一層 4 顆也學得會 W，跟兩層的對照著看 | `26_11_two_layers_w` |
+| 11 W 形，兩層 seed 25 | 起點不好，第一層兩顆折在同一個地方，所以只學會半個 W | 同上 |
+| 11 W 形，兩層 seed 132 | 第二層把第一層折好的形狀再折一次 | 同上 |
 
 每題的重點寫在網頁右圖的公式下面，有些練習最下面還有可以點開的說明。滑鼠指到表格或圖上的某個 x，就會看到那一筆從左算到右的過程。
 
@@ -116,14 +118,17 @@ uv run a_js_nn_replay/training/26_04_polynomial/main.py 0.02    # 後面放想�
 uv run a_js_nn_replay/training/26_07plus_freefall/main.py 3       # 後面放想試的 seed，不寫就是 8
 uv run a_js_nn_replay/training/26_08_n_neurons/main.py 8          # 後面放想要幾顆，不寫就是 4
 uv run a_js_nn_replay/training/26_09_sin/main.py 4 left           # 幾顆、折點放哪（even 平均、left 擠在左邊）
-uv run a_js_nn_replay/training/26_10plus_w/main.py 2+2 132 25     # 2+2 = 兩層各 2 顆，後面放 seed
-uv run a_js_nn_replay/training/26_10plus_w/main.py 4 134          # 4 = 一層 4 顆
+uv run a_js_nn_replay/training/26_10_overfitting/main.py 16       # 後面放幾顆
+uv run a_js_nn_replay/training/26_11_two_layers_w/main.py 2+2 132 25     # 2+2 = 兩層各 2 顆，後面放 seed
+uv run a_js_nn_replay/training/26_11_two_layers_w/main.py 4 134          # 4 = 一層 4 顆
 ```
+
+給 `TrainingRecorder` 傳 `validation=驗證資料`，網頁就會多畫一條驗證 MSE，右圖也會用空心圈畫出驗證資料。完整例子看 `26_10_overfitting`。
 
 一層超過 4 顆時，左圖會拉到一個畫面高，算式和 MSE 圖移到右圖下面。滑鼠指著哪一顆，左圖右下角就寫它的折點。
 
 想知道某種形狀的網路容不容易學會 W，用這支統計（約 5 秒）：
 
 ```bash
-uv run a_js_nn_replay/training/26_10plus_w/count_w_seeds.py 3 4 8 2+2
+uv run a_js_nn_replay/training/26_11_two_layers_w/count_w_seeds.py 3 4 8 2+2
 ```

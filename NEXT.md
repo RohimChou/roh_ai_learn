@@ -1,12 +1,12 @@
-# 接續點：09 擬合 sin → 10 過擬合
+# 接續點：10 過擬合、11 兩層 W → 12 PyTorch
 
-更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔。07B 倒 V 已寫在 `a_js_nn_replay/training/26_07_abs_down`，08 N 顆已寫在 `a_js_nn_replay/training/26_08_n_neurons`，09 sin 已寫在 `a_js_nn_replay/training/26_09_sin`。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
+更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔。07B 倒 V 已寫在 `a_js_nn_replay/training/26_07_abs_down`，08 N 顆已寫在 `a_js_nn_replay/training/26_08_n_neurons`，09 sin 已寫在 `a_js_nn_replay/training/26_09_sin`，10 過擬合已寫在 `a_js_nn_replay/training/26_10_overfitting`。W 形原本編號 10+，2026-12-16 改成正式的 11，在 `a_js_nn_replay/training/26_11_two_layers_w`；PyTorch 順延成 12，分類順延成 13。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
 
 ## 目前實際狀態
 
 - `0_clean/main.py` 尚無訓練內容；活動目錄沒有 `model.py`、`plot.py`，不要誤當成碗題完整程式。
 - `a_js_nn_replay/training/26_06_abs_bowl/main.py`：四顆 ReLU + output bias，學 `abs(x+2)+abs(x)+abs(x-2)`；21 筆資料，step size 0.05，500 epoch。
-- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題是 10。
+- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題是 12。
 - 舊計畫提到的 `main_multi.py`、`main.py.bk260825` 與 sin 筆記，目前指定位置都不存在；後續依現有基礎重建。
 - abs 的 C 組與延伸題沒有完成證據，保留作選做回顧，不阻擋前進。
 
@@ -74,11 +74,22 @@
 - 擠在左邊時，16 顆沒有比 4 顆好，因為右半邊都只搬過去一個折點。
 - 範圍外不準：4 顆在 `x=2π` 猜 -2.11，正解是 0。
 
+## 10 的驗證
+
+2026-12-16 執行 `26_10_overfitting`：21 筆訓練資料，step size 0.004、8000 epoch。雜訊用 0.3，不是原本計畫的 0.1，因為 0.1 時變差得不明顯。顆數用 16，不是 32，畫面比較好讀。
+
+| 16 顆，seed 5 | 訓練 MSE | 驗證 MSE | 測試 MSE |
+| :-- | :-- | :-- | :-- |
+| 第 1320 個 epoch（驗證最低） | 0.0395 | 0.0190 | 0.0217 |
+| 第 8000 個 epoch | 0.0160 | 0.0407 | 0.0363 |
+
+換 10 組雜訊（`compare_seeds.py`），測試 MSE 變差 1.5 倍以上的：16 顆有 8 組，4 顆有 4 組。所以顆數少比較不會過擬合，但不是不會。
+
+11 的 W 形程式早就寫好，backprop 也驗過，使用者看過重播，不用重做。
+
 ## 下一次直接做
 
-做 10：少量帶雜訊的 sin，看過擬合。設定看 `EXERCISES.md`「觀察過擬合」。
-
-重播網頁要先改：MSE 圖只有一條訓練的線，這題要同時看訓練和驗證兩條線。
+做 12：同一題改用 PyTorch，跟手寫版對答案。設定看 `EXERCISES.md`。`pyproject.toml` 還沒裝 torch，要先確認它支援目前的 Python 版本。
 
 以下是 07 原本的計畫，留作對照。
 
