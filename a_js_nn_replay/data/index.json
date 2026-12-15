@@ -86,5 +86,9 @@
     {
         "name": "w_2-2_seed132",
         "title": "11 W 形，兩層：y = ||x|-1|（seed 132）"
+    },
+    {
+        "name": "pytorch_abs_down",
+        "title": "12 PyTorch 版倒 V，2 顆 ReLU：y = -|x|"
     }
 ]
