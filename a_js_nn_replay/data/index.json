@@ -1,0 +1,22 @@
+[
+    {
+        "name": "abs_bowl",
+        "title": "y = |x+2| + |x| + |x-2|"
+    },
+    {
+        "name": "freefall_seed3",
+        "title": "自由落體 y = 4.9x²（seed 3）"
+    },
+    {
+        "name": "freefall_seed8",
+        "title": "自由落體 y = 4.9x²（seed 8）"
+    },
+    {
+        "name": "w_seed132",
+        "title": "W 形 y = ||x|-1|，兩層（seed 132）"
+    },
+    {
+        "name": "w_seed25",
+        "title": "W 形 y = ||x|-1|，兩層（seed 25）"
+    }
+]
