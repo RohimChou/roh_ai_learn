@@ -126,6 +126,11 @@ async function start() {
     }
 
     update({});
+
+    if (datasetName === "abs_down") {
+        const { createLesson } = await import("./views/lesson_view.js");
+        createLesson(trainingHistory, player.pause);
+    }
 }
 
 start().catch((error) => {
