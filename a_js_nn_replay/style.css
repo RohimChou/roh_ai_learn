@@ -686,7 +686,7 @@ svg .answer-text {
 }
 .lesson button:hover, .lesson-open:hover { border-color: var(--positive); }
 .lesson button:disabled { opacity: .4; cursor: default; }
-.lesson #next, .lesson-open, #steps [aria-current=true], .lesson .chosen button {
+.lesson #next, .lesson-open, #steps [aria-current=step], .lesson .chosen button {
     background: var(--accent);
     color: white;
 }
@@ -735,3 +735,21 @@ svg .answer-text {
     padding: 12px 16px;
 }
 #prediction-loss .derivation { font-weight: 600; }
+#prediction-loss .chain-rule {
+    background: color-mix(in srgb, var(--positive) 12%, var(--surface));
+    border-left: 4px solid var(--positive);
+    border-radius: 8px;
+    padding: 12px 16px;
+}
+#prediction-loss .experiment [aria-pressed="true"] {
+    background: var(--accent);
+    color: white;
+}
+#flow .bias-node rect {
+    fill: color-mix(in srgb, var(--positive) 9%, var(--surface));
+    stroke-width: 1.5;
+}
+#flow .bias-node:hover rect { stroke: var(--positive); }
+#phase { margin: 8px 0; color: var(--ink-soft); }
+#proceed { margin-top: 16px; color: var(--ink); border-color: var(--accent); }
+#prediction-loss .derivation { overflow-wrap: anywhere; }

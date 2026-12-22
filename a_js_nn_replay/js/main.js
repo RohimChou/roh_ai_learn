@@ -16,6 +16,7 @@ import { createOutputView } from "./views/output_view.js";
 import { createReadoutView } from "./views/readout_view.js";
 import { createSamplesView } from "./views/samples_view.js";
 
+const BACKPROP_DATASET = "abs_down";
 const DEFAULT_DATASET = "solve2x";   // 學習順序的第一題
 const find = (id) => document.getElementById(id);
 
@@ -93,7 +94,7 @@ async function start() {
     const views = [
         createControlsView(
             trainingHistory,
-            { datasets, datasetName },
+            { datasets, datasetName, backpropDataset: BACKPROP_DATASET },
             {
                 onTogglePlay: togglePlay,
                 onRestart: () => seek(0),
@@ -127,7 +128,7 @@ async function start() {
 
     update({});
 
-    if (datasetName === "abs_down") {
+    if (datasetName === BACKPROP_DATASET) {
         const { createLesson } = await import("./views/lesson_view.js");
         createLesson(trainingHistory, player.pause);
     }

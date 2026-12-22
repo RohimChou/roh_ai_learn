@@ -26,7 +26,7 @@ python3 a_js_nn_replay/serve.py
 | 04 多項式，step size 0.056 | step size 只大一點點，就發散了 | 同上 |
 | 05 V 形，2 顆 ReLU | 兩顆各管一邊 | `26_05_abs` |
 | 06 碗，4 顆 ReLU | 四段折線怎麼拼成碗 | `26_06_abs_bowl` |
-| 07 倒 V，2 顆 ReLU | 有學 output weight，負的 output weight 把 V 翻過來 | `26_07_abs_down` |
+| 07 倒 V，2 顆 ReLU | [反向傳播（Backpropagation）教學](http://localhost:8000/?data=abs_down&mode=learn)逐步示範模型如何更新七個參數 | `26_07_abs_down` |
 | 07+ 自由落體 seed 3 | 起點不好，三顆全死（dead ReLU），只剩 bias 在學 | `26_07plus_freefall` |
 | 07+ 自由落體 seed 8 | 有學 output weight，右邊的線會變粗 | 同上 |
 | 08 用 list 管理，1 顆 | 顆數不夠，只貼得準一小段 | `26_08_n_neurons` |
@@ -45,7 +45,7 @@ python3 a_js_nn_replay/serve.py
 每題的重點寫在網頁右圖的公式下面，有些練習最下面還有較長的說明（預設展開，點標題可以收起來）。滑鼠指到表格或圖上的某個 x，就會看到那一筆從左算到右的過程。
 
 ### 第 07 題如何看反向傳播（backpropagation）
-開啟[單筆學習](http://localhost:8000/?data=abs_down&mode=learn)，或在第 07 題按「單筆學習」。每次試算都從初始參數或你拖動後的值開始，與重播進度無關。
+開啟[單筆學習](http://localhost:8000/?data=abs_down&mode=learn)，或在選單選「07 倒 V【反向傳播教學 · Backpropagation】」後按「單筆學習 · 反向傳播教學」。每次試算都從初始參數或你拖動後的值開始，與重播進度無關。
 
 1. 保留 `x = 2`，按「下一步」看前向傳播（forward pass）。模型預測 −1，正解是 −2。
 2. 走到第 4、5 步，兩條路徑都收到 −0.5 的梯度（gradient），但第二顆整流線性單元（Rectified Linear Unit, ReLU）擋住了梯度。

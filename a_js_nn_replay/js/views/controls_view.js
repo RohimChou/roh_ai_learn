@@ -3,7 +3,7 @@ import { formatEpoch, formatNumber } from "../format.js";
 
 export function createControlsView(
     trainingHistory,
-    { datasets, datasetName },
+    { datasets, datasetName, backpropDataset },
     { onTogglePlay, onRestart, onStep, onSpeedChange, onSeek, onDatasetChange }
 ) {
     const find = (id) => document.getElementById(id);
@@ -23,7 +23,13 @@ export function createControlsView(
     // 目前這個練習不在清單裡 (例: 自己手寫的 JSON), 也要放進選單, 不然會顯示成別的練習
     const isListed = datasets.some((dataset) => dataset.name === datasetName);
     const options = isListed ? datasets : [{ name: datasetName, title: trainingHistory.title }, ...datasets];
-    datasetSelect.replaceChildren(...options.map(({ name, title }) => new Option(title, name)));
+    // 選單由訓練紀錄重新產生, 教學標記留在網頁端。
+    datasetSelect.replaceChildren(...options.map(({ name, title }) => {
+        const label = name === backpropDataset
+            ? title.replace("07 倒 V", "07 倒 V【反向傳播教學 · Backpropagation】")
+            : title;
+        return new Option(label, name);
+    }));
     datasetSelect.value = datasetName;
     // 按「上一頁」回來時, 瀏覽器會保留剛才選的選項, 要改回這一頁真正的練習
     window.addEventListener("pageshow", () => {

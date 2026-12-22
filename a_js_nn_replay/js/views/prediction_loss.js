@@ -43,7 +43,7 @@ export function showPredictionLoss(section, target, model, pause, format) {
         <div class="derivation">∂L/∂e = ½ × 2e<br>= (½ × 2) × e<br>= e</div>
         <div class="slope-example"></div>
         <h4>兩段的斜率為什麼要相乘？</h4>
-        <p>第一段告訴我們 ŷ 的變化會讓 e 改變多少。第二段告訴我們 e 的變化又會讓 L 改變多少。把兩段的變化率乘起來，就能從 ŷ 一路算到 L。這叫做鏈式法則（chain rule）。</p>
+        <p class="chain-rule">第一段告訴我們 ŷ 的變化會讓 e 改變多少。第二段告訴我們 e 的變化又會讓 L 改變多少。<br><strong>把兩段的變化率乘起來</strong>，就能從 ŷ 一路算到 L。這叫做<strong>鏈式法則（chain rule）</strong>。</p>
         <div class="derivation">∂L/∂ŷ = (∂L/∂e) × (∂e/∂ŷ)<br>= (½ × 2e) × 1<br>= e × 1<br>= e<br>= ŷ − y</div>
         <h3>④ 回到模型，下一步要傳什麼？</h3>
         <p>模型實際預測 ŷ = ${format(model.prediction)}。代入剛才的公式，我們得到預測值的梯度（gradient）。</p>
