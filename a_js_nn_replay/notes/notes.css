@@ -70,3 +70,4 @@
 .note-table th, .note-table td { padding: 6px; border-bottom: 1px solid var(--grid); }
 .note-table tr:last-child td { border-bottom: 0; }
 .note-table.wide { max-width: 640px; }
+.note-code code { font: 14px/1.7 ui-monospace, Menlo, monospace; white-space: pre; }

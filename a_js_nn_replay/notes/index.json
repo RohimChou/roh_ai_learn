@@ -12,6 +12,12 @@
         "summary": "骨架一樣，但 ReLU 可以換成別的函數。"
     },
     {
+        "file": "07_whose_gradient.html",
+        "lesson": "07",
+        "title": "每筆資料意見不同，要聽誰的？",
+        "summary": "每筆都聽一點，但每次只動一小步。"
+    },
+    {
         "file": "14_multi_inputs.html",
         "lesson": "14",
         "title": "為什麼一顆神經元要吃多個輸入？",
