@@ -1,0 +1,72 @@
+/* 筆記頁的樣式。顏色沿用 ../style.css 的變數, 深色模式會自動跟著換 */
+.note-page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.note-page a { color: var(--positive); text-decoration: none; }
+.note-page a:hover { text-decoration: underline; }
+.note-page h1 { margin: 12px 0 4px; font-size: 28px; line-height: 1.4; }
+.note-page h2 { margin: 40px 0 8px; font-size: 20px; }
+.note-page p { margin: 8px 0 14px; }
+.note-page .meta { color: var(--ink-soft); font-size: 14px; }
+
+/* 一句話重點, 放在每篇最上面 */
+.key-point {
+    margin: 24px 0;
+    padding: 14px 18px;
+    background: var(--surface);
+    border-left: 4px solid var(--positive);
+    border-radius: 0 12px 12px 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* 圖和算式的白色底板 */
+.panel {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--grid);
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.panel svg { min-width: 560px; }
+.panel text { fill: var(--ink); font-size: 15px; text-anchor: middle; }
+.panel .soft { fill: var(--ink-soft); font-size: 13px; }
+.panel .box { fill: var(--page); stroke: var(--track); }
+.panel .box.highlight { stroke: var(--positive); stroke-width: 2.5; }
+.panel .arrow { stroke: var(--track); stroke-width: 2; }
+
+/* 兩條算式上下對照 */
+.compare { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; align-items: baseline; }
+.compare span { color: var(--ink-soft); font-size: 14px; white-space: nowrap; }
+.compare code { font: 16px/1.6 ui-monospace, Menlo, monospace; white-space: nowrap; }
+.compare b { color: var(--positive); }
+
+/* 卡片: 首頁的筆記清單、每種函數的介紹共用 */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.card {
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--grid);
+    border-radius: 12px;
+}
+.card h3 { margin: 0; font-size: 18px; }
+.card p { margin: 4px 0 0; font-size: 15px; }
+.card .use { color: var(--ink-soft); font-size: 14px; }
+.card svg { max-width: 220px; margin: 10px auto; }
+.card .axis { stroke: var(--track); }
+.card .curve { fill: none; stroke: var(--positive); stroke-width: 3; stroke-linejoin: round; }
+
+.note-page a.card { color: var(--ink); }
+.note-page a.card:hover { border-color: var(--positive); text-decoration: none; }
+
+.note-table { width: 100%; max-width: 360px; margin: 0 auto; border-collapse: collapse; text-align: center; }
+.note-table th { color: var(--ink-soft); font-size: 14px; font-weight: 400; }
+.note-table th, .note-table td { padding: 6px; border-bottom: 1px solid var(--grid); }
+.note-table tr:last-child td { border-bottom: 0; }
+.note-table.wide { max-width: 640px; }

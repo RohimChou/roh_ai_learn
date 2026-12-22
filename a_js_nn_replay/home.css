@@ -1,0 +1,31 @@
+/* 首頁的樣式。顏色沿用 style.css 的變數 */
+.home { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; font-size: 16px; }
+.home header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.home h1 { margin: 0; font-size: 28px; }
+.home header p { margin: 4px 0 0; color: var(--ink-soft); }
+.home h2 { margin: 36px 0 10px; font-size: 18px; }
+.home h2 small { margin-left: 8px; color: var(--ink-soft); font-size: 14px; font-weight: 400; }
+
+.lesson-list { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--grid); border-radius: 12px; }
+.lesson-list li { display: grid; grid-template-columns: 44px minmax(0, 2fr) minmax(0, 3fr); gap: 4px 12px; align-items: center; padding: 12px 18px; }
+.lesson-list li + li { border-top: 1px solid var(--grid); }
+.lesson-list .number { color: var(--ink-soft); }
+.lesson-list strong { font-weight: 600; }
+.lesson-list .formula-text { display: block; color: var(--ink-soft); font-size: 14px; }
+
+/* 還沒做的題目: 字變淡, 沒有按鈕 */
+.lesson-list .upcoming { color: var(--ink-soft); }
+.lesson-list .upcoming strong { font-weight: 400; }
+.lesson-list .upcoming .links { font-size: 14px; }
+
+.links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.links a { padding: 4px 12px; border: 1px solid var(--track); border-radius: 999px; color: var(--ink); font-size: 14px; text-decoration: none; }
+.links a:hover { border-color: var(--positive); color: var(--positive); }
+.links a.learn { background: #1a7f45; border-color: #1a7f45; color: #ffffff; font-weight: 600; }   /* 綠底, 讓教學最顯眼 */
+.links a.learn:hover { filter: brightness(1.15); }
+.links a.note { border-color: var(--positive); color: var(--positive); }
+
+@media (max-width: 640px) {
+    .lesson-list li { grid-template-columns: 44px minmax(0, 1fr); }
+    .links { grid-column: 2; justify-content: flex-start; }
+}

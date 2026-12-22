@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>生物的神經元怎麼學？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page">
+            <a href="./">‹ 所有筆記</a>
+            <h1>生物的神經元怎麼學？</h1>
+            <p class="meta">2026-12-22 · 看完<a href="23_llm_neuron.html">「LLM 的一顆神經元要吃多少輸入？」</a>後問的</p>
+
+            <p class="key-point">兩邊學習時，改的都是「連線的強度」。差別在於，誰來決定要怎麼改。</p>
+
+            <h2>① 生物神經元的輸入也很多</h2>
+            <p>下圖比較一顆神經元一次接收幾個輸入。藍色是人工的，橘色是生物的。</p>
+            <div class="panel">
+                <svg viewBox="0 0 720 165" role="img" aria-label="第 07 題 1 個、GPT-3 12288 個、人類大腦皮質約 1 萬到 3 萬個、小腦 Purkinje 細胞最多約 20 萬個">
+                    <text x="150" y="26" style="text-anchor: end">第 07 題</text>
+                    <rect x="165" y="10" width="3" height="22" rx="4" fill="var(--positive)" />
+                    <text class="soft" x="178" y="26" style="text-anchor: start">1 個</text>
+                    <text x="150" y="66" style="text-anchor: end">GPT-3</text>
+                    <rect x="165" y="50" width="26" height="22" rx="4" fill="var(--positive)" />
+                    <text class="soft" x="201" y="66" style="text-anchor: start">12,288 個</text>
+                    <text x="150" y="106" style="text-anchor: end">人類大腦皮質</text>
+                    <rect x="165" y="90" width="64" height="22" rx="4" fill="var(--negative)" />
+                    <text class="soft" x="240" y="106" style="text-anchor: start">約 1 萬～3 萬個</text>
+                    <text x="150" y="146" style="text-anchor: end">小腦的 Purkinje</text>
+                    <rect x="165" y="130" width="430" height="22" rx="4" fill="var(--negative)" />
+                    <text class="soft" x="605" y="146" style="text-anchor: start">最多約 20 萬個</text>
+                </svg>
+            </div>
+            <p>不是每一種生物神經元都這麼多。小腦的顆粒細胞只有幾個輸入，而它是腦中數量最多的神經元。</p>
+
+            <h2>② 兩邊的結構很像</h2>
+            <p>人工神經元當初就是參考生物神經元設計的，但它簡化了很多。</p>
+            <div class="panel">
+                <table class="note-table wide">
+                    <tr><th>人工神經元</th><th>生物神經元</th></tr>
+                    <tr><td>一個輸入</td><td>一個突觸（別的神經元接過來的接點）</td></tr>
+                    <tr><td>權重（weight）</td><td>那個接點有多強</td></tr>
+                    <tr><td>全部加起來</td><td>訊號在細胞裡累積</td></tr>
+                    <tr><td>ReLU：小於 0 就輸出 0</td><td>累積得不夠多，就不放電</td></tr>
+                </table>
+            </div>
+
+            <h2>③ 決定怎麼改的方法不一樣</h2>
+            <div class="cards">
+                <section class="card">
+                    <h3>人工的：反向傳播</h3>
+                    <p>程式從損失往回算，算出每個權重該調多少。<a href="../replay.html?data=abs_down&amp;mode=learn">第 07 題</a>的七步就在做這件事。</p>
+                </section>
+                <section class="card">
+                    <h3>生物的：看附近發生的事</h3>
+                    <p>A 常常剛好在 B 放電之前放電，A 接到 B 的連線就會變強。多巴胺也會影響調整，有點像在說「剛剛那樣做很好」。</p>
+                </section>
+            </div>
+            <p>第 15～19 題的強化學習也靠「做得好就給獎勵」，想法跟多巴胺那部分很接近。</p>
+
+            <h2>④ 大腦有用反向傳播嗎？</h2>
+            <p>還沒有定論。有學者主張，大腦可能用自己的方式做到<strong>類似</strong>的效果，但沒有人證實大腦真的這樣學。</p>
+
+            <p class="meta">資料來源：
+                <a href="https://www.frontiersin.org/articles/10.3389/fnsyn.2023.1274383/full">皮質神經元的輸入數量</a>、
+                <a href="https://aiimpacts.org/scale-of-the-human-brain/">Purkinje 與顆粒細胞</a>、
+                <a href="https://www.nature.com/articles/s41583-020-0277-3.pdf">Backpropagation and the brain（2020）</a>。「A 在 B 之前放電」那條規則還沒查來源。</p>
+        </main>
+    </body>
+</html>

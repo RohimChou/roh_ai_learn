@@ -190,6 +190,24 @@ svg {
     min-width: 0;
 }
 
+/* 通往首頁、學習筆記的按鈕 */
+.site-links {
+    display: flex;
+    gap: 8px;
+}
+
+.notes-link {
+    padding: 8px 14px;
+    border: 1px solid var(--grid);
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.notes-link:hover {
+    border-color: var(--positive);
+}
+
 .buttons {
     display: flex;
     align-items: center;

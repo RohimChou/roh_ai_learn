@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>為什麼一顆神經元要吃多個輸入？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page">
+            <a href="./">‹ 所有筆記</a>
+            <h1>為什麼一顆神經元要吃多個輸入？</h1>
+            <p class="meta">2026-12-22 · 看<a href="07_activation.html">「神經元都是 ReLU(ax + b) 嗎？」</a>時問的</p>
+
+            <p class="key-point">先問：「這個輸入的影響，要不要看另一個輸入才知道？」<br>不用看，A 就夠了。要看，就需要 B。</p>
+
+            <!-- 左右兩種接法, 藍線是 B 比 A 多出來的連線 -->
+            <div class="panel">
+                <svg viewBox="0 0 720 215" role="img" aria-label="A 的每顆神經元只接一個輸入，B 的每顆神經元都接兩個輸入">
+                    <path class="arrow" d="M74,50 L146,50" />
+                    <path class="arrow" d="M194,50 L266,95" />
+                    <path class="arrow" d="M74,140 L146,140" />
+                    <path class="arrow" d="M194,140 L266,95" />
+                    <circle class="box" cx="50" cy="50" r="24" /><text x="50" y="55">x1</text>
+                    <circle class="box" cx="170" cy="50" r="24" /><text x="170" y="55">n1</text>
+                    <circle class="box" cx="50" cy="140" r="24" /><text x="50" y="145">x2</text>
+                    <circle class="box" cx="170" cy="140" r="24" /><text x="170" y="145">n2</text>
+                    <circle class="box" cx="290" cy="95" r="24" /><text x="290" y="100">ŷ</text>
+                    <path class="arrow" d="M454,50 L526,50" />
+                    <path class="arrow" style="stroke: var(--positive)" d="M454,50 L526,140" />
+                    <path class="arrow" d="M574,50 L646,95" />
+                    <path class="arrow" style="stroke: var(--positive)" d="M454,140 L526,50" />
+                    <path class="arrow" d="M454,140 L526,140" />
+                    <path class="arrow" d="M574,140 L646,95" />
+                    <circle class="box" cx="430" cy="50" r="24" /><text x="430" y="55">x1</text>
+                    <circle class="box" cx="550" cy="50" r="24" /><text x="550" y="55">n1</text>
+                    <circle class="box" cx="430" cy="140" r="24" /><text x="430" y="145">x2</text>
+                    <circle class="box" cx="550" cy="140" r="24" /><text x="550" y="145">n2</text>
+                    <circle class="box" cx="670" cy="95" r="24" /><text x="670" y="100">ŷ</text>
+                    <text x="170" y="200">A：一顆只吃一個輸入</text>
+                    <text x="550" y="200">B：每顆都吃全部輸入</text>
+                </svg>
+            </div>
+            <p>一般的神經網路用 B：它有很多顆神經元，每一顆都吃全部的輸入。藍線是 B 比 A 多出來的連線。</p>
+
+            <h2>① A 學得會：y = 2a + 3b + 4</h2>
+            <p>算 2a 時不用知道 b，算 3b 時也不用知道 a。模型各算各的，最後加起來就是答案（<a href="../replay.html?data=two_inputs">第 02 題</a>）。</p>
+
+            <h2>② A 學不會：XOR</h2>
+            <p>XOR 的規則是：兩個輸入<strong>不一樣</strong>，答案才是 1。</p>
+            <div class="panel">
+                <table class="note-table">
+                    <tr><th>x1</th><th>x2</th><th>答案</th></tr>
+                    <tr><td>0</td><td>0</td><td><strong>0</strong></td></tr>
+                    <tr><td>1</td><td>1</td><td><strong>0</strong></td></tr>
+                    <tr><td>0</td><td>1</td><td><strong>1</strong></td></tr>
+                    <tr><td>1</td><td>0</td><td><strong>1</strong></td></tr>
+                </table>
+            </div>
+            <p>A 的 n1 看不到 x2，所以 x1 = 1 時，它給的分數永遠是同一個數字。x2 那邊也一樣。整個模型其實只有四個分數，我們叫它們甲、乙、丙、丁：</p>
+            <div class="panel">
+                <table class="note-table">
+                    <tr><th></th><th>輸入是 0 時的分數</th><th>輸入是 1 時的分數</th></tr>
+                    <tr><td>x1</td><td>甲</td><td>乙</td></tr>
+                    <tr><td>x2</td><td>丙</td><td>丁</td></tr>
+                </table>
+            </div>
+            <p>XOR 的四題要全對，這四個分數就要同時符合：</p>
+            <div class="panel compare">
+                <span>(0, 0)</span><code>甲 + 丙 = 0</code>
+                <span>(1, 1)</span><code>乙 + 丁 = 0</code>
+                <span>(0, 1)</span><code>甲 + 丁 = 1</code>
+                <span>(1, 0)</span><code>乙 + 丙 = 1</code>
+                <span>前兩題相加</span><code>甲 + 乙 + 丙 + 丁 = <b>0</b></code>
+                <span>後兩題相加</span><code>甲 + 乙 + 丙 + 丁 = <b>2</b></code>
+            </div>
+            <p><strong>同樣四個數字，加起來不可能又是 0 又是 2。</strong>所以 A 找不到任何一組分數能四題全對。</p>
+            <div class="cards">
+                <section class="card"><h3>加更多顆呢？</h3><p>沒用。它們只能改變甲、乙、丙、丁是多少，改不了「加起來只有一個答案」。</p></section>
+                <section class="card"><h3>加 out1、out2 呢？</h3><p>沒用。它們只會把分數放大、縮小或變號，沒有讓兩邊看到對方。</p></section>
+                <section class="card"><h3>加 bias 呢？</h3><p>沒用。它對四題都加一樣的數字，兩邊的總和還是會相等。</p></section>
+                <section class="card"><h3>再接一層神經元呢？</h3><p>有機會。如果那一層同時吃 n1 和 n2，它就已經是 B 的接法了。</p></section>
+            </div>
+
+            <h2>③ B 學得會：同一題 XOR</h2>
+            <p>B 的神經元同時看得到 x1 和 x2，所以它知道「兩個都是 1」，可以拿來扣分。例如用這組參數：</p>
+            <div class="panel compare">
+                <span>數有幾個 1</span><code>n1 = ReLU( x1 + x2 )</code>
+                <span>兩個都是 1 才會亮</span><code>n2 = ReLU( x1 + x2 − 1 )</code>
+                <span>預測值</span><code>ŷ = <b>1</b> × n1 − <b>2</b> × n2</code>
+            </div>
+            <p>四題代進去，全部答對：</p>
+            <div class="panel">
+                <table class="note-table">
+                    <tr><th>x1, x2</th><th>n1</th><th>n2</th><th>ŷ</th><th>答案</th></tr>
+                    <tr><td>0, 0</td><td>0</td><td>0</td><td>0 − 2 × 0 = <strong>0</strong></td><td>0</td></tr>
+                    <tr><td>1, 1</td><td>2</td><td>1</td><td>2 − 2 × 1 = <strong>0</strong></td><td>0</td></tr>
+                    <tr><td>0, 1</td><td>1</td><td>0</td><td>1 − 2 × 0 = <strong>1</strong></td><td>1</td></tr>
+                    <tr><td>1, 0</td><td>1</td><td>0</td><td>1 − 2 × 0 = <strong>1</strong></td><td>1</td></tr>
+                </table>
+            </div>
+
+            <h2>④ 有人研究過 A 嗎？</h2>
+            <p>有。這種接法叫加法模型（additive model），神經網路版叫 <a href="https://arxiv.org/abs/2004.13912">Neural Additive Models</a>（2020 年）。</p>
+            <div class="cards">
+                <section class="card"><h3>優點</h3><p>它很好解釋。你可以單獨畫出每個輸入影響多少。</p></section>
+                <section class="card"><h3>缺點</h3><p>兩個輸入有搭配效果時，它學不到。</p></section>
+            </div>
+        </main>
+    </body>
+</html>

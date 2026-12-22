@@ -1,0 +1,128 @@
+// 首頁: 把同一題的重播、單筆學習、筆記排在同一列
+// 做好的題目來自 data/index.json, 筆記來自 notes/index.json, 新增後首頁會自動更新
+
+// 有單筆學習的練習
+const LEARN_DATASET = "abs_down";
+
+// 四個階段, 跟 EXERCISES.md 一致。upcoming 是還沒做的題目, 做好並產生 JSON 後會自動換成可以點的那一列
+const stages = [
+    { title: "神經網路", first: 1, last: 12, upcoming: {} },
+    { title: "分類：從猜數字變成猜機率", first: 13, last: 14, upcoming: { 14: "把 XOR 的兩種點分開" } },
+    {
+        title: "強化學習：沒有人給答案，自己試出來", first: 15, last: 19, upcoming: {
+            15: "找出最會中獎的拉霸機",
+            16: "在格子地圖上找到寶藏",
+            17: "走過懸崖旁邊的冰地",
+            18: "寶藏每局換位置，還是找得到",
+            19: "讓桿子站著不倒",
+        },
+    },
+    {
+        title: "語言模型：一次猜一個字", first: 20, last: 25, upcoming: {
+            20: "把平面上的點分成三群",
+            21: "認出手寫數字 0～9",
+            22: "看一個字，猜下一個字",
+            23: "看前面好幾個字，再猜下一個",
+            24: "自己決定前面哪個字比較重要",
+            25: "疊很多層，寫出一段字",
+        },
+    },
+];
+
+/** 拆開練習的標題。例: "04 多項式，step size 0.02：y = 3x²" → 編號 04、名稱 多項式、版本 step size 0.02、公式 y = 3x² */
+function parseTitle(title) {
+    const [, number, name, variant = "", formula = "", seed = ""] =
+        title.match(/^(\S+) ([^，：]+)(?:，([^：]+))?(?:：([^（]+))?(?:（(.+)）)?$/) ?? [null, "", title];
+    return { number, name, formula, variant: [variant, seed].filter(Boolean).join("，") };
+}
+
+/** 同一個編號的練習合成一題。例: 04 有四種 step size, 合成一列、四顆按鈕 */
+function groupByNumber(datasets) {
+    const lessons = new Map();
+    for (const dataset of datasets) {
+        const { number, name, formula, variant } = parseTitle(dataset.title);
+        if (!lessons.has(number)) {
+            lessons.set(number, { number, name, formula, replays: [] });
+        }
+        lessons.get(number).replays.push({ dataset: dataset.name, variant });
+    }
+    return [...lessons.values()];
+}
+
+function createElement(tag, className, ...children) {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.append(...children);
+    return element;
+}
+
+function createLink(href, text, className = "") {
+    const link = createElement("a", className, text);
+    link.href = href;
+    return link;
+}
+
+/** 某一題的筆記按鈕。只有一篇就寫「筆記」, 有好幾篇才寫出標題 */
+function createNoteLinks(number, notes) {
+    const lessonNotes = notes.filter((note) => note.lesson === number);
+    return lessonNotes.map((note) => {
+        const link = createLink(`notes/${note.file}`, lessonNotes.length === 1 ? "筆記" : `筆記：${note.title}`, "note");
+        link.title = note.title;
+        return link;
+    });
+}
+
+function createRow({ number, name, formula, replays }, notes) {
+    const links = createElement("div", "links");
+    for (const { dataset, variant } of replays) {
+        // 只有一個版本就寫「重播」, 有好幾個才寫出差在哪裡
+        const text = replays.length === 1 ? "重播" : `重播：${variant}`;
+        links.append(createLink(`replay.html?data=${encodeURIComponent(dataset)}`, text));
+        if (dataset === LEARN_DATASET) {
+            links.append(createLink(`replay.html?data=${dataset}&mode=learn`, "單筆學習 · 反向傳播（Backpropagation）", "learn"));
+        }
+    }
+    links.append(...createNoteLinks(number, notes));
+    return createElement("li", "",
+        createElement("span", "number", number),
+        createElement("div", "", createElement("strong", "", name), createElement("span", "formula-text", formula)),
+        links);
+}
+
+function createUpcomingRow(number, name, notes) {
+    return createElement("li", "upcoming",
+        createElement("span", "number", number),
+        createElement("strong", "", name),
+        createElement("div", "links", "還沒做", ...createNoteLinks(number, notes)));
+}
+
+async function loadJson(path) {
+    const response = await fetch(path);
+    if (!response.ok) {
+        throw new Error(`讀不到 ${path}`);
+    }
+    return response.json();
+}
+
+async function start() {
+    const [datasets, notes] = await Promise.all([loadJson("data/index.json"), loadJson("notes/index.json")]);
+    const lessons = groupByNumber(datasets);
+
+    const sections = stages.map(({ title, first, last, upcoming }) => {
+        // parseInt 讓選看的 07+ 也歸在 07 的階段
+        const done = lessons.filter(({ number }) => parseInt(number) >= first && parseInt(number) <= last);
+        const waiting = Object.entries(upcoming).filter(([number]) => !done.some((lesson) => lesson.number === number));
+        const range = `${String(first).padStart(2, "0")}～${last}`;
+        return createElement("section", "",
+            createElement("h2", "", title, createElement("small", "", range)),
+            createElement("ul", "lesson-list",
+                ...done.map((lesson) => createRow(lesson, notes)),
+                ...waiting.map(([number, name]) => createUpcomingRow(number, name, notes))));
+    });
+    document.getElementById("lessons").replaceChildren(...sections);
+}
+
+start().catch((error) => {
+    console.error(error);
+    document.getElementById("lessons").textContent = `載入失敗：${error.message}`;
+});

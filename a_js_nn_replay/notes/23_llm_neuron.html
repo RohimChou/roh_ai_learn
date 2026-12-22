@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>LLM 的一顆神經元要吃多少輸入？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page">
+            <a href="./">‹ 所有筆記</a>
+            <h1>LLM 的一顆神經元要吃多少輸入？</h1>
+            <p class="meta">2026-12-22 · 看完<a href="14_multi_inputs.html">「為什麼一顆神經元要吃多個輸入？」</a>後問的</p>
+
+            <p class="key-point">GPT-3 的一顆神經元一次吃 12,288 個輸入。這些輸入不是 12,288 個字，而是「一個字」的描述。</p>
+
+            <h2>① 算式一樣，只是變長</h2>
+            <p>一個輸入配一個權重，所以這一顆神經元光是權重就有 12,288 個。</p>
+            <div class="panel compare">
+                <span>第 07 題</span><code>啟用函數( <b>a</b>·x + b )</code>
+                <span>GPT-3</span><code>啟用函數( <b>a1</b>·x1 + <b>a2</b>·x2 + … + <b>a12288</b>·x12288 + b )</code>
+            </div>
+
+            <h2>② 一個字會變成一長串數字</h2>
+            <p>你可以把這串數字想成一張很長的特徵表。圖上的數字是舉例用的。</p>
+            <!-- 一個字的整串數字, 全部接到同一顆神經元 -->
+            <div class="panel">
+                <svg viewBox="0 0 720 200" role="img" aria-label="貓這個字變成 12288 個數字，全部送進一顆神經元，輸出 1 個數字">
+                    <text x="50" y="55">「貓」</text>
+                    <path class="arrow" d="M84,50 H132" />
+                    <path fill="var(--track)" d="M132,44 l10,6 l-10,6z M412,154 l10,6 l-10,6z" />
+                    <rect class="box" x="150" y="25" width="64" height="50" rx="8" /><text x="182" y="55">0.8</text><path class="arrow" d="M182,75 L290,140" />
+                    <rect class="box" x="222" y="25" width="64" height="50" rx="8" /><text x="254" y="55">−0.3</text><path class="arrow" d="M254,75 L290,140" />
+                    <rect class="box" x="294" y="25" width="64" height="50" rx="8" /><text x="326" y="55">1.2</text><path class="arrow" d="M326,75 L290,140" />
+                    <rect class="box" x="366" y="25" width="64" height="50" rx="8" /><text x="398" y="55">…</text><path class="arrow" d="M398,75 L290,140" />
+                    <text class="soft" x="446" y="55" style="text-anchor: start">共 12,288 個數字</text>
+                    <path class="arrow" d="M356,160 H412" />
+                    <rect class="box highlight" x="224" y="135" width="132" height="50" rx="12" />
+                    <text x="290" y="165">一顆神經元</text>
+                    <text x="434" y="165" style="text-anchor: start">輸出 1 個數字</text>
+                </svg>
+            </div>
+            <p>實際上，每一格不會剛好對應「是不是動物」這種人看得懂的意思。這些數字是模型自己學出來的。</p>
+
+            <h2>③ 那誰負責看前後文？</h2>
+            <p>神經元一次只處理一個字，所以模型還需要另一種零件。兩種零件會輪流做很多層。</p>
+            <div class="cards">
+                <section class="card"><h3>attention</h3><p>它讓每個字去看前面的字，把相關的資訊拿過來。例：「我去銀行存錢」的「錢」會往前看到「銀行」。</p></section>
+                <section class="card"><h3>神經元</h3><p>它一次處理一個字，吃進那個字的整串數字。</p></section>
+            </div>
+
+            <h2>④ 所以參數才會那麼多</h2>
+            <div class="panel compare">
+                <span>一顆神經元</span><code>12,288 個權重</code>
+                <span>一層有 49,152 顆</span><code>49,152 × 12,288 ≈ <b>6 億</b>個權重</code>
+                <span>整個 GPT-3</span><code>96 層，總共約 <b>1,750 億</b>個參數</code>
+                <span>第 07 題</span><code><b>7</b> 個參數</code>
+            </div>
+            <p>電腦算得完，因為每個乘法都很簡單，而且彼此不用等。GPU 就是專門同時做大量乘法和加法的晶片。</p>
+
+            <p class="meta">資料來源：<a href="https://arxiv.org/abs/2005.14165">GPT-3 論文（2020）</a>、<a href="https://dominicprior.github.io/docs/AI/scale">各版本 GPT-3 的大小整理</a>。</p>
+        </main>
+    </body>
+</html>

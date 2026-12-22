@@ -13,7 +13,15 @@
 python3 a_js_nn_replay/serve.py
 ```
 
-瀏覽器打開 <http://localhost:8000>，用右上角的「練習」選單切換。選單照學習順序排，編號跟 `EXERCISES.md` 一樣，`+` 是選看的：
+瀏覽器打開 <http://localhost:8000>，會先看到首頁：
+
+| 頁面 | 網址 | 做什麼 |
+| :-- | :-- | :-- |
+| 首頁 | `/` | 列出每一題，點進它的重播、單筆學習或筆記 |
+| 重播 | `/replay.html?data=練習名稱` | 看模型怎麼訓練 |
+| 筆記 | `/notes/` | 查觀念，一篇只講一件事 |
+
+在重播頁，也可以用右上角的「練習」選單切換。選單照學習順序排，編號跟 `EXERCISES.md` 一樣，`+` 是選看的：
 
 | 練習 | 看什麼 | 資料夾（在 `training/`） |
 | :-- | :-- | :-- |
@@ -26,7 +34,7 @@ python3 a_js_nn_replay/serve.py
 | 04 多項式，step size 0.056 | step size 只大一點點，就發散了 | 同上 |
 | 05 V 形，2 顆 ReLU | 兩顆各管一邊 | `26_05_abs` |
 | 06 碗，4 顆 ReLU | 四段折線怎麼拼成碗 | `26_06_abs_bowl` |
-| 07 倒 V，2 顆 ReLU | [反向傳播（Backpropagation）教學](http://localhost:8000/?data=abs_down&mode=learn)逐步示範模型如何更新七個參數 | `26_07_abs_down` |
+| 07 倒 V，2 顆 ReLU | [反向傳播（Backpropagation）教學](http://localhost:8000/replay.html?data=abs_down&mode=learn)逐步示範模型如何更新七個參數 | `26_07_abs_down` |
 | 07+ 自由落體 seed 3 | 起點不好，三顆全死（dead ReLU），只剩 bias 在學 | `26_07plus_freefall` |
 | 07+ 自由落體 seed 8 | 有學 output weight，右邊的線會變粗 | 同上 |
 | 08 用 list 管理，1 顆 | 顆數不夠，只貼得準一小段 | `26_08_n_neurons` |
@@ -45,7 +53,7 @@ python3 a_js_nn_replay/serve.py
 每題的重點寫在網頁右圖的公式下面，有些練習最下面還有較長的說明（預設展開，點標題可以收起來）。滑鼠指到表格或圖上的某個 x，就會看到那一筆從左算到右的過程。
 
 ### 第 07 題如何看反向傳播（backpropagation）
-開啟[單筆學習](http://localhost:8000/?data=abs_down&mode=learn)，或在選單選「07 倒 V【反向傳播教學 · Backpropagation】」後按「單筆學習 · 反向傳播教學」。每次試算都從初始參數或你拖動後的值開始，與重播進度無關。
+開啟[單筆學習](http://localhost:8000/replay.html?data=abs_down&mode=learn)，或在選單選「07 倒 V【反向傳播教學 · Backpropagation】」後按「單筆學習 · 反向傳播教學」。每次試算都從初始參數或你拖動後的值開始，與重播進度無關。
 
 1. 保留 `x = 2`，按「下一步」看前向傳播（forward pass）。模型預測 −1，正解是 −2。
 2. 走到第 4、5 步，兩條路徑都收到 −0.5 的梯度（gradient），但第二顆整流線性單元（Rectified Linear Unit, ReLU）擋住了梯度。
@@ -98,6 +106,11 @@ JSON 的欄位與範例寫在 [data/README.md](data/README.md)。
 
 JS 不用改，選單也會自動更新。
 
+## 加一篇筆記
+
+1. 複製 `notes/07_activation.html`，檔名取 `<練習編號>_<主題>.html`，再改內容。
+2. 在 `notes/index.json` 加一筆。`lesson` 填練習編號（例：`"07"`），首頁那一題就會多一顆「筆記」按鈕。
+
 ## 想改什麼，看哪個檔
 
 | 想改什麼 | 看哪裡 |
@@ -105,17 +118,18 @@ JS 不用改，選單也會自動更新。
 | 顏色、字級、版面 | `style.css` |
 | 模型算式（例：換掉 ReLU） | `js/model.js` |
 | 送進模型的輸入、橫軸代表什麼 | `js/inputs.js` |
-| 控制列：播放、時間軸 | `index.html` 與 `js/views/controls_view.js` |
+| 首頁：題目清單、還沒做的題目 | `index.html`、`home.css` 與 `js/home.js` |
+| 控制列：播放、時間軸 | `replay.html` 與 `js/views/controls_view.js` |
 | 左圖上方的表格：x、y（真實答案）、ŷ（模型預測） | `js/views/samples_view.js` |
 | 左圖：每顆 neuron | `js/views/network_view.js` |
 | 右圖標題：Σ 的公式 | `js/views/formula_view.js` |
 | 右圖：predict 與訓練資料 | `js/views/output_view.js` |
 | 中間的算式 | `js/views/readout_view.js` |
 | 下圖：誤差（MSE 或 cross entropy） | `js/views/loss_view.js` |
-| 圖例 | `index.html` 與 `js/views/legend_view.js` |
+| 圖例 | `replay.html` 與 `js/views/legend_view.js` |
 | 最下面的說明：內容 | 各題的資料夾，例：`training/26_09_sin/notes.py` |
 | 最下面的說明：怎麼畫 | `js/notes.js` |
-| 播放速度 | `index.html` 的 `<select id="speed">` |
+| 播放速度 | `replay.html` 的 `<select id="speed">` |
 | 加一張新的圖 | 在 `js/views/` 寫一個 view，再放進 `js/main.js` 的 `views` |
 
 使用者操作時，`main.js` 會更新 `state`，再叫每個 view 重畫。view 之間不互相呼叫。
