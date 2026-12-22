@@ -714,6 +714,17 @@ svg .answer-text {
     gap: 16px;
     align-items: start;
 }
+/* 右欄: 參數試算在上, 每個 x 的損失與觀念說明在下 */
+.lesson-side { display: grid; gap: 16px; min-width: 0; }
+.lesson .concept h3 { margin: 20px 0 6px; font-size: 16px; }
+.lesson .concept p, .lesson .concept li { margin: 6px 0; color: var(--ink); font-size: 14px; line-height: 1.7; }
+.lesson .concept ol { margin: 0; padding-left: 20px; }
+.lesson .concept th { color: var(--ink-soft); font-weight: 400; }
+.lesson .concept table { white-space: normal; }
+/* 損失圖上的標注: 橘色是現在的位置, 綠色是最低點 */
+.lesson svg .now { fill: var(--negative); font-weight: 600; }
+.lesson svg text.lowest { fill: #1a7f45; font-weight: 600; }
+.lesson svg circle.lowest { fill: none; stroke: #1a7f45; stroke-width: 2; }
 #steps { gap: 4px; }
 #steps button { flex: auto; font-size: 12px; padding: 6px 4px; }
 .lesson-scroll { overflow-x: auto; }

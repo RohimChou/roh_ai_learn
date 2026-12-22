@@ -9,6 +9,7 @@ const stages = ["算出兩顆神經元的輸出", "算出預測與損失", "從�
     "看 z1 和 z2 怎麼影響 n1 和 n2", "算出 a、b、c、d 各自的梯度", "一起更新七個參數"];
 const stepLabels = ["算 n1、n2", "算 ŷ 和 L", "找出斜率", "追查 ŷ 怎麼變", "通過 ReLU", "回到 ax + b", "更新並驗算"];
 const last = stages.length - 1;
+const MIN_LOSS_TOP = 0.1;   // 損失圖縱軸上限的最小值
 const gradientStepFor = name => ["out1", "out2", "bias"].includes(name) ? 3 : 5;
 
 export function createLesson(history, pauseReplay) {
@@ -48,15 +49,37 @@ export function createLesson(history, pauseReplay) {
                 <div class="lesson-scroll"><table id="changes"></table></div>
                 <button id="proceed"></button>
             </figure>
+            <div class="lesson-side">
             <figure>
                 <strong>參數試算｜只改一個參數，損失會怎麼變？</strong>
                 <header><select id="parameter" aria-label="選擇參數">${names.map(name =>
                     `<option>${name}</option>`).join("")}</select><input type="range" id="adjust" min="-3" max="3" step="0.005" aria-label="調整參數"><output id="value"></output></header>
-                <div id="slope"></div><svg id="bowl" viewBox="0 0 400 190"></svg>
-                <p>點選圖上的權重或偏差，再拖動滑桿，教學會回到第 1 步。這張圖固定其他參數在更新前的值，橘色虛線表示該點的斜率（slope）。</p>
-                <strong id="prediction"></strong><svg id="curve" viewBox="0 0 400 190"></svg>
+                <div id="slope"></div><svg id="bowl" viewBox="0 -12 400 210"></svg>
+                <p>橘色虛線是橘點那裡的坡度（slope）。它往右上斜，參數就要變小；往右下斜，參數就要變大；是平的，參數就不用動。</p>
+                <p>你可以點選左圖的權重或偏差，再拖動滑桿，教學會回到第 1 步。</p>
+                <strong id="prediction"></strong><svg id="curve" viewBox="0 -12 400 200"></svg>
                 <small>虛線畫出正解，藍線畫出模型預測。更新後，灰線保留原本的預測。</small>
             </figure>
+            <figure class="concept">
+                <strong>每個 x 的損失｜模型在哪些資料上猜得比較差？</strong>
+                <svg id="sample-bowl" viewBox="0 -12 400 200"></svg>
+                <small>越高代表猜得越差，橘點是現在選的這筆資料。更新後，灰線保留原本的損失。</small>
+                <h3>訓練要往哪個碗的低處走？</h3>
+                <table>
+                    <tr><th>哪個碗</th><th>橫軸</th><th>能往低處走嗎？</th></tr>
+                    <tr><td>最上面那張</td><td>參數（例：a）</td><td>可以，模型能調整參數</td></tr>
+                    <tr><td>這一張</td><td>x</td><td>不行，x 是資料給的</td></tr>
+                </table>
+                <p>模型在<strong>參數的碗</strong>裡往下走，猜得越來越準，<strong>x 的碗</strong>就會被壓平。</p>
+                <h3>反向傳播只看坡度，不負責走</h3>
+                <p>想像你蒙著眼睛站在參數的碗裡，想走到最低點：</p>
+                <ol>
+                    <li><strong>反向傳播（第 3～6 步）</strong>：用腳感覺坡往哪邊斜，也就是算出梯度。</li>
+                    <li><strong>梯度下降（gradient descent，第 7 步）</strong>：往下坡跨一小步，也就是更新參數。</li>
+                    <li><strong>訓練</strong>：重複前面兩件事。</li>
+                </ol>
+            </figure>
+            </div>
         </div>`;
     const find = (id) => lesson.querySelector("#" + id);
     const selected = find("parameter");
@@ -126,16 +149,21 @@ export function createLesson(history, pauseReplay) {
         const direction = gradient === 0 ? "保持不動" : gradient > 0 ? "減小" : "增大";
         const gradientStep = gradientStepFor(name);
         find("slope").textContent = step < gradientStep
-            ? `這張圖的橫軸是 ${name}。第 3 步的圖會用預測值 ŷ 當橫軸。第 ${gradientStep + 1} 步會算出損失對 ${name} 的斜率。`
+            ? `固定 x = ${sample.x} 和其他六個參數。如果 ${name} 換成別的數字，Loss 會變成多少？`
             : step === last
             ? `更新前，${name} 的梯度是 ${format(gradient)}。這次更新把 ${name} 從 ${format(parameters[name])} 調到 ${format(current[name])}。`
             : `只改 ${name} 時，損失對 ${name} 的斜率是 ${format(gradient)}。第 7 步會讓 ${name} ${direction}。`;
         find("prediction").textContent = `當 x = ${sample.x}，模型預測 ${format(result.prediction)}，正解是 ${sample.y}。`;
         // 損失圖只分析更新前的一個參數, 預測圖才比較整組參數更新前後的差別。
         const lossAt = value => (forward({ ...parameters, [name]: value }, sample.x).prediction - sample.y) ** 2 / 2;
-        plot(find("bowl"), lossAt, parameters[name], name, gradient);
-        plot(find("curve"), x => forward(current, x).prediction, sample.x, "x", null,
-            step === last ? x => forward(parameters, x).prediction : null);
+        plot(find("bowl"), lossAt, parameters[name], name, { gradient });
+        const answer = x => -Math.abs(x);
+        const predictWith = weights => x => forward(weights, x).prediction;
+        const sampleLossWith = weights => x => (predictWith(weights)(x) - answer(x)) ** 2 / 2;
+        plot(find("curve"), predictWith(current), sample.x, "x",
+            { answer, previous: step === last ? predictWith(parameters) : null });
+        plot(find("sample-bowl"), sampleLossWith(current), sample.x, "x",
+            { previous: step === last ? sampleLossWith(parameters) : null });
     }
 
     function seek(index) {
@@ -285,21 +313,24 @@ function drawFlow(svg, sample, weights, result, step) {
     }
 }
 
-// 兩張圖共用橫軸範圍。損失圖只改一個參數, 預測圖只改 x。
-function plot(svg, evaluate, position, label, gradient, previous) {
-    const lossChart = gradient !== null;
+// 三張圖共用橫軸範圍: 損失對一個參數、預測對 x、損失對 x。
+// 有給 answer (正解) 的是預測圖, 其他兩張是損失圖; 有給 gradient 才畫斜率; previous 是更新前的線。
+function plot(svg, evaluate, position, label, { gradient = null, answer = null, previous = null }) {
+    const lossChart = answer === null;
     const domain = d3.range(-120, 121).map(index => index / 40);
     const points = domain.map(value => [value, evaluate(value)]);
-    const reference = lossChart ? [] : domain.map(value => [value, -Math.abs(value)]);
+    const reference = lossChart ? [] : domain.map(value => [value, answer(value)]);
     const old = previous ? domain.map(value => [value, previous(value)]) : [];
     const values = [...points, ...reference, ...old].map(point => point[1]);
     const horizontal = d3.scaleLinear([-3, 3], [48, 366]);
-    const vertical = d3.scaleLinear([Math.min(0, ...values), Math.max(0, ...values) || (lossChart ? 1 : 0)], [155, 14]).nice();
+    // 損失很小時, 縱軸至少留到 0.1, 不然自動放大後, 已經壓平的碗看起來還是很深。
+    const top = Math.max(lossChart ? MIN_LOSS_TOP : 0, ...values);
+    const vertical = d3.scaleLinear([Math.min(0, ...values), top], [155, 14]).nice();
     const chart = d3.select(svg);
     chart.selectAll("*").remove();
     chart.append("g").attr("transform", "translate(0,155)").call(d3.axisBottom(horizontal).ticks(7));
     chart.append("g").attr("transform", "translate(48,0)").call(d3.axisLeft(vertical).ticks(4).tickSize(-318));
-    chart.append("text").attr("x", 375).attr("y", 174).text(label);
+    chart.append("text").attr("x", 400).attr("y", 152).attr("text-anchor", "end").text(label);
     const line = d3.line().x(point => horizontal(point[0])).y(point => vertical(point[1]));
     function draw(data, color, dash) {
         chart.append("path").attr("d", line(data)).attr("stroke", color).attr("stroke-width", 2)
@@ -309,14 +340,49 @@ function plot(svg, evaluate, position, label, gradient, previous) {
     draw(reference, "var(--ink)", "4 4");
     draw(points, "var(--positive)");
     const value = evaluate(position);
-    if (lossChart) {
+    if (gradient !== null) {
         const span = Math.min(0.85, vertical.domain()[1] / (4 * Math.abs(gradient)));
         const offsets = [Math.max(-span, -3 - position), Math.min(span, 3 - position)];
         draw(offsets.map(offset => [position + offset, value + gradient * offset]), "var(--negative)", "5 3");
     }
     if (lossChart) {
-        chart.append("text").attr("x", 356).attr("y", 12).attr("text-anchor", "end").attr("class", "halo")
-            .text("L = " + format(value));
+        chart.append("text").attr("x", 366).attr("y", 4).attr("text-anchor", "end").attr("class", "halo now")
+            .text(`● 現在 ${label} = ${format(position)}，Loss = ${format(value)}`);
     }
+    if (gradient !== null) annotateBowl(chart, points, label, horizontal, vertical);
+    chart.append("text").attr("x", 4).attr("y", 4).attr("class", "strong").text(lossChart ? "Loss" : "ŷ");
     chart.append("circle").attr("cx", horizontal(position)).attr("cy", vertical(value)).attr("r", 5).attr("fill", "var(--negative)");
+}
+
+/** 在「損失對參數」的圖上, 標出平的那一段和最低點 */
+function annotateBowl(chart, points, label, horizontal, vertical) {
+    // 找最長的平坦區段。例: a ≤ 0 時門關著, Loss 一直是 2
+    let flat = { start: 0, end: 0 };
+    let start = 0;
+    points.forEach(([, loss], index) => {
+        if (Math.abs(loss - points[start][1]) > 1e-9) start = index;
+        if (index - start > flat.end - flat.start) flat = { start, end: index };
+    });
+    const [left, right] = [horizontal(points[flat.start][0]), horizontal(points[flat.end][0])];
+    const isAllFlat = flat.end - flat.start === points.length - 1;
+    // 平的那段太短就放不下字
+    if (right - left > 100) {
+        const y = vertical(points[flat.start][1]);
+        chart.append("text").attr("x", (left + right) / 2).attr("y", y > 110 ? y - 10 : y + 18)
+            .attr("text-anchor", "middle").attr("class", "halo")
+            .text(isAllFlat ? `這筆資料不受 ${label} 影響，Loss 都一樣` : "門關著，Loss 不變");
+    }
+
+    // 最低點在平坦區段或圖的邊緣時, 沒有單一的答案, 就不標
+    const lowest = d3.leastIndex(points, (one, other) => one[1] - other[1]);
+    const isOnFlat = flat.end - flat.start > 1 && lowest >= flat.start && lowest <= flat.end;
+    if (isOnFlat || lowest === 0 || lowest === points.length - 1) return;
+    // 取樣有間隔, 用相鄰三點的拋物線算出真正的最低點
+    const [[, before], [middle, bottom], [, after]] = points.slice(lowest - 1, lowest + 2);
+    const spacing = points[1][0] - points[0][0];
+    const best = middle + (spacing * (before - after)) / (2 * (before - 2 * bottom + after));
+    const x = horizontal(best);
+    chart.append("circle").attr("class", "lowest").attr("cx", x).attr("cy", vertical(bottom)).attr("r", 7);
+    chart.append("text").attr("x", Math.min(x, 330)).attr("y", 192).attr("text-anchor", "middle").attr("class", "lowest")
+        .text(`最低點：${label} = ${Number(best.toFixed(3))}`);
 }
