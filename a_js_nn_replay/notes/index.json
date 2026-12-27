@@ -48,6 +48,12 @@
         "summary": "輸入之間有搭配效果時，神經元要同時看得到它們。"
     },
     {
+        "file": "15_reinforcement_learning.html",
+        "lesson": "15",
+        "title": "強化學習前導課｜沒中獎就代表選錯了嗎？",
+        "summary": "AI 只看得到自己選的機台給了幾分，再用累積的結果決定下一步。"
+    },
+    {
         "file": "23_llm_neuron.html",
         "lesson": "23",
         "title": "LLM 的一顆神經元要吃多少輸入？",

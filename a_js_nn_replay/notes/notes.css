@@ -73,3 +73,35 @@
 .card svg.route { max-width: none; }
 .route .ring { fill: none; stroke: var(--track); }
 .route .goal { fill: #1a7f45; font-size: 16px; text-anchor: middle; }
+
+/* 第 15 題的試算和選台紀錄 */
+.primer ol { padding-left: 1.5em; }
+.primer summary { cursor: pointer; font-weight: 600; }
+.primer li + li { margin-top: 8px; }
+.primer .learning-highlight {
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: color-mix(in srgb, #f5c542 18%, var(--surface));
+}
+.primer .outcomes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.primer .outcomes button {
+    padding: 5px 12px;
+    border: 1px solid var(--track);
+    border-radius: 8px;
+    color: var(--ink);
+    background: var(--surface);
+    font: inherit;
+    cursor: pointer;
+}
+.primer .outcomes button[aria-pressed="true"] { color: white; background: var(--accent); border-color: var(--accent); }
+.primer .chosen { background: color-mix(in srgb, var(--positive) 12%, transparent); font-weight: 600; }
+.primer #choice { margin-top: 14px; }
+.primer .notes-link { display: inline-block; background: var(--accent); color: white; }
+
+@media (max-width: 480px) {
+    .note-page.primer { padding: 16px 12px 36px; }
+    .primer .card { padding: 12px; }
+    .primer .outcomes button { font-size: 14px; padding: 6px 8px; }
+    .primer .note-table { font-size: 14px; }
+    .primer .note-table th { white-space: nowrap; }
+}

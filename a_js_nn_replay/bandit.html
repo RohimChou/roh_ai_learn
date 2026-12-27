@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>15 三台拉霸機 · 強化學習</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="bandit.css" />
+        <script type="module" src="js/bandit/main.js"></script>
+        <script type="module" src="js/bandit/pseudocode.js"></script>
+    </head>
+    <body>
+        <main>
+            <header>
+                <div>
+                    <nav><a href="./">‹ 首頁</a>　/　強化學習　/　第 15 題</nav>
+                    <h1>三台拉霸機</h1>
+                </div>
+                <div id="modes" class="segment" role="group" aria-label="切換模式">
+                    <button data-mode="manual">自己玩</button>
+                    <button data-mode="learn">AI 學習</button>
+                    <button data-mode="demo">AI 展示</button>
+                </div>
+            </header>
+            <p class="prerequisite">開始前請先讀
+                <a id="primer" href="notes/15_reinforcement_learning.html">強化學習前導課｜沒中獎就代表選錯了嗎？</a>
+            </p>
+            <dialog id="reading" aria-label="強化學習前導課">
+                <form method="dialog"><button>回到練習 ×</button></form>
+                <iframe title="強化學習前導課"></iframe>
+            </dialog>
+            <p id="intro"></p>
+            <section class="toolbar panel" aria-label="實驗設定">
+                <div class="settings">
+                    <span id="seed"></span>
+                    <button id="new" title="三種模式都會開始新的一場">換一場</button>
+                    <label><input id="swap" type="checkbox" /> 第 51 次交換機率</label>
+                    <label><input id="reveal" type="checkbox" /> 顯示真實機率</label>
+                </div>
+                <button id="reset">↺ 從頭開始</button>
+            </section>
+            <div class="arena">
+                <section class="panel stage">
+                    <div class="scoreboard">
+                        <div>已拉 <b id="step">0</b> / 100 次</div>
+                        <div>累計獎勵 <b id="score">0</b> 分</div>
+                    </div>
+                    <div class="track"><div id="progress"></div></div>
+                    <p id="change" hidden></p>
+                    <div id="machines"></div>
+                    <div id="playback" hidden>
+                        <button id="play" class="primary">播放</button>
+                        <button id="next">下一步</button>
+                        <input type="range" id="timeline" min="0" max="100" value="0" aria-label="時間軸" />
+                        <select id="speed" aria-label="播放速度">
+                            <option value="1">每秒 1 次</option>
+                            <option value="3" selected>每秒 3 次</option>
+                            <option value="10">每秒 10 次</option>
+                        </select>
+                    </div>
+                    <div id="history">
+                        <div class="row"><strong>最近 10 次</strong><small>實心代表中獎，空心代表沒中。</small></div>
+                        <ol id="recent"></ol>
+                    </div>
+                </section>
+                <aside class="panel">
+                    <h2 id="side-title"></h2>
+                    <div id="policy" hidden>
+                        <label>訓練策略
+                            <select id="strategy">
+                                <option value="epsilon">ε 貪婪</option>
+                                <option value="greedy">貪婪</option>
+                                <option value="random">隨機</option>
+                            </select>
+                        </label>
+                        <p id="policy-help"></p>
+                        <div id="learning-settings"></div>
+                    </div>
+                    <div id="decision" aria-live="polite"></div>
+                    <div class="math">
+                        <strong id="update-title"></strong>
+                        <div id="formula"></div>
+                        <p id="explain"></p>
+                    </div>
+                    <button id="continue" class="primary"></button>
+                </aside>
+            </div>
+            <section class="panel comparison">
+                <div class="row chart-head">
+                    <h2 id="race-title">策略比賽</h2>
+                    <div class="segment" id="scope" role="group" aria-label="比較範圍">
+                        <button data-scope="now">目前進度</button>
+                        <button data-scope="full">整場結果</button>
+                        <button data-scope="mean">100 場平均</button>
+                    </div>
+                </div>
+                <div class="row compare-info" id="chart-settings">
+                    <p id="chart-info"></p>
+                    <label id="exploration" class="epsilon" for="epsilon">探索率 ε <input id="epsilon" type="range" min="0" max="100" step="5" value="20" /><output id="percent">20%</output></label>
+                </div>
+                <p id="summary"></p>
+                <section id="policies" class="policy-comparison" aria-labelledby="policy-question">
+                    <h3 id="policy-question">橘線和綠線差在哪裡？</h3>
+                    <p>兩種策略都先把 A、B、C 各拉一次。從第 4 次起，它們才開始按各自的規則選台。</p>
+                    <div class="greedy">
+                        <b>橘線・貪婪（Greedy）</b>
+                        <p>每次都選自己實測中獎率最高的機台。如果有多台並列第一，就只在這幾台之間抽籤。</p>
+                    </div>
+                    <div class="epsilon">
+                        <b>綠線・ε 貪婪（Epsilon-Greedy）</b>
+                        <p id="epsilon-rule"></p>
+                    </div>
+                    <p id="epsilon-example"></p>
+                </section>
+                <p id="chart-guide"></p>
+                <div class="row chart-cursor">
+                    <strong id="pull-label"></strong>
+                    <small id="inspect-help">你可以移動滑鼠、點圖或按左右鍵，查看每一次的結果。</small>
+                </div>
+                <div id="scores"></div>
+                <div id="plot" role="slider" tabindex="0" aria-label="查看第幾次拉動的結果"
+                    aria-valuemin="0" aria-describedby="inspect-help"></div>
+            </section>
+            <details class="panel" open>
+                <summary>AI 怎麼從每次的結果學習？</summary>
+                <p>這是強化學習（Reinforcement Learning，RL）裡的多臂吃角子老虎機問題（multi-armed bandit）。每次選一台就是一次行動（action）。機台只回報這次的獎勵（reward），中獎給 1 分，沒中給 0 分。AI 看不到其他兩台這次會不會中。</p>
+                <p>AI 用每台的平均獎勵來估計行動價值（action value）。例如 A 台拉了 4 次中 2 次，估計值是 50%。第 5 次又中獎，估計值就變成 3 ÷ 5，也就是 60%。即使真實機率固定，少量樣本也可能讓估計偏高或偏低。</p>
+                <p><b>隨機（Random）</b>每次等機率抽一台。<b>貪婪（Greedy）</b>先依序各試一次，接著挑估計值最高的機台，同分時抽籤。這種做法稱為利用（exploitation）。若最好的機台第一次沒中，AI 可能再也不去試它。</p>
+                <p><b>ε 貪婪（Epsilon-Greedy）</b>也先各試一次，接著用 ε 的機率探索（exploration），從三台中隨機抽一台。探索也可能抽到目前最好的機台。當 ε 是 20% 時，AI 從 0 到 99 抽一個整數。抽到 0～19 時就探索，抽到 20～99 時就採用貪婪策略。</p>
+                <p>勾選交換機率後，第 51 次起最高和最低的真實中獎率會互換。AI 仍然保留前 50 次的紀錄，也收不到換台通知。先前累積的資料越多，新結果對平均值的影響就越小。</p>
+                <p>三種模式各自保留進度。調整 ε 或切換策略時，AI 會依新設定從第一步重算到目前位置。換場會重開全部模式。切換交換規則時，程式會保留你的選台順序，依照新規則重算結果。「從頭開始」只重設目前模式，讓你用相同結果再試一次。</p>
+                <p>Python 在 <a href="training/26_15_bandit/main.py">main.py</a> 實作演算法，網頁用 <a href="js/bandit/model.js">model.js</a> 即時計算。</p>
+            </details>
+            <details class="panel walkthrough" id="pseudocode" open>
+                <summary>AI 每拉一次，程式怎麼選台、怎麼學？</summary>
+                <p>下面的 Java 風格虛擬碼（pseudocode）示範 ε 貪婪策略（Epsilon-Greedy）怎麼用舊紀錄選台，再用這次的獎勵（reward）更新行動價值（action value，Q）。AI 會先把三台各試一次，再重複這個函式 97 次。</p>
+                <div class="row">
+                    <span>範例固定使用第 15 場，探索率 ε 為 20%，不受上方設定影響。</span>
+                    <div class="segment" role="group" aria-label="切換虛擬碼的例子">
+                        <button data-pull="15">第 15 次</button>
+                        <button data-pull="17" aria-pressed="true">第 17 次</button>
+                        <button data-pull="18">第 18 次</button>
+                    </div>
+                </div>
+                <p id="step-reason" aria-live="polite"></p>
+                <p>程式用整數陣列（<code>int[]</code>）記錄次數，用浮點數陣列（<code>double[]</code>）保留中獎率的小數。陣列依序對應 A、B、C 三台，索引（index）從 0 開始。程式把 20% 寫成 20，跟 0～99 的抽籤值比較。淡色底標出這次執行的分支和更新的紀錄。</p>
+                <pre><code id="learning-code"></code></pre>
+                <p>第 17 次和第 18 次都選了 C 台。第 17 次靠探索（exploration）抽到 C 台，中獎後它的實測中獎率從 0% 升到 33.3%，超過 B 台的 30.8%。第 18 次 AI 就能利用（exploitation）這份紀錄，直接選 C 台。</p>
+                <p>你可以對照 <a href="js/bandit/model.js">model.js</a> 裡的 <code>choose()</code> 和 <code>pull()</code>，查看實際的選台與更新程式。</p>
+            </details>
+        </main>
+    </body>
+</html>

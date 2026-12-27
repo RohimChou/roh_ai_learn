@@ -10,7 +10,6 @@ const stages = [
     { title: "分類：從猜數字變成猜機率", first: 13, last: 14, upcoming: { 14: "把 XOR 的兩種點分開" } },
     {
         title: "強化學習：沒有人給答案，自己試出來", first: 15, last: 19, upcoming: {
-            15: "找出最會中獎的拉霸機",
             16: "在格子地圖上找到寶藏",
             17: "走過懸崖旁邊的冰地",
             18: "寶藏每局換位置，還是找得到",
@@ -89,6 +88,18 @@ function createRow({ number, name, formula, replays }, notes) {
         links);
 }
 
+function createBanditRow(notes) {
+    const links = createElement("div", "links",
+        ...createNoteLinks("15", notes),
+        createElement("div", "links",
+            createLink("bandit.html", "自己玩", "learn"),
+            createLink("bandit.html?mode=learn", "AI 學習"),
+            createLink("bandit.html?mode=demo", "AI 展示")));
+    return createElement("li", "", createElement("span", "number", "15"),
+        createElement("div", "", createElement("strong", "", "三台拉霸機"),
+            createElement("span", "formula-text", "開始前請先讀強化學習前導課。")), links);
+}
+
 function createUpcomingRow(number, name, notes) {
     return createElement("li", "upcoming",
         createElement("span", "number", number),
@@ -117,6 +128,7 @@ async function start() {
             createElement("h2", "", title, createElement("small", "", range)),
             createElement("ul", "lesson-list",
                 ...done.map((lesson) => createRow(lesson, notes)),
+                ...(first === 15 ? [createBanditRow(notes)] : []),
                 ...waiting.map(([number, name]) => createUpcomingRow(number, name, notes))));
     });
     document.getElementById("lessons").replaceChildren(...sections);
