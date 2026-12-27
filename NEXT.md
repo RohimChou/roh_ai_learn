@@ -1,12 +1,12 @@
-# 接續點：13 會不會及格 → 14 XOR
+# 第 14 題已寫好，下一題練習三台拉霸機
 
-更新：2026-12-16。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔。07B 倒 V 已寫在 `a_js_nn_replay/training/26_07_abs_down`，08 N 顆已寫在 `a_js_nn_replay/training/26_08_n_neurons`，09 sin 已寫在 `a_js_nn_replay/training/26_09_sin`，10 過擬合已寫在 `a_js_nn_replay/training/26_10_overfitting`。W 形原本編號 10+，2026-12-16 改成正式的 11，在 `a_js_nn_replay/training/26_11_two_layers_w`；PyTorch 順延成 12，已寫在 `a_js_nn_replay/training/26_12_pytorch`；13 會不會及格已寫在 `a_js_nn_replay/training/26_13_pass_or_fail`。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
+這份進度更新於 2026-12-27。06 碗題於 2026-09-15 表示大致完成；目前 `0_clean/main.py` 是 `Hello World` 起始檔。07B 倒 V 已寫在 `a_js_nn_replay/training/26_07_abs_down`，08 N 顆已寫在 `a_js_nn_replay/training/26_08_n_neurons`，09 sin 已寫在 `a_js_nn_replay/training/26_09_sin`，10 過擬合已寫在 `a_js_nn_replay/training/26_10_overfitting`。W 形原本編號 10+，2026-12-16 改成正式的 11，在 `a_js_nn_replay/training/26_11_two_layers_w`；PyTorch 順延成 12，已寫在 `a_js_nn_replay/training/26_12_pytorch`；13 會不會及格已寫在 `a_js_nn_replay/training/26_13_pass_or_fail`。碗題請讀 `a_js_nn_replay/training/26_06_abs_bowl` 快照，其他 `26_*` 快照也放在同一層。
 
 ## 目前實際狀態
 
 - `0_clean/main.py` 尚無訓練內容；活動目錄沒有 `model.py`、`plot.py`，不要誤當成碗題完整程式。
 - `a_js_nn_replay/training/26_06_abs_bowl/main.py`：四顆 ReLU + output bias，學 `abs(x+2)+abs(x)+abs(x-2)`；21 筆資料，step size 0.05，500 epoch。
-- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題是 14。
+- 快照內 `model.py` 管模型與答案、`plot.py` 管 TrainingPlot、`utils/draw/` 管繪圖工具；01–04 的快照也已存在。下一題是 15。
 - 舊計畫提到的 `main_multi.py`、`main.py.bk260825` 與 sin 筆記，目前指定位置都不存在；後續依現有基礎重建。
 - abs 的 C 組與延伸題沒有完成證據，保留作選做回顧，不阻擋前進。
 
@@ -113,11 +113,20 @@
 
 問使用者的問題（還沒回答）：讀 4 小時的學生沒及格，但模型說 74% 會及格。拿這一筆去更新，a 會變大還是變小？
 
+## 第 14 題的程式已通過驗證
+
+2026-12-27 在本機執行 `a_js_nn_replay/training/26_14_xor/main.py`。互斥或（Exclusive OR，XOR）只在兩個輸入不同時輸出 1。兩版都用步長（step size）0.5，每輪（epoch）把四筆梯度（gradient）取平均後更新一次，共跑 450 輪。
+
+| 模型 | 四個角的結果 | 平均交叉熵（cross entropy） |
+| :-- | :-- | :-- |
+| [單顆神經元](http://localhost:8000/replay.html?data=xor_linear) | 模型對四個角都給出約 50% 的機率。 | 交叉熵降至 0.693147。 |
+| [隱藏層（hidden layer）有兩顆神經元](http://localhost:8000/replay.html?data=xor_hidden) | 模型把四個角都分對了。 | 交叉熵降至 0.010422。 |
+
+`check_gradients.py` 用有限差分（finite difference）驗證兩版起點的梯度，最大絕對差約為 1.1 × 10⁻¹¹。程式固定了能學會的起點。使用者這次要求直接實作，跳過第 13 題的提問。
+
 ## 下一次直接做
 
-做 14：先讓一顆 neuron 學 XOR，看它學不會；再加 hidden，四個角就都猜對。課程全貌看 `EXERCISES.md`。
-
-重播網頁要先改：支援「兩個輸入 + hidden」，右圖改成平面圖，用顏色畫出每個位置的機率。這張平面圖之後 16～18 的格子地圖、20 的三群也用得到。
+第 15 題開始學強化學習（reinforcement learning）。模型會試玩三台拉霸機，找出最容易中獎的一台。訓練到一半時，程式會更換最容易中獎的機台。課程全貌見 `EXERCISES.md`。
 
 以下是 07 原本的計畫，留作對照。
 

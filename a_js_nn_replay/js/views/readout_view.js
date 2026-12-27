@@ -13,7 +13,7 @@ import { formatMultiplier, formatNumber, formatOperator } from "../format.js";
 import { MAX_DETAILED_NEURONS } from "../scales.js";
 import { signClass } from "../sign_color.js";
 
-export function createReadoutView(element, { columnNames, hasFixedOutput, isProbability, predict }) {
+export function createReadoutView(element, { columnNames, hasFixedOutput, isProbability, probabilityDigits, predict }) {
     /** 例: "n1 × −0.50", 讓人知道值有被 output weight 乘過; 沒學 output weight 的就只寫 "n1" */
     function describeSource(frame, index) {
         const name = columnNames.at(-1)[index];
@@ -37,7 +37,8 @@ export function createReadoutView(element, { columnNames, hasFixedOutput, isProb
     /** cross entropy: 先看模型給「真正的結果」多少機率, 越低罰越重。例: 答案是 0、ŷ = 0.9 → −ln(0.1) = 2.30 */
     function createPenaltyTerm(predicted, answer) {
         const probabilityOfTruth = answer === 1 ? predicted : 1 - predicted;
-        return createTerm(`誤差 −ln(${formatNumber(probabilityOfTruth)})`, formatNumber(-Math.log(Math.max(probabilityOfTruth, 1e-15))), "answer");
+        const penalty = -Math.log(Math.max(probabilityOfTruth, 1e-15));
+        return createTerm(`誤差 −ln(${formatNumber(probabilityOfTruth, probabilityDigits)})`, formatNumber(penalty, probabilityDigits), "answer");
     }
 
     return {
@@ -60,9 +61,9 @@ export function createReadoutView(element, { columnNames, hasFixedOutput, isProb
                 ...(isProbability
                     ? [createTerm("z", formatNumber(outputSum(frame, sample.inputs)), ""), createSpan("operator", "→ sigmoid →")]
                     : []),
-                createTerm("ŷ", formatNumber(predicted), "result"),
+                createTerm("ŷ", formatNumber(predicted, probabilityDigits), "result"),
                 createTerm("y", formatNumber(sample.y), "answer"),
-                createTerm("ŷ − y", formatNumber(difference), shownSignClass(difference)),
+                createTerm("ŷ − y", formatNumber(difference, probabilityDigits), shownSignClass(difference, probabilityDigits)),
                 ...(isProbability ? [createPenaltyTerm(predicted, sample.y)] : [])
             );
         },
@@ -81,8 +82,8 @@ function createAddend({ label, value }, index) {
 }
 
 /** 顏色跟著「畫面上看到的數字」走: -0.002 顯示成 0.00, 就用 0 的灰色 */
-function shownSignClass(value) {
-    return signClass(Number(value.toFixed(2)));
+function shownSignClass(value, digits = 2) {
+    return signClass(Number(value.toFixed(digits)));
 }
 
 /** 上下兩排的一格: 上面是來源, 下面是數字 */

@@ -33,6 +33,10 @@ export function xDomainOf(trainingHistory) {
 
 /** 畫線要用到的橫軸位置, 左圖一欄一份。有 ReLU 的是折線, 只需要折點; 沒有 hidden 的形狀不會變 */
 export function positionsByColumn(trainingHistory, frame, xDomain) {
+    // 多輸入的小圖按資料順序畫長條，沒有單一 x 能拿來算折點。
+    if (trainingHistory.isOneByOne) {
+        return trainingHistory.columnNames.map(() => trainingHistory.plainPositions(xDomain));
+    }
     return trainingHistory.hasHidden ? breakpointsByLayer(frame, xDomain) : [trainingHistory.plainPositions(xDomain)];
 }
 

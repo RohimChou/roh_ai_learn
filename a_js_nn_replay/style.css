@@ -320,6 +320,27 @@ select {
     overflow-x: auto;
 }
 
+.with-bar-guide {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+}
+
+.bar-guide {
+    flex: 1 1 260px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--page);
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+
+.bar-guide strong {
+    display: block;
+    color: var(--ink);
+}
+
 /* 每欄固定一樣寬, 播放時預測值的位數變來變去, 表格才不會晃
    --columns = 有幾筆資料 (由 samples_view.js 設定); 每欄最寬 56px、最窄 25px */
 .samples {

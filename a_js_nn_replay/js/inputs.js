@@ -35,6 +35,11 @@ export function addInputInfo(history) {
         isOneByOne,
         hasHidden,
         isProbability,
+        // 兩個二元輸入最多有四種組合，小圖能逐筆標出輸入和數值。
+        showBarLabels: isProbability && inputNames.length === 2 && samples.length <= 4 &&
+            samples.every(({ x }) => x.every((value) => value === 0 || value === 1)),
+        // 平面圖用百分比顯示到小數兩位，表格與算式也要能區分 99.59% 和 100%。
+        probabilityDigits: isProbability && inputNames.length === 2 ? 4 : 2,
         lossName: isProbability ? "Cross entropy" : "MSE",
         /** 整個模型的輸出 ŷ */
         predict: (frame, inputs) => (isProbability ? sigmoid(outputSum(frame, inputs)) : outputSum(frame, inputs)),

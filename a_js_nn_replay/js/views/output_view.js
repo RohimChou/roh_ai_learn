@@ -1,5 +1,6 @@
 // 右圖: 模型的 predict 對上訓練資料。猜機率的練習多畫一條「分界」: 機率剛好 50% 的地方
 import * as d3 from "d3";
+import { createProbabilityMap } from "./probability_map.js";
 import { formatNumber } from "../format.js";
 import { contributions, foldX } from "../model.js";
 import { addSignGradient } from "../sign_color.js";
@@ -9,6 +10,9 @@ const MARGIN = { top: 12, right: 12, bottom: 28, left: 36 };
 
 export function createOutputView(container, trainingHistory, { onHover, onLeave }) {
     const { samples, validation = [], columnNames, inputsAt, isOneByOne, isProbability, predict } = trainingHistory;
+    if (isProbability && trainingHistory.inputNames.length === 2) {
+        return createProbabilityMap(container, trainingHistory, { onHover, onLeave });
+    }
     const { width, height } = stageSizes(columnNames).output;
 
     const xDomain = xDomainOf(trainingHistory);

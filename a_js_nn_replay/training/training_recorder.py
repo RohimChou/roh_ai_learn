@@ -14,6 +14,7 @@ class TrainingRecorder:
         一個輸入 x → 幾層 ReLU → 加總
         沒有 ReLU, 輸入直接加總 (layers 填 []), 這種可以有好幾個輸入, 也可以先把 x 算成幾次方
         上面兩種加總完都可以再過 sigmoid, 變成機率 (output_function)
+        兩個輸入的二元分類也可以加 ReLU 隱藏層, 例如 14 XOR
 
     用法:
         recorder = TrainingRecorder("07 倒 V：y = -|x|", answers)
@@ -64,7 +65,7 @@ class TrainingRecorder:
         """記下這一刻的所有參數 (= 網頁上的一格畫面)
 
         epoch: 已經跑完幾個 epoch, 0 = 訓練前。可以跳著記, 例: 0, 1, 2, 10, 20
-        layers: 從靠近 x 的那層開始排。每顆的 weights 數量 = 上一層有幾顆 (第一層只有 x, 所以是 1 個)
+        layers: 從靠近 x 的那層開始排。每顆的 weights 數量 = 上一層有幾顆 (第一層看原始輸入的個數)
         output: 沒有學 output weight 的練習, weights 就都填 1
         loss: 這一刻的 MSE (用 sigmoid 的練習是平均的 cross entropy)。會用上面的參數重算一次來比對, 對不上就報錯
         """
@@ -86,8 +87,10 @@ class TrainingRecorder:
 
         if self.frames and epoch <= self.frames[-1]["epoch"]:
             stop(f"epoch 要越記越大, 上一次記的是 {self.frames[-1]['epoch']}")
-        if layers and (len(self.inputs) > 1 or self.powers != [1]):
-            stop("有 ReLU 的練習, 網頁目前只支援一個輸入 x, 不能用 inputs 或 powers")
+        if layers and self.powers != [1]:
+            stop("有 ReLU 的練習不能用 powers 轉換輸入")
+        if layers and len(self.inputs) > 1 and (len(self.inputs) != 2 or self.output_function != "sigmoid"):
+            stop("多個輸入接 ReLU 時, 網頁只支援兩個輸入的二元分類")
 
         shape = [len(layer) for layer in layers]
         if self.frames and shape != [len(layer) for layer in self.frames[0]["layers"]]:

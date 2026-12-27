@@ -94,5 +94,13 @@
     {
         "name": "pass_or_fail",
         "title": "13 會不會及格：讀書時數 → 機率"
+    },
+    {
+        "name": "xor_linear",
+        "title": "14 互斥或 XOR，1 顆輸出神經元"
+    },
+    {
+        "name": "xor_hidden",
+        "title": "14 互斥或 XOR，2 顆隱藏神經元"
     }
 ]

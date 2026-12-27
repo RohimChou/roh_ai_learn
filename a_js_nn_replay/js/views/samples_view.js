@@ -16,8 +16,7 @@ export function createSamplesView(element, trainingHistory, { onHover, onLeave }
     const isScrolling = samples.length * (longestText * CHARACTER_WIDTH + COLUMN_PADDING) > TABLE_WIDTH;
     const isDense = samples.length > DENSE_COLUMNS && !isScrolling;
 
-    // 機率最長就是 "0.25", 再擠也放得下兩位
-    const predictDigits = isDense && !isProbability ? 1 : 2;
+    const predictDigits = isProbability ? trainingHistory.probabilityDigits : (isDense ? 1 : 2);
 
     const table = document.createElement("table");
     table.className = "samples";
@@ -33,6 +32,18 @@ export function createSamplesView(element, trainingHistory, { onHover, onLeave }
     const yCells = addRow("y", "真實答案", (sample) => formatCompact(sample.y));
     const predictCells = addRow("ŷ", "模型預測的 y", () => "");
     element.replaceChildren(table);
+    if (trainingHistory.showBarLabels) {
+        element.classList.add("with-bar-guide");
+        const guide = document.createElement("div");
+        guide.className = "bar-guide";
+        const heading = document.createElement("strong");
+        heading.textContent = `表格有 ${samples.length} 筆資料，每張小圖就有 ${samples.length} 根長條（bar）。`;
+        const meaning = trainingHistory.hasHidden
+            ? "每張小圖代表一顆神經元（neuron）。長條高度表示它對這筆資料的輸出，輸出為 0 時只顯示數字。"
+            : "每張小圖代表一個輸入。長條高度表示這筆資料的輸入值，值為 0 時只顯示數字。";
+        guide.append(heading, meaning, `長條下方的 (${inputNames.join(", ")}) 依序對應表格各欄。`);
+        element.append(guide);
+    }
 
     // 離開整張表才清掉, 在欄位之間移動時畫面才不會閃
     table.addEventListener("pointerleave", onLeave);
