@@ -18,6 +18,12 @@
         "summary": "不用。胸部另一套神經網路管細節，腦只下大方向的命令。"
     },
     {
+        "file": "01_signal_strength.html",
+        "lesson": "01",
+        "title": "神經元怎麼表示「強一點」？",
+        "summary": "生物靠放電快一點，人工直接輸出大一點的數字。"
+    },
+    {
         "file": "07_activation.html",
         "lesson": "07",
         "title": "神經元都是 ReLU(ax + b) 嗎？",

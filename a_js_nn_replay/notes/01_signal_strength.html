@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>神經元怎麼表示「強一點」？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page">
+            <a href="./">‹ 所有筆記</a>
+            <h1>神經元怎麼表示「強一點」？</h1>
+            <p class="meta">2026-12-27 · 看<a href="01_fly_wing.html">「果蠅的腦要管每一下拍翅膀嗎？」</a>前後問的</p>
+
+            <p class="key-point">生物的神經元每次放電都一樣大，所以它靠「放電快一點」表示強。<br>人工神經元直接輸出大一點的數字。</p>
+
+            <h2>① 生物：每一下都一樣大，只有快慢不同</h2>
+            <p>神經元放電一次的大小是固定的，它不能放「大一點的電」。所以刺激越強，它就放電越快。</p>
+            <!-- 每一條橘色直線是一次放電 -->
+            <div class="panel">
+                <svg viewBox="0 0 720 170" role="img" aria-label="刺激弱的時候神經元每秒放電幾下，刺激強的時候每秒放電上百下，沒超過門檻就不放電">
+                    <path class="arrow" style="stroke-width: 1" d="M150,45 L600,45 M150,100 L600,100 M150,150 L600,150" />
+                    <path d="M170,33 L593,33" style="stroke: var(--negative); stroke-width: 24; stroke-dasharray: 3 137" />
+                    <path d="M160,88 L603,88" style="stroke: var(--negative); stroke-width: 24; stroke-dasharray: 3 17" />
+                    <text x="135" y="40" style="text-anchor: end">刺激弱</text>
+                    <text x="135" y="95" style="text-anchor: end">刺激強</text>
+                    <text x="135" y="155" style="text-anchor: end">沒超過門檻</text>
+                    <text class="soft" x="612" y="40" style="text-anchor: start">每秒幾下</text>
+                    <text class="soft" x="612" y="95" style="text-anchor: start">每秒上百下</text>
+                    <text class="soft" x="612" y="155" style="text-anchor: start">不放電</text>
+                </svg>
+            </div>
+            <p>這件事是 Adrian 在 1926 年量出來的：感覺神經的放電頻率，會跟著刺激的強度變快。</p>
+
+            <h2>② 人工神經元的那個數字，就是在代表頻率</h2>
+            <p>人工神經元把「一秒放幾下」直接簡化成一個數字。所以這一點其實是兩邊最像的地方。</p>
+            <div class="panel">
+                <table class="note-table wide">
+                    <tr><th>生物神經元</th><th>人工神經元（ReLU）</th></tr>
+                    <tr><td>累積的訊號沒超過門檻，就不放電</td><td>加總小於 0，就輸出 0</td></tr>
+                    <tr><td>訊號越強，放電越快</td><td>加總越大，輸出的數字越大</td></tr>
+                    <tr><td>頻率不會是負的</td><td>輸出不會是負的</td></tr>
+                </table>
+            </div>
+            <p>真正不一樣的地方在這裡：</p>
+            <div class="panel">
+                <table class="note-table wide">
+                    <tr><th></th><th>生物</th><th>人工</th></tr>
+                    <tr><td>時間</td><td>一直在跑，訊號是一連串的放電</td><td>算一次，就輸出一個數字</td></tr>
+                    <tr><td>放電的時間點</td><td>有些神經元連「哪一瞬間放電」也帶訊息</td><td>沒有時間點這回事</td></tr>
+                    <tr><td>正負</td><td>一顆神經元通常只會讓下游更興奮，或只會抑制下游</td><td>同一顆接出去的權重可以有正有負</td></tr>
+                </table>
+            </div>
+
+            <h2>③ 不是每顆神經元都放電</h2>
+            <p>放電是為了把訊號傳遠。電壓沿著神經元的線往前傳，會越傳越弱。線很長的神經元改用放電，每一下都重新充飽，所以傳多遠都不會變弱。線很短的神經元沒有這個問題，它直接用電壓的高低表示強度。</p>
+            <div class="panel">
+                <svg viewBox="0 0 720 200" role="img" aria-label="短的神經元直接用電壓高低把訊號傳到終點，長的神經元改成一下一下放電">
+                    <path class="arrow" d="M170,55 L330,55" />
+                    <circle class="box" cx="160" cy="55" r="10" />
+                    <path d="M185,42 q20,-24 40,-6 t40,4 t40,-10" style="fill: none; stroke: var(--negative); stroke-width: 2.5" />
+                    <text x="135" y="60" style="text-anchor: end">短的神經元</text>
+                    <text x="350" y="50" style="text-anchor: start">電壓的高低直接傳到終點</text>
+                    <text class="soft" x="350" y="70" style="text-anchor: start">像調光開關，0%～100% 都可以</text>
+                    <path class="arrow" d="M170,140 L700,140" />
+                    <circle class="box" cx="160" cy="140" r="10" />
+                    <path d="M190,128 L693,128" style="stroke: var(--negative); stroke-width: 22; stroke-dasharray: 3 42" />
+                    <text x="135" y="145" style="text-anchor: end">長的神經元</text>
+                    <text x="435" y="172">改成一下一下放電，傳多遠都不會變弱</text>
+                    <text class="soft" x="435" y="191">像摩斯電碼，只有「按」和「不按」</text>
+                </svg>
+            </div>
+            <div class="panel">
+                <table class="note-table wide">
+                    <tr><th>生物</th><th>不放電、用電壓高低表示強度的神經元</th></tr>
+                    <tr><td>果蠅</td><td>眼睛後面第一站的神經元（叫 L1、L2）</td></tr>
+                    <tr><td>人和其他哺乳類</td><td>視網膜的感光細胞和下一站的細胞</td></tr>
+                    <tr><td>線蟲</td><td>大部分的神經元</td></tr>
+                </table>
+            </div>
+            <p>這種神經元跟人工神經元更像：它的輸出就是一個連續變化的數字。用電壓高低一秒能帶的訊息比較多，缺點是只能傳很短。</p>
+
+            <h2>④ 一條神經怎麼讓肌肉更用力？</h2>
+            <p>也是靠頻率。神經送一次訊號，肌肉就抽動一下，然後放鬆。訊號送得快，肌肉還沒放鬆完，下一次抽動就疊上去。</p>
+            <!-- 上半: 訊號慢, 下半: 訊號快。橘線是神經的訊號, 藍線是肌肉的力量 -->
+            <div class="panel">
+                <svg viewBox="0 0 720 295" role="img" aria-label="訊號慢的時候肌肉每次抽動完都放鬆回去，力量小。訊號快的時候抽動一次疊一次，力量大">
+                    <path d="M180,25 L543,25" style="stroke: var(--negative); stroke-width: 24; stroke-dasharray: 3 177" />
+                    <path d="M150,95 L180,95 c15,-45 40,-45 90,0 L360,95 c15,-45 40,-45 90,0 L540,95 c15,-45 40,-45 90,0 L660,95" style="fill: none; stroke: var(--positive); stroke-width: 2.5" />
+                    <text x="135" y="30" style="text-anchor: end">訊號慢</text>
+                    <text x="135" y="85" style="text-anchor: end">力量</text>
+                    <text class="soft" x="405" y="116">每次都放鬆回去，力量小</text>
+                    <path d="M180,140 L633,140" style="stroke: var(--negative); stroke-width: 24; stroke-dasharray: 3 27" />
+                    <path d="M150,262 L180,262 c40,-8 60,-86 120,-90 q15,-6 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0" style="fill: none; stroke: var(--positive); stroke-width: 2.5" />
+                    <path class="arrow" style="stroke-width: 1; stroke-dasharray: 4 4" d="M150,262 L660,262" />
+                    <text x="135" y="145" style="text-anchor: end">訊號快</text>
+                    <text x="135" y="225" style="text-anchor: end">力量</text>
+                    <text class="soft" x="405" y="284">一次疊一次，力量大</text>
+                </svg>
+            </div>
+            <p>除了頻率，還有兩招：</p>
+            <div class="panel">
+                <table class="note-table wide">
+                    <tr><th>招式</th><th>怎麼做</th><th>誰在用</th></tr>
+                    <tr><td>改頻率</td><td>訊號送得越快，力量越大</td><td>幾乎所有動物</td></tr>
+                    <tr><td>多派幾條神經</td><td>一條肌肉接很多條神經，每條各管一小束。要用力時，就多叫幾條一起上</td><td>人</td></tr>
+                    <tr><td>改時間點</td><td>每拍一下翅膀，神經都送一次訊號。它送得早一點或晚一點，翅膀的拍法就不一樣</td><td>果蠅控制方向的小肌肉</td></tr>
+                </table>
+            </div>
+            <p>果蠅的方向肌肉每條只接一條神經（見<a href="01_fly_wing.html">「果蠅的腦要管每一下拍翅膀嗎？」</a>），沒辦法「多派幾條」，所以它靠第三招。</p>
+
+            <h2>⑤ 人工的：直接傳大一點的數字</h2>
+            <p>網路最後一顆神經元輸出一個數字，環境就把它當成「用幾成力」。要更用力，就讓這顆神經元的輸出變大。</p>
+            <div class="panel">
+                <svg viewBox="0 0 720 140" role="img" aria-label="其他神經元的輸出加總後，壓到 0 到 1 之間。輸出 0.2 就用兩成力，輸出 0.9 就用九成力">
+                    <defs>
+                        <marker id="tip-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--track)" /></marker>
+                    </defs>
+                    <path class="arrow" d="M150,75 L208,75" marker-end="url(#tip-gray)" />
+                    <path class="arrow" d="M300,75 L358,75" marker-end="url(#tip-gray)" />
+                    <path class="arrow" d="M490,75 L548,75" marker-end="url(#tip-gray)" />
+                    <rect class="box" x="20" y="50" width="130" height="50" rx="10" /><text x="85" y="80">其他神經元</text>
+                    <rect class="box" x="210" y="50" width="90" height="50" rx="10" /><text x="255" y="80">加總</text>
+                    <rect class="box highlight" x="360" y="50" width="130" height="50" rx="10" /><text x="425" y="80">壓到 0～1</text>
+                    <text class="soft" x="560" y="32" style="text-anchor: start">輸出 0.2：用兩成力</text>
+                    <rect class="box" x="560" y="40" width="140" height="14" rx="4" />
+                    <rect x="560" y="40" width="28" height="14" rx="4" fill="var(--positive)" />
+                    <text class="soft" x="560" y="97" style="text-anchor: start">輸出 0.9：用九成力</text>
+                    <rect class="box" x="560" y="105" width="140" height="14" rx="4" />
+                    <rect x="560" y="105" width="126" height="14" rx="4" fill="var(--positive)" />
+                </svg>
+            </div>
+            <p>ReLU 的輸出沒有上限，但肌肉不可能用 3,000 倍的力。所以最後一層通常換成別的函數（見<a href="07_activation.html">「神經元都是 ReLU(ax + b) 嗎？」</a>）：</p>
+            <div class="panel">
+                <table class="note-table wide">
+                    <tr><th>函數</th><th>輸出範圍</th><th>適合的情況</th></tr>
+                    <tr><td>sigmoid</td><td>0 到 1</td><td>肌肉只能拉、不能推：0 是放鬆，1 是全力</td></tr>
+                    <tr><td>tanh</td><td>−1 到 1</td><td>馬達可以正轉、反轉：−1 是全力反轉，1 是全力正轉</td></tr>
+                </table>
+            </div>
+            <p>從上、下、左、右裡挑一個，叫離散動作。輸出一個連續的數字，叫連續動作。一隻機器狗有 12 個關節，網路就輸出 12 個數字，每個數字管一個關節。</p>
+            <p>數字真的送到實體馬達時，電路通常又把它變回脈衝：電路快速地開、關，「開」的時間佔越多，馬達越有力。</p>
+
+            <p class="meta">資料來源：
+                <a href="https://www.thetransmitter.org/history-of-neuroscience/the-neural-code-at-100/">Adrian 1926 年的發現</a>、
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11071408/">果蠅的 L1、L2 不放電</a>、
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3503151">視網膜用電壓高低傳訊息</a>、
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2697921/">線蟲的神經元</a>、
+                <a href="https://www.ncbi.nlm.nih.gov/books/NBK11021/">肌肉的力量靠頻率和多派幾條神經</a>、
+                <a href="https://authors.library.caltech.edu/records/9g4tf-t6z19">方向肌肉靠放電的時間點（麗蠅，1999）</a>。
+                ② 的第二張表、⑤ 整段還沒查來源。果蠅方向肌肉「改時間點」來自搜尋結果的摘要，還沒確認是哪一篇。</p>
+        </main>
+    </body>
+</html>
