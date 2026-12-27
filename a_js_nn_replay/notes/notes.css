@@ -42,13 +42,33 @@
 .panel .arrow { stroke: var(--track); stroke-width: 2; }
 
 /* 兩條算式上下對照 */
-.compare { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; align-items: baseline; }
+.compare { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 20px; align-items: baseline; }
 .compare span { color: var(--ink-soft); font-size: 14px; white-space: nowrap; }
-.compare code { font: 16px/1.6 ui-monospace, Menlo, monospace; white-space: nowrap; }
-.compare b { color: var(--positive); }
+.compare code, .note-code code {
+    font: 13.5px/1.8 ui-monospace, Menlo, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.compare b, .note-code b { color: var(--positive); }
+.note-code {
+    margin: 12px 0 16px;
+    padding: 14px 18px;
+    border: 1px solid var(--grid);
+    border-radius: 10px;
+    background: var(--surface);
+    white-space: normal;
+    scroll-margin-top: 110px;
+}
+.note-code code { display: block; }
+.card .note-code { background: var(--page); }
+@media (max-width: 640px) {
+    .compare { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .compare code + span { margin-top: 8px; }
+    .note-code { padding: 10px; }
+}
 
 /* 筆記內文用卡片並列不同觀念。 */
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
 .card {
     padding: 18px;
     background: var(--surface);
@@ -67,7 +87,6 @@
 .note-table th, .note-table td { padding: 6px; border-bottom: 1px solid var(--grid); }
 .note-table tr:last-child td { border-bottom: 0; }
 .note-table.wide { max-width: 640px; }
-.note-code code { font: 14px/1.7 ui-monospace, Menlo, monospace; white-space: pre; }
 
 /* 從上往下看的碗, 以及走下去的路線 */
 .card svg.route { max-width: none; }
@@ -99,7 +118,7 @@
 .primer .notes-link { display: inline-block; background: var(--accent); color: white; }
 
 @media (max-width: 480px) {
-    .note-page.primer { padding: 16px 12px 36px; }
+    .note-page { padding: 16px 12px 36px; }
     .primer .card { padding: 12px; }
     .primer .outcomes button { font-size: 14px; padding: 6px 8px; }
     .primer .note-table { font-size: 14px; }

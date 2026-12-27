@@ -47,9 +47,9 @@
                 <section class="card"><h3>一小批平均</h3><span class="use">mini-batch · 大部分的模型，包括 LLM</span><p>模型例如每 32 筆平均一次，再走一步。</p></section>
             </div>
             <p>第 07 題的程式長這樣（省略其他六個參數）：</p>
-            <div class="panel note-code"><code>for ans in answers:                         # 一筆一筆來
+            <pre class="note-code"><code>for ans in answers:                         # 一筆一筆來
     a_gradient, ... = gradients(..., ans)   # 這筆資料的意見
-    a -= a_gradient * step_size             # 只聽 5%（step_size = 0.05）</code></div>
+    a -= a_gradient * step_size             # 只聽 5%（step_size = 0.05）</code></pre>
 
             <h2>③ 為什麼不會被拉來拉去？</h2>
             <div class="cards">

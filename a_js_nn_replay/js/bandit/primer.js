@@ -26,7 +26,8 @@ function setExample(selector, initial, show) {
 
 setExample("[data-reward]", 0, ({ reward }) => {
     const wins = 2 + Number(reward);
-    find("estimate").textContent = `B 台現在拉了 5 次，中過 ${wins} 次。Q(B) 從 0.5 ${wins === 2 ? "降到" : "升到"} ${wins} ÷ 5 = ${wins / 5}。A 台和 C 台的估計值都沒變。`;
+    find("estimate").textContent = `第 5 次   Q(B) = ${wins} ÷ 5 = ${wins / 5}`;
+    find("estimate-note").textContent = `B 台的估計中獎率從 50% ${wins === 2 ? "降到" : "升到"} ${percent(wins / 5)}。A 台和 C 台的估計值都沒變。`;
 });
 
 // 直接讀練習的紀錄。決策只能使用前一步的資料，拉完才更新這台的估計值。
@@ -49,5 +50,13 @@ setExample("[data-step]", 1, ({ step }) => {
     const why = after.reason === "explore"
         ? `AI 決定探索，從三台中隨機抽到 ${name} 台。`
         : `AI 利用目前的紀錄，選了實測中獎率最高的 ${name} 台。`;
-    find("choice").textContent = `第 ${step} 次抽到 ${ticket}。${why}這次${after.reward ? "中了" : "沒中"}，${name} 台的實測中獎率更新為 ${after.wins[after.arm]} ÷ ${after.counts[after.arm]}（${percent(estimates(after)[after.arm])}）。`;
+    find("choice").textContent = `第 ${step} 次抽到 ${ticket}。${why}這次${after.reward ? "中了" : "沒中"}，模型只更新 ${name} 台的估計值。`;
+    const arm = after.arm;
+    function calculation(frame) {
+        const wins = frame.wins[arm];
+        const count = frame.counts[arm];
+        const sign = (wins * 1000) % count === 0 ? "=" : "≈";
+        return `Q(${name}) = ${wins} ÷ ${count} ${sign} ${percent(estimates(frame)[arm])}`;
+    }
+    find("updated-value").textContent = `拉之前   ${calculation(before)}\n拉之後   ${calculation(after)}`;
 });

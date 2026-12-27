@@ -34,14 +34,14 @@
                 <span>逐條記下「誰接誰」</span><code>5,450 萬個突觸 × 36 bit ≈ <b>240 MB</b></code>
             </div>
             <p>DNA 還要記怎麼長出翅膀、眼睛和腳，所以它不可能是一張逐條列出連線的藍圖。它比較像一支「產生連線的程式」：</p>
-            <div class="panel note-code"><code>// 藍圖式：DNA 放不下
+            <pre class="note-code"><code>// 藍圖式：DNA 放不下
 weights = [0.31, -0.82, 0.05, ...]      // 5 千萬個數字逐個寫死
 
 // 規則式：一條規則，幾千顆神經元都拿來用
 function 要不要接(我, 對方) {
     if (我.標籤 == "A 型" &amp;&amp; 對方.標籤 == "B 型") return "接，而且接很強";
     return "不接";
-}</code></div>
+}</code></pre>
             <p>實際的做法是：神經元伸出一條長線，線的前端跟著周圍的化學訊號找路。它到了目的地，再靠細胞表面的分子標籤認出該接誰。</p>
             <p>所以果蠅一出生就會飛、會找食物。這些「權重」是演化一代一代調出來的，結果壓縮存在 DNA 裡。</p>
 
@@ -81,13 +81,13 @@ function 要不要接(我, 對方) {
                 </table>
             </div>
             <p>學習規則只有兩個條件：</p>
-            <div class="panel note-code"><code>function 更新連線(kenyon細胞們, 多巴胺有來嗎) {
+            <pre class="note-code"><code>function 更新連線(kenyon細胞們, 多巴胺有來嗎) {
     if (!多巴胺有來嗎) return;              // 沒有好壞訊號，就不學
     for (細胞 of kenyon細胞們) {
         if (!細胞.剛剛有反應) continue;      // 沒參與這個氣味的細胞不動
         細胞.接到靠近的連線強度 -= 一點;      // 被電時，只削弱「靠近」這條
     }
-}</code></div>
+}</code></pre>
             <p>跟<a href="../replay.html?data=abs_down&amp;mode=learn">第 07 題</a>的反向傳播比：</p>
             <div class="panel">
                 <table class="note-table wide">

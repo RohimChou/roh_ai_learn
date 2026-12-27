@@ -31,15 +31,17 @@
             <h2 id="action-value">這次 AI 學到的數字是什麼？</h2>
             <p>AI 想估計「選這台平均能拿幾分」。這個估計叫做<strong>行動價值（action value）</strong>，常用 Q 表示。</p>
             <p class="learning-highlight"><strong>第 15 題沒有用到神經網路（neural network）。</strong><br>
-                AI 只要記住每台拉了幾次、中獎幾次，就能用「中獎次數 ÷ 拉動次數」估計這台的 Q 值。每拉一次，AI 只更新所選機台的紀錄。</p>
+                AI 只要記住每台拉了幾次、中獎幾次，就能估計這台的 Q 值。每拉一次，AI 只更新所選機台的紀錄。</p>
             <div class="card">
                 <h3>假設你拉了 B 台 4 次，中過 2 次。</h3>
-                <p>目前 Q(B) 是 2 ÷ 4，也就是 0.5。第 5 次會怎樣改變它？</p>
+                <p>模型用中獎次數除以拉動次數來估計 Q(B)。第 5 次的結果會怎麼改變它？</p>
                 <div class="outcomes" role="group" aria-label="試算第五次的結果">
                     <button data-reward="0" aria-pressed="true">第 5 次沒中</button>
                     <button data-reward="1" aria-pressed="false">第 5 次中獎</button>
                 </div>
-                <p id="estimate" aria-live="polite"></p>
+                <pre class="note-code"><code>第 4 次   Q(B) = 2 ÷ 4 = 0.5
+<b id="estimate" aria-live="polite"></b></code></pre>
+                <p id="estimate-note"></p>
             </div>
             <p>這題中獎只得 1 分，沒中得 0 分，所以平均得分恰好等於畫面上的「實測中獎率」。如果中獎改給 10 分，中了 2 次、共拉 5 次，實測中獎率仍是 40%，平均每次卻能拿 4 分。</p>
             <p><strong>真實機率</strong>由環境決定。<strong>實測中獎率</strong>來自你已經看到的結果。勾選「顯示真實機率」只會讓你看見答案，AI 仍然只能靠自己的紀錄選台。</p>
@@ -86,8 +88,12 @@
                     <tbody id="before"></tbody>
                 </table>
                 <p id="choice" aria-live="polite"></p>
+                <pre class="note-code"><code id="updated-value"></code></pre>
             </section>
-            <p>第 17 次前，C 台試了兩次都沒中。AI 因為探索才又試了一次，這次中了。到了第 18 次，C 台的 1 ÷ 3 已經超過 B 台的 4 ÷ 13，AI 就有理由繼續選 C。</p>
+            <p>第 17 次前，C 台試了兩次都沒中。AI 因為探索才又試了一次，這次中了。第 18 次選台前，模型比較兩台的估計值。</p>
+            <pre class="note-code"><code>Q(C) = 1 ÷ 3  ≈ <b>33.3%</b>
+Q(B) = 4 ÷ 13 ≈ 30.8%</code></pre>
+            <p>C 台的估計值已經超過 B 台，所以這次 AI 靠利用就會選 C 台。</p>
 
             <h2>進入練習後，先看哪裡？</h2>
             <ol>
