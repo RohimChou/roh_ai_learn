@@ -61,10 +61,33 @@
 }
 .note-code code { display: block; }
 .card .note-code { background: var(--page); }
+
+/* 同一段推導共用欄寬，避免中文、下標與粗體讓對應項錯位。 */
+.note-code.aligned {
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 3), max-content);
+    column-gap: 8px;
+    overflow-x: auto;
+}
+.aligned code {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    white-space: nowrap;
+    align-items: baseline;
+}
+.aligned .product { grid-column: span 3; }
+.aligned .result { grid-column: 3 / -1; }
+.aligned .group { margin-top: 12px; }
+.aligned .highlight { color: var(--positive); font-weight: bold; }
 @media (max-width: 640px) {
     .compare { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     .compare code + span { margin-top: 8px; }
     .note-code { padding: 10px; }
+    .note-code.aligned { column-gap: 4px; }
+}
+@media (max-width: 360px) {
+    .note-code.aligned { column-gap: 2px; padding-inline: 6px; }
 }
 
 /* 筆記內文用卡片並列不同觀念。 */
