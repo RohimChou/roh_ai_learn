@@ -62,11 +62,11 @@ function createLink(href, text, className = "") {
     return link;
 }
 
-/** 某一題的筆記按鈕。只有一篇就寫「筆記」, 有好幾篇才寫出標題 */
+/** 每個筆記按鈕都顯示文章標題，讓讀者點開前就知道內容。 */
 function createNoteLinks(number, notes) {
     const lessonNotes = notes.filter((note) => note.lesson === number);
     return lessonNotes.map((note) => {
-        const link = createLink(`notes/${note.file}`, lessonNotes.length === 1 ? "筆記" : `筆記：${note.title}`, "note");
+        const link = createLink(`notes/${note.file}`, `筆記：${note.title}`, "note");
         link.title = note.title;
         return link;
     });

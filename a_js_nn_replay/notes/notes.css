@@ -47,7 +47,7 @@
 .compare code { font: 16px/1.6 ui-monospace, Menlo, monospace; white-space: nowrap; }
 .compare b { color: var(--positive); }
 
-/* 卡片: 首頁的筆記清單、每種函數的介紹共用 */
+/* 筆記內文用卡片並列不同觀念。 */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .card {
     padding: 18px;
@@ -61,9 +61,6 @@
 .card svg { max-width: 220px; margin: 10px auto; }
 .card .axis { stroke: var(--track); }
 .card .curve { fill: none; stroke: var(--positive); stroke-width: 3; stroke-linejoin: round; }
-
-.note-page a.card { color: var(--ink); }
-.note-page a.card:hover { border-color: var(--positive); text-decoration: none; }
 
 .note-table { width: 100%; max-width: 360px; margin: 0 auto; border-collapse: collapse; text-align: center; }
 .note-table th { color: var(--ink-soft); font-size: 14px; font-weight: 400; }
