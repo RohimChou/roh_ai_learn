@@ -193,6 +193,7 @@ details p { margin-top: 12px; max-width: 86ch; }
     .pull span { margin: 0; font-size: 12px; }
     .counts, .truth { font-size: 11px; }
     #playback { flex-wrap: wrap; gap: 6px; }
+    #playback :is(button, select) { padding-inline: 10px; }
     #timeline { flex-basis: 100%; order: 1; }
     #recent { gap: 3px; }
     .epsilon input { min-width: 0; }

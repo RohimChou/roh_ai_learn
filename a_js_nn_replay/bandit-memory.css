@@ -20,6 +20,8 @@
 .results :is(td, th):nth-child(4) { background: var(--tint); color: var(--accent); font-weight: bold; }
 #learning-code .code-line { margin: 0; }
 @media (max-width: 640px) {
+    #playback #timeline { flex-basis: calc(100% - 140px); }
+    #jump { order: 2; }
     .results table { font-size: 12px; }
     .results th, .results td { padding: 6px 2px; }
     .estimate strong { font-size: 15px; }

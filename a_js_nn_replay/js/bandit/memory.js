@@ -1,4 +1,4 @@
-import { createPlayer } from "../player.js";
+import { createPlayback } from "./playback.js";
 import { createMachines, percent } from "./machines.js";
 import { highlight } from "./highlight.js";
 import { demonstration, environment, estimates, initialFrame, MACHINES, PULLS, pull, run, updateValue } from "./model.js";
@@ -16,7 +16,6 @@ let seed = 15;
 let alpha = 0.1;
 let rounds, training, demo;
 let manual = [initialFrame()];
-let playing = false;
 const steps = { manual: 0, learn: 0, demo: 0 };
 const drawMachines = createMachines(get("machines"), (arm) => {
     if (mode !== "manual" || steps.manual === PULLS) return;
@@ -25,14 +24,10 @@ const drawMachines = createMachines(get("machines"), (arm) => {
     steps.manual++;
     render(true);
 });
-const player = createPlayer({
-    onTick: advance,
-    onPlayingChange(value) {
-        playing = value;
-        get("play").textContent = value ? "暫停" : steps[mode] === PULLS ? "重播" : "播放";
-    },
+const player = createPlayback(get("playback"), (step, animate) => {
+    steps[mode] = step;
+    render(animate);
 });
-player.setSpeed(3);
 
 function showCode() {
     const value = alpha.toFixed(2);
@@ -209,10 +204,7 @@ function render(animate = false) {
     const fixed = mode === "learn" && method === "fixed";
     get("caption").textContent = fixed ? `機台下方顯示固定步長（α = ${alpha.toFixed(2)}）算出的估計值。長條越長，AI 越看好這台。`
         : "機台下方顯示這一局的實測中獎率。長條越長，這台中獎的比例越高。";
-    get("playback").hidden = human;
-    get("timeline").value = step;
-    get("play").textContent = playing ? "暫停" : end ? "重播" : "播放";
-    get("next").disabled = end;
+    player.render(step, human);
     get("continue").textContent = human ? "看 AI 怎麼學 ›" : mode === "learn" ? "看訓練後的表現 ›" : "換我玩 ›";
     describe(frames, step);
 }
@@ -224,13 +216,6 @@ function changeMode(next) {
     url.searchParams.set("mode", next);
     window.history.replaceState(null, "", url);
     render();
-}
-
-function advance() {
-    if (steps[mode] === PULLS || mode === "manual") return;
-    steps[mode]++;
-    if (steps[mode] === PULLS) player.pause();
-    render(true);
 }
 
 function seek(step) {
@@ -273,18 +258,7 @@ get("methods").onclick = ({ target }) => {
     seek(steps[mode]);
 };
 get("continue").onclick = () => changeMode({ manual: "learn", learn: "demo", demo: "manual" }[mode]);
-get("timeline").oninput = () => seek(Number(get("timeline").value));
 get("jump").onclick = () => seek(50);
-get("next").onclick = () => {
-    player.pause();
-    advance();
-};
-get("play").onclick = () => {
-    if (playing) return player.pause();
-    if (steps[mode] === PULLS) steps[mode] = 0;
-    advance();
-    if (steps[mode] < PULLS) player.play();
-};
 get("primer").onclick = (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

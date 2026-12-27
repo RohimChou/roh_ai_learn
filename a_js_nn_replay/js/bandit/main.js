@@ -1,4 +1,4 @@
-import { createPlayer } from "../player.js";
+import { createPlayback } from "./playback.js";
 import { createChart } from "./chart.js";
 import { createMachines, percent } from "./machines.js";
 import { demonstration, environment, estimates, initialFrame, leaders, MACHINES, PULLS, pull, run, STRATEGIES } from "./model.js";
@@ -22,18 +22,13 @@ let epsilon = 0.2;
 let strategy = "epsilon";
 let scope = "now";
 let rounds, training, demo, manual;
-let playing = false;
 const steps = { manual: 0, learn: 0, demo: 0 };
 const drawChart = createChart(document.querySelector(".comparison"));
 const drawMachines = createMachines(find("machines"), playManually);
-const player = createPlayer({
-    onTick: advance,
-    onPlayingChange(value) {
-        playing = value;
-        find("play").textContent = playing ? "暫停" : steps[mode] === PULLS ? "重播" : "播放";
-    },
+const player = createPlayback(find("playback"), (step, animate) => {
+    steps[mode] = step;
+    render(animate);
 });
-player.setSpeed(Number(find("speed").value));
 
 function refreshTraining() {
     player.pause();
@@ -56,13 +51,6 @@ function playManually(arm) {
     const turn = rounds[steps.manual];
     manual.push(pull(manual.at(-1), arm, "manual", turn.rewards[arm]));
     steps.manual++;
-    render(true);
-}
-
-function advance() {
-    if (mode === "manual" || steps[mode] >= PULLS) return;
-    steps[mode]++;
-    if (steps[mode] === PULLS) player.pause();
     render(true);
 }
 
@@ -175,10 +163,7 @@ function render(animate = false) {
     find("step").textContent = step;
     find("score").textContent = frame.score;
     find("progress").style.width = `${step}%`;
-    find("playback").hidden = human;
-    find("play").textContent = playing ? "暫停" : end ? "重播" : "播放";
-    find("next").disabled = end;
-    find("timeline").value = step;
+    player.render(step, human);
     find("continue").textContent = human ? "看 AI 怎麼學 ›" : mode === "learn" ? "看訓練後的表現 ›" : "換我玩 ›";
     drawMachines({
         frame, step, manual: human, end, reveal: find("reveal").checked,
@@ -250,24 +235,5 @@ find("epsilon").oninput = (event) => {
     epsilon = Number(event.target.value) / 100;
     find("percent").textContent = percent(epsilon);
     refreshTraining();
-};
-find("speed").onchange = (event) => player.setSpeed(Number(event.target.value));
-find("timeline").oninput = (event) => {
-    player.pause();
-    steps[mode] = Number(event.target.value);
-    render();
-};
-find("next").onclick = () => {
-    player.pause();
-    advance();
-};
-find("play").onclick = () => {
-    if (playing) {
-        player.pause();
-    } else {
-        if (steps[mode] === PULLS) steps[mode] = 0;
-        advance();
-        if (steps[mode] < PULLS) player.play();
-    }
 };
 startGame();
