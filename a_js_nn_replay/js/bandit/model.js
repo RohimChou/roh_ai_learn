@@ -3,7 +3,7 @@ export const MACHINES = ["A", "B", "C"];
 export const STRATEGIES = { random: "隨機", greedy: "貪婪", epsilon: "ε 貪婪" };
 export const PULLS = 100;
 
-function draws(seed) {
+export function draws(seed) {
     let state = seed;
     return () => {
         state = (state * 16807) % 2147483647;
@@ -58,7 +58,7 @@ export function pull(previous, arm, reason, reward) {
 }
 
 // 不把真實機率或本次獎勵傳給策略，避免決策偷看答案。
-function choose(strategy, epsilon, frame, exploreDraw, choiceDraw) {
+export function choose(strategy, epsilon, frame, exploreDraw, choiceDraw) {
     if (strategy === "random") return [Math.floor(choiceDraw * 3), "random"];
     const untried = frame.counts.indexOf(0);
     if (untried !== -1) return [untried, "first"];

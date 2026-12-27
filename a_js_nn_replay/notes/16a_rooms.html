@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>同一台機器，為什麼換了房間就該換個選法？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page primer">
+            <a id="home" href="../">‹ 首頁</a>
+            <p class="meta">第 16A 題・強化學習（Reinforcement Learning）</p>
+            <h1>同一台機器，為什麼換了房間就該換個選法？</h1>
+            <p class="key-point">你在紅房拉 A 台，十次大約中八次。到了藍房，A 台十次大約只中兩次。如果你把兩間的紀錄混在一起，最後可能只記得「A 台大約一半會中」。你會漏掉什麼？</p>
+            <h2>這次環境多告訴你一件事</h2>
+            <p>第 15+ 題的機率會中途改變，模型需要跟上變化。這次每間房的機率都固定。每次選台前，系統會重新抽房間，紅房和藍房各有一半機會出現。你看得到房間，選哪台都不會影響下次進哪間。</p>
+            <p>下表列出每台的真實中獎率。系統只讓模型看到自己拉的那台有沒有中，模型得自己學出淡色格裡的規律。</p>
+            <table class="note-table wide">
+                <thead><tr><th>房間</th><th>A 台</th><th>B 台</th><th>C 台</th></tr></thead>
+                <tbody>
+                    <tr><th>紅房</th><td class="chosen">80%</td><td>45%</td><td>20%</td></tr>
+                    <tr><th>藍房</th><td>20%</td><td>45%</td><td class="chosen">80%</td></tr>
+                </tbody>
+            </table>
+            <p class="learning-highlight">這題叫做<strong>情境式拉霸機（contextual bandit）</strong>。模型在行動前能看見的房間，就是這次的情境（context）。在這個練習裡，我們用房間表示狀態（state），用選哪台表示行動（action）。</p>
+            <h2>從三格變成六格，程式多記了什麼？</h2>
+            <p>甲只記得機台，乙會先看房間。用 s 表示房間、a 表示機台，Q 表示模型估計的行動價值（action value）。中獎得 1 分，沒中得 0 分，所以平均獎勵恰好等於實測中獎率。</p>
+            <pre class="note-code aligned" style="--columns: 4">
+                <code><span>共用</span><span>Q(A)</span><span>Q(B)</span><span>Q(C)</span></code>
+                <code class="group"><span>紅房</span><span>Q(紅,A)</span><span>Q(紅,B)</span><span>Q(紅,C)</span></code>
+                <code><span>藍房</span><span>Q(藍,A)</span><span>Q(藍,B)</span><span>Q(藍,C)</span></code>
+            </pre>
+            <p>甲用一維陣列（one-dimensional array）記次數，查 Q(a) 時只要選機台。乙用二維陣列（two-dimensional array），查 Q(s, a) 時先選房間那一列，再選機台那一欄。乙在紅房拉 A 台時，藍房 A 台的紀錄會保持原樣。</p>
+            <p>兩個模型都沿用第 15 題的樣本平均法（sample average）和 ε 貪婪策略（epsilon-greedy）。模型會在每列先把三台各試一次，之後用 20% 的機率從三台隨機抽一台，其餘時間選該列估計最高的機台，並列就抽籤。</p>
+            <p class="learning-highlight"><strong>這題還沒用到神經網路（neural network）或 Q 學習（Q-learning）。</strong>模型只估計這一次能拿幾分。下一次的房間由系統另外抽，現在選哪一台都改變不了它。</p>
+
+            <h2>第 16 場第 15 次，為什麼甲選 B、乙選 A？</h2>
+            <p>在練習頁按「看第 16 場第 15 次」，會停在紅房。這次兩個模型都決定利用已有的紀錄。下表顯示選台前的中獎次數除以拉動次數，淡色格標出每列最高的估計值。</p>
+            <table class="note-table wide">
+                <thead><tr><th>讀取的列</th><th>A 台</th><th>B 台</th><th>C 台</th></tr></thead>
+                <tbody>
+                    <tr><th>甲讀共用列</th><td>4 ÷ 7</td><td class="chosen">3 ÷ 4</td><td>1 ÷ 3</td></tr>
+                    <tr><th>乙讀紅房列</th><td class="chosen">3 ÷ 4</td><td>2 ÷ 3</td><td>0 ÷ 2</td></tr>
+                </tbody>
+            </table>
+            <p>甲把兩間合在一起看，B 台的 75% 最高。乙只看紅房，A 台的 75% 最高。這次甲拉 B 沒中，乙拉 A 中了。兩個模型都把拉動次數加 1，只有乙把中獎次數也加 1。</p>
+            <pre class="note-code aligned" style="--columns: 5">
+                <code><span>甲 Q(B)</span> = <span>(3 + 0) ÷ (4 + 1)</span></code>
+                <code><span></span> = <span>3 ÷ 5</span> = <b>60%</b></code>
+                <code class="group"><span>乙 Q(紅,A)</span> = <span>(3 + 1) ÷ (4 + 1)</span></code>
+                <code><span></span> = <span>4 ÷ 5</span> = <b>80%</b></code>
+            </pre>
+            <p>切到「拉完後」核對這兩格。乙在藍房拉過一次 A 台，沒中。即使紅房 A 台現在估到 80%，乙在藍房的 A 台依然只記著那次沒中。</p>
+
+            <h2 id="expectation">為什麼知道房間，理論上每場能多拿 30 分？</h2>
+            <p>先假設兩個模型已經知道真實機率，可以完全停止探索。甲選台時用不到房間資料，乙能根據房間選台。我們要算的是最佳選法能拿到的<strong>期望值（expected value）</strong>，單場仍可能因為運氣拿到更多或更少的分數。</p>
+            <p>甲每次進紅房和藍房的機率都是 0.5。以 A 台為例，甲可能進紅房又中獎，也可能進藍房又中獎。兩種情況不會同時發生，所以能把機率加起來。</p>
+            <pre class="note-code aligned" style="--columns: 5">
+                <code><span>紅房又中</span> = <span>0.5 × 0.8</span> = <span>0.4</span></code>
+                <code><span>藍房又中</span> = <span>0.5 × 0.2</span> = <span>0.1</span></code>
+                <code><span>A 台中獎率</span> = <span>0.4 + 0.1</span> = <b>0.5</b></code>
+            </pre>
+            <p>同樣把 B、C 台在兩間房的機率加權平均，甲會得到三個數字。</p>
+            <pre class="note-code aligned" style="--columns: 7">
+                <code><span>A</span> = <span>0.5 × 0.80</span> + <span>0.5 × 0.20</span> = <b>0.50</b></code>
+                <code><span>B</span> = <span>0.5 × 0.45</span> + <span>0.5 × 0.45</span> = <span>0.45</span></code>
+                <code><span>C</span> = <span>0.5 × 0.20</span> + <span>0.5 × 0.80</span> = <b>0.50</b></code>
+            </pre>
+            <p>甲選 A 或 C，平均每次最多拿 0.5 分。乙可以進紅房就選 A，進藍房就選 C。兩個房間各自最好的機台都有 80% 的中獎率。</p>
+            <pre class="note-code aligned" style="--columns: 5">
+                <code><span>乙每次</span> = <span>0.5 × 0.8</span> + <span>0.5 × 0.8</span></code>
+                <code><span></span> = <span>0.4</span> + <span>0.4</span></code>
+                <code><span></span> = <b class="result">0.8</b></code>
+            </pre>
+            <p>把每次的期望獎勵乘上 100 次，就能比較兩個模型的最佳平均總分。</p>
+            <pre class="note-code aligned" style="--columns: 5">
+                <code><span>甲</span> = <span>100 × 0.5</span> = <span>50 分</span></code>
+                <code><span>乙</span> = <span>100 × 0.8</span> = <span>80 分</span></code>
+                <code><span>相差</span> = <span>80 − 50</span> = <b>30 分</b></code>
+            </pre>
+            <p class="learning-highlight">甲只能先把兩間的表現平均，再挑一台。乙可以先在每間挑出最好的一台，再把兩間的表現平均。<strong>房間讓乙在選台之前就有理由改變選擇。</strong></p>
+            <h2>乙明明有分房，為什麼還會選錯？</h2>
+            <p>切到「AI 展示」看第 16 場。乙在藍房拉 B 台 39 次中 22 次，估計約 56.4%。C 台只拉了 3 次中 1 次，估計約 33.3%。乙會選 B。勾選「顯示真實機率」後，在藍房可以看到 C 台其實有 80% 的機會中獎。</p>
+            <p>按「換一場」看第 17 場。這次乙在藍房拉 C 台 36 次中 27 次，估計為 75%，所以改選 C。分房讓模型能學到兩種選法，但資料太少時，它仍可能低估好機台。</p>
+            <p><a id="start" class="notes-link" href="../bandit-rooms.html?mode=learn">我讀完了，開始第 16A 題 ›</a></p>
+            <p class="meta">Python 在 <a target="_top" href="../training/26_16a_rooms/main.py">main.py</a> 跑實驗，網頁用 <a target="_top" href="../js/bandit/rooms-model.js">rooms-model.js</a> 計算，並用 <a target="_top" href="../js/bandit/rooms.js">rooms.js</a> 重播。</p>
+        </main>
+        <script type="module">
+            const dialog = window.frameElement?.closest("dialog");
+            if (dialog) {
+                document.getElementById("home").hidden = true;
+                const start = document.getElementById("start");
+                start.textContent = "我讀完了，回到練習 ›";
+                start.onclick = (event) => {
+                    event.preventDefault();
+                    dialog.close();
+                };
+            }
+        </script>
+    </body>
+</html>

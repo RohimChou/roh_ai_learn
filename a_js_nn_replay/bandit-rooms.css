@@ -1,0 +1,44 @@
+.arena { grid-template-columns: minmax(0, 1.7fr) minmax(390px, 1fr); }
+#room-strip { padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; }
+[data-room="0"] { --room: #ae403b; --wash: #fff0eb; }
+[data-room="1"] { --room: #2a5eaf; --wash: #eaf3ff; }
+@media (prefers-color-scheme: dark) {
+    [data-room="0"] { --room: #ffab9d; --wash: #412c2b; }
+    [data-room="1"] { --room: #97c3ff; --wash: #1f354b; }
+}
+#room-strip { background: var(--wash); color: var(--room); }
+#room { font-size: 17px; }
+#room::before, .memory th[scope="row"]::before {
+    content: ""; display: inline-block; width: .7em; height: .7em;
+    border-radius: 50%; margin-right: 6px; background: var(--room, var(--soft));
+}
+.segment:not(#modes) { font-size: 14px; }
+.segment:not(#modes) button { padding: 5px 10px; }
+#caption, #guide, .memory p, .comparison p { font-size: 14px; color: var(--soft); }
+#caption { margin: 12px 0; }
+#reason { margin-top: 4px; }
+#action { color: var(--accent); }
+table { width: 100%; border-spacing: 0; table-layout: fixed; font-size: 14px; }
+th, td { padding: 8px 2px; text-align: center; }
+thead th { color: var(--soft); font-weight: 550; }
+.memory + .memory { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.memory th[scope="row"] { color: var(--room, var(--ink)); }
+.memory .read { background: var(--wash, var(--tint)); }
+.memory td { font-weight: 650; border-radius: 7px; }
+.memory small { display: block; font-size: 12px; font-weight: 400; }
+.memory .chosen { box-shadow: inset 0 0 0 2px var(--accent); }
+.memory p { margin-top: 7px; }
+.comparison { display: grid; gap: 12px; }
+.comparison td, .comparison tbody th { border-top: 1px solid var(--line); }
+.comparison td:nth-child(3) { font-weight: bold; color: var(--accent); background: var(--tint); }
+.comparison #summary { color: var(--accent); }
+#learning-code .code-line { margin: 0; }
+@media (max-width: 930px) {
+    .arena { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+    #room-strip { padding: 8px; }
+    table { font-size: 13px; }
+    .memory small { font-size: 11px; }
+    .comparison th { padding: 6px 3px; }
+}

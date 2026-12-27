@@ -10,7 +10,6 @@ const stages = [
     { title: "分類：從猜數字變成猜機率", first: 13, last: 14, upcoming: { 14: "把 XOR 的兩種點分開" } },
     {
         title: "強化學習：沒有人給答案，自己試出來", first: 15, last: 19, upcoming: {
-            "16A": "換房間玩拉霸機",
             "16B": "沿直線找寶藏",
             "16C": "在迷宮裡找寶藏",
             "17": "走過懸崖旁邊的冰地",
@@ -92,19 +91,21 @@ function createRow({ number, name, formula, replays }, notes) {
         links);
 }
 
-function createBanditRow(notes, memory = false) {
-    const number = memory ? "15+" : "15";
-    const page = memory ? "bandit-memory.html" : "bandit.html";
-    const title = memory ? "讓 AI 學會忘記" : "三台拉霸機";
+const bandits = [
+    { number: "15", page: "bandit.html", title: "三台拉霸機" },
+    { number: "15+", page: "bandit-memory.html", title: "讓 AI 學會忘記", anchor: "#game" },
+    { number: "16A", page: "bandit-rooms.html", title: "換房間玩拉霸機" },
+];
+
+function createBanditRow(notes, { number, page, title, anchor = "" }) {
     const links = createElement("div", "links",
         ...createNoteLinks(number, notes),
         createElement("div", "links",
-            createLink(page, "自己玩", "learn"),
-            createLink(page + "?mode=learn" + (memory ? "#game" : ""), "AI 學習"),
-            createLink(page + "?mode=demo" + (memory ? "#game" : ""), "AI 展示")));
+            createLink(page + "?mode=learn" + anchor, "AI 學習", "learn"),
+            createLink(page + "?mode=demo" + anchor, "AI 展示")));
     return createElement("li", "", createElement("span", "number", number),
         createElement("div", "", createElement("strong", "", title),
-            createElement("span", "formula-text", memory ? "開始前請先讀本題筆記。" : "開始前請先讀強化學習前導課。")), links);
+            createElement("span", "formula-text", number === "15" ? "開始前請先讀強化學習前導課。" : "開始前請先讀本題筆記。")), links);
 }
 
 function createUpcomingRow(number, name, notes) {
@@ -137,7 +138,7 @@ async function start() {
             createElement("h2", "", title, createElement("small", "", range)),
             createElement("ul", "lesson-list",
                 ...done.map((lesson) => createRow(lesson, notes)),
-                ...(first === 15 ? [createBanditRow(notes), createBanditRow(notes, true)] : []),
+                ...(first === 15 ? bandits.map((lesson) => createBanditRow(notes, lesson)) : []),
                 ...waiting.map(([number, name]) => createUpcomingRow(number, name, notes))));
     });
     document.getElementById("lessons").replaceChildren(...sections);

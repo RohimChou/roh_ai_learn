@@ -20,7 +20,7 @@ python3 a_js_nn_replay/serve.py
 | :-- | :-- | :-- |
 | 首頁 | `/` | 列出每一題，點進它的重播、單筆學習或筆記 |
 | 重播 | `/replay.html?data=練習名稱` | 看模型怎麼訓練 |
-| 強化學習 | `/bandit.html` | 你可以操作三台拉霸機，並比較三種策略。 |
+| 強化學習 | `/bandit.html` | 你可以比較三種策略如何選台。 |
 | 筆記 | `/notes/<檔名>.html` | 首頁在各題旁列出筆記標題，點選後就能閱讀文章。 |
 
 在重播頁，也可以用右上角的「練習」選單切換。選單照學習順序排，編號跟 `EXERCISES.md` 一樣，`+` 是選看的：
@@ -71,11 +71,10 @@ python3 a_js_nn_replay/serve.py
 
 開始前請先讀[強化學習前導課](http://localhost:8000/notes/15_reinforcement_learning.html)。你也可以在練習頁開啟前導課，關閉後會保留原本的進度。
 
-1. 你可以先[自己玩](http://localhost:8000/bandit.html)。每次點一台，畫面就會更新該台的實測中獎率。
-2. 你切換到「AI 學習」後，可以按「下一步」看人工智慧（Artificial Intelligence，AI）選台的原因，以及獎勵（reward）如何改變估計值。
-3. 你可以把探索率（exploration rate）ε 拉到 0%。此時 ε 貪婪策略（Epsilon-Greedy）和貪婪策略（Greedy）會做出相同選擇。
-4. 你勾選「第 51 次交換機率」後，可以切換「100 場平均」觀察後半場得分。三種策略在每場的同一步選同一台都會得到相同結果。
-5. 「AI 展示」會採用訓練後實測中獎率最高的機台，並在另一批抽獎結果上固定選它 100 次。
+1. 你開啟[AI 學習](http://localhost:8000/bandit.html)後，可以按「下一步」看人工智慧（Artificial Intelligence，AI）選台的原因，以及獎勵（reward）如何改變估計值。
+2. 你可以把探索率（exploration rate）ε 拉到 0%。此時 ε 貪婪策略（Epsilon-Greedy）和貪婪策略（Greedy）會做出相同選擇。
+3. 你勾選「第 51 次交換機率」後，可以切換「100 場平均」觀察後半場得分。三種策略在每場的同一步選同一台都會得到相同結果。
+4. 「AI 展示」會採用訓練後實測中獎率最高的機台，並在另一批抽獎結果上固定選它 100 次。
 
 這題由 `js/bandit/model.js` 即時計算。Python 入口是 `training/26_15_bandit/main.py`，同目錄的 `check_results.py` 使用 Node.js 比對兩版結果。
 
@@ -84,6 +83,12 @@ python3 a_js_nn_replay/serve.py
 開始前請先讀[機台變了，舊紀錄還能信多少？](http://localhost:8000/notes/15plus_memory.html)。[讓 AI 學會忘記](http://localhost:8000/bandit-memory.html)先用同一串結果比較樣本平均（sample average）和固定步長（constant step size），再讓兩個模型各自選台。你可以調整 α，觀察第 51 次交換中獎率後的平均得分。
 
 網頁的 `js/bandit/memory.js` 沿用第 15 題的 `model.js`。Python 入口是 `training/26_15plus_memory/main.py`，同目錄的 `check_results.py` 會核對兩版的訓練與展示結果。
+
+### 第 16A 題如何比較共用與分房紀錄
+
+請先讀[換房間的前導筆記](http://localhost:8000/notes/16a_rooms.html)，再看[第 16 場第 15 次](http://localhost:8000/bandit-rooms.html?mode=learn&example=15)。甲共用一列，乙依房間分成兩列。切換「選台前」和「拉完後」，就能看到這次只更新哪一格。
+
+網頁用 `js/bandit/rooms-model.js` 計算，`js/bandit/rooms.js` 負責操作和重播。Python 入口是 `training/26_16a_rooms/main.py`，同目錄的 `check_results.py` 會逐格比對訓練和展示。
 
 ### 打不開的時候
 

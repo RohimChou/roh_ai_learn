@@ -1,7 +1,7 @@
 import { createPlayer } from "../player.js";
 import { PULLS } from "./model.js";
 
-// 兩題共用播放列。各題可在容器尾端保留自己的跳轉按鈕。
+// 拉霸機練習共用播放列。各題可在容器尾端保留自己的跳轉按鈕。
 export function createPlayback(container, onStep) {
     container.insertAdjacentHTML("afterbegin", `
         <button id="play" class="primary">播放</button>
@@ -56,8 +56,7 @@ export function createPlayback(container, onStep) {
 
     return {
         pause: player.pause,
-        render(step, manual) {
-            container.hidden = manual;
+        render(step) {
             timeline.value = step;
             next.disabled = step === PULLS;
             updateLabel();

@@ -115,7 +115,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
 .machine.selected { border-color: var(--paint); }
 .machine.won { background: color-mix(in srgb, var(--paint) 16%, var(--paper)); }
 .cabinet { display: block; width: 100%; max-width: 220px; margin: 0 auto 8px; }
-.pull { width: 100%; border: none; padding: 0; background: transparent; }
+.pull { width: 100%; }
 .pull span {
     display: block;
     background: var(--shade);
@@ -125,8 +125,6 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
     margin: 0 6%;
     font-weight: 700;
 }
-.pull:hover:enabled span { filter: brightness(1.18); }
-.pull:active:enabled span { transform: translateY(2px); }
 .rate { margin-top: 10px; font-weight: 700; font-size: 16px; }
 .counts, .truth { font-size: 13px; }
 .meter { margin: 8px 8% 0; height: 5px; }
@@ -164,7 +162,7 @@ aside { display: flex; flex-direction: column; gap: 16px; }
 .random { --color: #8a96aa; }
 .greedy { --color: #eb852c; }
 .epsilon { --color: #209f87; }
-.manual, .demo { --color: #8963e0; }
+.demo { --color: #8963e0; }
 #plot svg { display: block; width: 100%; }
 #plot text { fill: var(--soft); font-size: 12px; }
 details { margin-top: 16px; }

@@ -46,30 +46,26 @@ function cabinet(name) {
     </svg>`;
 }
 
-export function createMachines(container, onPull) {
-    const cards = MACHINES.map((name, index) => {
+export function createMachines(container) {
+    const cards = MACHINES.map((name) => {
         const card = document.createElement("article");
         card.className = "machine";
-        card.innerHTML = `<button class="pull" aria-label="拉 ${name} 台">${cabinet(name)}<span>拉 ${name} 台</span></button>
+        card.innerHTML = `<div class="pull">${cabinet(name)}<span></span></div>
             <div class="rate"></div><div class="counts"></div>
             <div class="meter"><div></div></div><div class="truth"></div>`;
-        const button = card.querySelector("button");
-        button.addEventListener("click", () => onPull(index));
         container.append(card);
-        return { card, button, reels: card.querySelectorAll(".reel") };
+        return { card, label: card.querySelector(".pull span"), reels: card.querySelectorAll(".reel") };
     });
 
-    return function render({ frame, step, manual, end, reveal, rates, animate }) {
+    return function render({ frame, step, reveal, rates, animate }) {
         const values = estimates(frame);
-        cards.forEach(({ card, button, reels }, index) => {
+        cards.forEach(({ card, label, reels }, index) => {
             const selected = frame.arm === index;
             const won = selected && frame.reward;
-            button.disabled = !manual || end;
             card.classList.toggle("selected", selected);
             card.classList.toggle("won", Boolean(won));
-            const label = manual && !end ? `拉 ${MACHINES[index]} 台` : `${MACHINES[index]} 台`;
-            button.querySelector("span").textContent = selected
-                ? `${label} · ${won ? "中獎 +1" : "沒中 +0"}` : label;
+            const name = MACHINES[index] + " 台";
+            label.textContent = selected ? `${name} · ${won ? "中獎 +1" : "沒中 +0"}` : name;
             reels.forEach((reel, slot) => {
                 const icon = won ? index : (slot + index + (selected ? step + 1 : 0)) % 3;
                 if (reel.dataset.icon !== String(icon)) {

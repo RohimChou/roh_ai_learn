@@ -17,7 +17,6 @@
                     <h1>三台拉霸機</h1>
                 </div>
                 <div id="modes" class="segment" role="group" aria-label="切換模式">
-                    <button data-mode="manual">自己玩</button>
                     <button data-mode="learn">AI 學習</button>
                     <button data-mode="demo">AI 展示</button>
                 </div>
@@ -33,7 +32,7 @@
             <section class="toolbar panel" aria-label="實驗設定">
                 <div class="settings">
                     <span id="seed"></span>
-                    <button id="new" title="三種模式都會開始新的一場">換一場</button>
+                    <button id="new" title="兩種模式都會開始新的一場">換一場</button>
                     <label><input id="swap" type="checkbox" /> 第 51 次交換機率</label>
                     <label><input id="reveal" type="checkbox" /> 顯示真實機率</label>
                 </div>
@@ -48,7 +47,7 @@
                     <div class="track"><div id="progress"></div></div>
                     <p id="change" hidden></p>
                     <div id="machines"></div>
-                    <div id="playback" hidden></div>
+                    <div id="playback"></div>
                     <div id="history">
                         <div class="row"><strong>最近 10 次</strong><small>實心代表中獎，空心代表沒中。</small></div>
                         <ol id="recent"></ol>
@@ -56,7 +55,7 @@
                 </section>
                 <aside class="panel">
                     <h2 id="side-title"></h2>
-                    <div id="policy" hidden>
+                    <div id="policy">
                         <label>訓練策略
                             <select id="strategy">
                                 <option value="epsilon">ε 貪婪</option>
@@ -119,7 +118,7 @@
                 <p><b>隨機（Random）</b>每次等機率抽一台。<b>貪婪（Greedy）</b>先依序各試一次，接著挑估計值最高的機台，同分時抽籤。這種做法稱為利用（exploitation）。若最好的機台第一次沒中，AI 可能再也不去試它。</p>
                 <p><b>ε 貪婪（Epsilon-Greedy）</b>也先各試一次，接著用 ε 的機率探索（exploration），從三台中隨機抽一台。探索也可能抽到目前最好的機台。當 ε 是 20% 時，AI 從 0 到 99 抽一個整數。抽到 0～19 時就探索，抽到 20～99 時就採用貪婪策略。</p>
                 <p>勾選交換機率後，第 51 次起最高和最低的真實中獎率會互換。AI 仍然保留前 50 次的紀錄，也收不到換台通知。先前累積的資料越多，新結果對平均值的影響就越小。</p>
-                <p>三種模式各自保留進度。調整 ε 或切換策略時，AI 會依新設定從第一步重算到目前位置。換場會重開全部模式。切換交換規則時，程式會保留你的選台順序，依照新規則重算結果。「從頭開始」只重設目前模式，讓你用相同結果再試一次。</p>
+                <p>兩種模式各自保留進度。調整 ε 或切換策略時，AI 會依新設定從第一步重算到目前位置。換場會重開全部模式。切換交換規則時，程式會依照新規則重算結果。「從頭開始」只重設目前模式，讓你用相同結果再試一次。</p>
                 <p>Python 在 <a href="training/26_15_bandit/main.py">main.py</a> 實作演算法，網頁用 <a href="js/bandit/model.js">model.js</a> 即時計算。</p>
             </details>
             <details class="panel walkthrough" id="pseudocode" open>

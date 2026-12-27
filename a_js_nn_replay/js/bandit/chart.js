@@ -3,10 +3,10 @@ import { percent } from "./machines.js";
 
 const actions = {
     first: "首次試拉", exploit: "按紀錄選了", explore: "探索抽到",
-    random: "隨機抽到", fixed: "固定選了", manual: "你選了",
+    random: "隨機抽到", fixed: "固定選了",
 };
 const strategies = Object.keys(STRATEGIES);
-const seriesNames = { ...STRATEGIES, manual: "你", demo: "固定選台" };
+const seriesNames = { ...STRATEGIES, demo: "固定選台" };
 
 // 用同一個假設說明探索率。隨機抽選仍有三分之一的機會抽到第一名。
 function explainEpsilon(container, epsilon) {
@@ -46,13 +46,6 @@ function describeRace(series, limit, mean, swap) {
     const subject = winners.length === contestants.length ? "大家" : winners.join("、");
     const result = winners.length === contestants.length ? "打成平手" : winners.length > 1 ? "並列第一" : "排名第一";
     let summary = `拉了 ${limit} 次後，${subject}以${mean ? "平均 " : " "}${best} 分${result}。`;
-    const player = contestants.find(([name]) => name === "manual");
-    if (player && player[1][limit] < best) {
-        const score = player[1][limit];
-        const rank = 1 + contestants.filter(([, values]) => values[limit] > score).length;
-        const tied = contestants.some(([name, values]) => name !== "manual" && values[limit] === score);
-        summary += `你中了 ${score} 次，${tied ? "並列" : "排"}第 ${rank} 名，落後 ${best - score} 分。`;
-    }
     // 說明整條線消失的原因，不能只看最後的分數是否相同。
     const greedy = series.find(([name]) => name === "greedy")[1];
     const epsilon = series.find(([name]) => name === "epsilon")[1];
@@ -68,15 +61,9 @@ function describeRace(series, limit, mean, swap) {
     return summary;
 }
 
-function explainScope(mode, scope, step, manualScore) {
+function explainScope(mode, scope) {
     if (scope === "mean") return "三種策略各玩 100 場，每場都從零開始學習。每條線顯示同一次數下的平均累計得分，這裡只比較三種策略。";
     const shared = "同一次選到同一台，就會得到相同結果。";
-    if (mode === "manual") {
-        if (scope === "full" && step < PULLS) {
-            return `三種策略都拉完 100 次。你目前拉了 ${step} 次，中了 ${manualScore} 次，紫線只畫到你的進度。排名先比較三種策略的總分。`;
-        }
-        return "你每拉一次，隨機、貪婪和 ε 貪婪三種策略也各自選一台拉一次。紫線代表你，另外三條線代表三種策略。" + shared;
-    }
     if (mode === "demo") return "三種策略比累計得分。紫線顯示固定選台的展示局，它使用另一批抽獎結果，不列入排名。";
     return "三種策略各自選台，每條線代表一種策略。上方只播放你選的策略，這裡會同時比較三種策略。" + shared;
 }
@@ -114,7 +101,7 @@ export function createChart(container) {
     function render(state) {
         lastState = state;
         lastWidth = plot.clientWidth;
-        const { scope, mode, step, training, manual, demo, epsilon, swap } = state;
+        const { scope, mode, step, training, demo, epsilon, swap } = state;
         const mean = scope === "mean";
         const limit = scope === "now" ? step : PULLS;
         const key = `${epsilon}-${swap}`;
@@ -122,15 +109,15 @@ export function createChart(container) {
             averageKey = key;
             averages = averageScores(epsilon, swap);
         }
-        const histories = { ...training, manual, demo };
+        const histories = { ...training, demo };
         const names = mode === "learn" ? strategies : [...strategies, mode];
         const series = mean ? averages : names.map((name) =>
             [name, histories[name].slice(0, limit + 1).map((frame) => frame.score)]
         );
 
         container.querySelector("#race-title").textContent = mean ? "策略比賽 · 哪種策略平均得分最高？"
-            : mode === "manual" ? "策略比賽 · 你和三種策略誰中得多？" : "策略比賽 · 哪種策略中得多？";
-        container.querySelector("#chart-info").textContent = explainScope(mode, scope, step, manual.at(-1).score);
+            : "策略比賽 · 哪種策略中得多？";
+        container.querySelector("#chart-info").textContent = explainScope(mode, scope);
         container.querySelector("#summary").textContent = describeRace(series, limit, mean, swap);
         explainEpsilon(container, epsilon);
         container.querySelector("#chart-guide").textContent = mean
@@ -179,11 +166,9 @@ export function createChart(container) {
             series.forEach(([name, values], position) => {
                 const card = cards[position];
                 const score = values[current];
-                card.querySelector("b").textContent = score === undefined ? "—" : `${score} 分`;
+                card.querySelector("b").textContent = `${score} 分`;
                 let detail;
-                if (score === undefined) {
-                    detail = "你還沒拉到這一次。";
-                } else if (!current) {
+                if (!current) {
                     detail = "還沒選台。";
                 } else if (mean) {
                     detail = `這次有 ${Math.round((score - values[current - 1]) * 100)} 場中獎。`;

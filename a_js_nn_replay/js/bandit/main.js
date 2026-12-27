@@ -1,11 +1,10 @@
 import { createPlayback } from "./playback.js";
 import { createChart } from "./chart.js";
 import { createMachines, percent } from "./machines.js";
-import { demonstration, environment, estimates, initialFrame, leaders, MACHINES, PULLS, pull, run, STRATEGIES } from "./model.js";
+import { demonstration, environment, estimates, leaders, MACHINES, PULLS, run, STRATEGIES } from "./model.js";
 
 const find = (id) => document.getElementById(id);
 const modes = {
-    manual: ["你會選哪一台？", "你有 100 次機會。每次點一台，中獎就得 1 分。你能找出最常中獎的機台嗎？"],
     learn: ["AI 為什麼選這台？", "按「下一步」看人工智慧（Artificial Intelligence，AI）怎麼選台，或按「播放」看完 100 次。"],
     demo: ["訓練後選了哪一台？", "AI 先學習 100 次，再固定選實測中獎率最高的一台。這一局重新抽獎，AI 不再改變選擇。"],
 };
@@ -15,16 +14,16 @@ const policyHelp = {
     random: "AI 每次都隨機選台。三台機會相同，過去的紀錄不影響選擇。",
 };
 const requested = new URLSearchParams(location.search).get("mode");
-let mode = Object.hasOwn(modes, requested) ? requested : "manual";
+let mode = requested === "demo" ? "demo" : "learn";
 let seed = 15;
 let swap = false;
 let epsilon = 0.2;
 let strategy = "epsilon";
 let scope = "now";
-let rounds, training, demo, manual;
-const steps = { manual: 0, learn: 0, demo: 0 };
+let rounds, training, demo;
+const steps = { learn: 0, demo: 0 };
 const drawChart = createChart(document.querySelector(".comparison"));
-const drawMachines = createMachines(find("machines"), playManually);
+const drawMachines = createMachines(find("machines"));
 const player = createPlayback(find("playback"), (step, animate) => {
     steps[mode] = step;
     render(animate);
@@ -39,19 +38,10 @@ function refreshTraining() {
 
 function startGame() {
     rounds = environment(seed, swap);
-    manual = [initialFrame()];
-    steps.manual = steps.learn = steps.demo = 0;
+    steps.learn = steps.demo = 0;
     scope = "now";
     find("reveal").checked = false;
     refreshTraining();
-}
-
-function playManually(arm) {
-    if (mode !== "manual" || steps.manual === PULLS) return;
-    const turn = rounds[steps.manual];
-    manual.push(pull(manual.at(-1), arm, "manual", turn.rewards[arm]));
-    steps.manual++;
-    render(true);
 }
 
 function changeMode(next) {
@@ -73,7 +63,6 @@ function selectButton(group, key, value) {
 function describeChoice(frame, previous, step) {
     const { arm, reason } = frame;
     const name = MACHINES[arm];
-    if (reason === "manual") return `你選了 ${name} 台。`;
     if (reason === "first") return `AI 先依序各試一次。這次輪到 ${name} 台。`;
     if (reason === "random") return `AI 從三台中隨機抽到 ${name} 台。`;
     if (reason === "fixed") return `AI 沿用訓練後的選擇，這次仍拉 ${name} 台。`;
@@ -105,9 +94,7 @@ function renderDecision(frames, step) {
         explain.textContent = `AI 固定選 ${MACHINES[best[0]]} 台。${best.length > 1 ? "多台並列時，AI 選代號最前面的一台。" : ""}機台下方的數字只統計展示這一局。`;
     }
     if (!step) {
-        decision.textContent = mode === "manual"
-            ? "三台的中獎率不同。你可以先各拉一次，再決定要繼續試別台，還是選目前最常中的那台。"
-            : demoMode ? `AI 在這一局會連拉 ${MACHINES[frames[1].arm]} 台 100 次。` : "AI 目前還沒有任何紀錄。按「下一步」看第一次選擇。";
+        decision.textContent = demoMode ? `AI 在這一局會連拉 ${MACHINES[frames[1].arm]} 台 100 次。` : "AI 目前還沒有任何紀錄。按「下一步」看第一次選擇。";
         if (!demoMode) {
             title.textContent = "實測中獎率怎麼算？";
             formula.textContent = "中獎次數 ÷ 拉動次數";
@@ -133,27 +120,23 @@ function renderDecision(frames, step) {
 
 function renderChart() {
     selectButton("scope", "scope", scope);
-    drawChart({ scope, mode, step: steps[mode], training, manual, demo, epsilon, swap });
+    drawChart({ scope, mode, step: steps[mode], training, demo, epsilon, swap });
 }
 
 function render(animate = false) {
     const step = steps[mode];
-    const human = mode === "manual";
-    const frames = human ? manual : mode === "learn" ? training[strategy] : demo;
+    const frames = mode === "learn" ? training[strategy] : demo;
     const frame = frames[step];
-    const end = step === PULLS;
     selectButton("modes", "mode", mode);
     find("intro").textContent = modes[mode][1];
     find("side-title").textContent = modes[mode][0];
     find("seed").textContent = `第 ${seed} 場`;
-    find("policy").hidden = human;
     find("policy-help").textContent = mode === "demo" ? "你可以切換先前的訓練策略，比較 AI 最後選了哪台。" : policyHelp[strategy];
-    const settings = find(!human && strategy === "epsilon" ? "learning-settings" : "chart-settings");
+    const settings = find(strategy === "epsilon" ? "learning-settings" : "chart-settings");
     const slider = find("exploration");
     if (slider.parentElement !== settings) settings.append(slider);
     find("change").hidden = !swap;
     const changeNotice = {
-        manual: "你可以觀察哪一台比較常中獎。",
         learn: "AI 仍保留前 50 次的紀錄。",
         demo: "AI 仍選擇訓練結束時決定的機台。",
     };
@@ -163,10 +146,10 @@ function render(animate = false) {
     find("step").textContent = step;
     find("score").textContent = frame.score;
     find("progress").style.width = `${step}%`;
-    player.render(step, human);
-    find("continue").textContent = human ? "看 AI 怎麼學 ›" : mode === "learn" ? "看訓練後的表現 ›" : "換我玩 ›";
+    player.render(step);
+    find("continue").textContent = mode === "learn" ? "看訓練後的表現 ›" : "回到 AI 學習 ›";
     drawMachines({
-        frame, step, manual: human, end, reveal: find("reveal").checked,
+        frame, step, reveal: find("reveal").checked,
         rates: rounds[Math.max(0, step - 1)].rates, animate,
     });
     const recent = frames.slice(Math.max(1, step - 9), step + 1);
@@ -198,7 +181,7 @@ find("primer").onclick = (event) => {
 find("modes").onclick = ({ target }) => {
     if (target.dataset.mode) changeMode(target.dataset.mode);
 };
-find("continue").onclick = () => changeMode({ manual: "learn", learn: "demo", demo: "manual" }[mode]);
+find("continue").onclick = () => changeMode(mode === "learn" ? "demo" : "learn");
 find("scope").onclick = ({ target }) => {
     if (!target.dataset.scope) return;
     scope = target.dataset.scope;
@@ -211,19 +194,12 @@ find("new").onclick = () => {
 find("swap").onchange = (event) => {
     swap = event.target.checked;
     rounds = environment(seed, swap);
-    // 保留手動選台順序，只改變環境，方便比較同一連串選擇的結果。
-    const choices = manual.slice(1);
-    manual = [initialFrame()];
-    choices.forEach(({ arm }, index) => {
-        manual.push(pull(manual.at(-1), arm, "manual", rounds[index].rewards[arm]));
-    });
     refreshTraining();
 };
 find("reveal").onchange = () => render();
 find("reset").onclick = () => {
     player.pause();
     steps[mode] = 0;
-    if (mode === "manual") manual = [initialFrame()];
     scope = "now";
     render();
 };
