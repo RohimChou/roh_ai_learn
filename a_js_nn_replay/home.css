@@ -13,9 +13,10 @@
 .lesson-list .formula-text { display: block; color: var(--ink-soft); font-size: 14px; }
 
 /* 還沒做的題目: 字變淡, 沒有按鈕 */
-.lesson-list .upcoming { color: var(--ink-soft); }
+.lesson-list .upcoming { color: var(--ink-soft); grid-template-columns: 44px minmax(0, 1fr) auto; }
 .lesson-list .upcoming strong { font-weight: 400; }
 .lesson-list .upcoming .links { font-size: 14px; }
+.lesson-list .next-lesson strong, .next-lesson .status { color: var(--ink); font-weight: 600; }
 
 .links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .links a { padding: 4px 12px; border: 1px solid var(--track); border-radius: 999px; color: var(--ink); font-size: 14px; text-decoration: none; }
@@ -25,6 +26,6 @@
 .links a.note { border-color: var(--positive); color: var(--positive); }
 
 @media (max-width: 640px) {
-    .lesson-list li { grid-template-columns: 44px minmax(0, 1fr); }
+    .lesson-list li, .lesson-list .upcoming { grid-template-columns: 44px minmax(0, 1fr); }
     .links { grid-column: 2; justify-content: flex-start; }
 }

@@ -9,14 +9,14 @@ const stages = [
     { title: "神經網路", first: 1, last: 12, upcoming: {} },
     { title: "分類：從猜數字變成猜機率", first: 13, last: 14, upcoming: { 14: "把 XOR 的兩種點分開" } },
     {
-        title: "強化學習：沒有人給答案，自己試出來", first: 15, last: 19, upcoming: {
-            "16B": "沿直線找寶藏",
-            "16C": "在迷宮裡找寶藏",
-            "17": "走過懸崖旁邊的冰地",
+        title: "強化學習：AI 怎麼從獎勵學會做決定？", first: 15, last: 19, upcoming: {
+            "16B": "走三步才拿到寶藏",
+            "16C": "在迷宮裡選近處的小寶藏或遠處的大寶藏",
+            "17": "沿著冰崖走捷徑，還是繞遠路？",
             "18A": "用神經網路重走迷宮",
-            "18B": "寶藏每局換位置，還是找得到",
-            "19A": "讓模型直接學選台機率",
-            "19B": "讓桿子站著不倒",
+            "18B": "寶藏換了位置，還找得到嗎？",
+            "19A": "回到拉霸機，直接學選台機率",
+            "19B": "移動小車，讓桿子保持平衡",
         },
     },
     {
@@ -108,11 +108,25 @@ function createBanditRow(notes, { number, page, title, anchor = "" }) {
             createElement("span", "formula-text", number === "15" ? "開始前請先讀強化學習前導課。" : "開始前請先讀本題筆記。")), links);
 }
 
+const lessonQuestions = {
+    "16B": "第一步沒得分，模型怎麼知道往右走有價值？",
+    "16C": "模型願意多走幾步，換取更大的獎勵嗎？",
+    "17": "地面越滑，模型會在哪個時候改走安全的路？",
+    "18A": "神經網路能學會估計每個方向的價值嗎？",
+    "18B": "模型遇到訓練時沒看過的位置，會怎麼走？",
+    "19A": "中獎以後，模型怎麼調整下次選這台的機率？",
+    "19B": "桿子突然受到推力，模型能把它扶正嗎？",
+};
+
 function createUpcomingRow(number, name, notes) {
+    const description = createElement("div", "", createElement("strong", "", name));
+    if (lessonQuestions[number]) {
+        description.append(createElement("span", "formula-text", lessonQuestions[number]));
+    }
     return createElement("li", "upcoming",
         createElement("span", "number", number),
-        createElement("strong", "", name),
-        createElement("div", "links", "還沒做", ...createNoteLinks(number, notes)));
+        description,
+        createElement("div", "links", createElement("span", "status", "還沒做"), ...createNoteLinks(number, notes)));
 }
 
 async function loadJson(path) {
@@ -141,7 +155,13 @@ async function start() {
                 ...(first === 15 ? bandits.map((lesson) => createBanditRow(notes, lesson)) : []),
                 ...waiting.map(([number, name]) => createUpcomingRow(number, name, notes))));
     });
-    document.getElementById("lessons").replaceChildren(...sections);
+    const list = document.getElementById("lessons");
+    list.replaceChildren(...sections);
+    const next = list.querySelector(".upcoming");
+    if (next) {
+        next.classList.add("next-lesson");
+        next.querySelector(".status").textContent = "下一題";
+    }
 }
 
 start().catch((error) => {
