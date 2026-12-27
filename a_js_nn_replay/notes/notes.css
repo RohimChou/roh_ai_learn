@@ -68,3 +68,8 @@
 .note-table tr:last-child td { border-bottom: 0; }
 .note-table.wide { max-width: 640px; }
 .note-code code { font: 14px/1.7 ui-monospace, Menlo, monospace; white-space: pre; }
+
+/* 從上往下看的碗, 以及走下去的路線 */
+.card svg.route { max-width: none; }
+.route .ring { fill: none; stroke: var(--track); }
+.route .goal { fill: #1a7f45; font-size: 16px; text-anchor: middle; }

@@ -36,6 +36,12 @@
         "summary": "每筆都聽一點，但每次只動一小步。"
     },
     {
+        "file": "07_other_optimizers.html",
+        "lesson": "07",
+        "title": "修正參數，還有別的方法嗎？",
+        "summary": "主流都先算梯度，差別在最後怎麼走。"
+    },
+    {
         "file": "14_multi_inputs.html",
         "lesson": "14",
         "title": "為什麼一顆神經元要吃多個輸入？",
