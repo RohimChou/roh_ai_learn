@@ -79,6 +79,12 @@ python3 a_js_nn_replay/serve.py
 
 這題由 `js/bandit/model.js` 即時計算。Python 入口是 `training/26_15_bandit/main.py`，同目錄的 `check_results.py` 使用 Node.js 比對兩版結果。
 
+### 第 15+ 題如何比較兩種估計方法
+
+開始前請先讀[機台變了，舊紀錄還能信多少？](http://localhost:8000/notes/15plus_memory.html)。[讓 AI 學會忘記](http://localhost:8000/bandit-memory.html)先用同一串結果比較樣本平均（sample average）和固定步長（constant step size），再讓兩個模型各自選台。你可以調整 α，觀察第 51 次交換中獎率後的平均得分。
+
+網頁的 `js/bandit/memory.js` 沿用第 15 題的 `model.js`。Python 入口是 `training/26_15plus_memory/main.py`，同目錄的 `check_results.py` 會核對兩版的訓練與展示結果。
+
 ### 打不開的時候
 
 | 狀況 | 原因與做法 |

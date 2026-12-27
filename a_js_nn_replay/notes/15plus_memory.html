@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>機台變了，舊紀錄還能信多少？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page primer">
+            <a id="home" href="../">‹ 首頁</a>
+            <p class="meta">第 15+ 題・強化學習（Reinforcement Learning）</p>
+            <h1>機台變了，舊紀錄還能信多少？</h1>
+            <p class="key-point">一台拉霸機前 100 次中了 80 次。老闆偷偷把中獎率降到 10%，你接著連拉 10 次都沒中。第 15 題的模型還會把這台的中獎率估成 <strong>80 ÷ 110，約 72.7%</strong>。過去的 100 筆紀錄仍然占了大多數。</p>
+            <h2>這次模型要學什麼？</h2>
+            <p>模型仍然想讓 100 次的預期累計獎勵（expected cumulative reward）盡量高。它還是用 ε 貪婪策略（Epsilon-Greedy）選台。這次改的是它怎麼估計每台的行動價值（action value，Q）。中獎得 1 分，沒中得 0 分，所以我們可以把 Q 讀成估計中獎率。</p>
+            <p class="learning-highlight"><strong>第 15+ 題也沒有使用神經網路（neural network）。</strong>模型只要替 A、B、C 各記住一個估計值。網頁另外保留中獎次數和拉動次數，方便你核對。</p>
+            <h2>同樣在第 101 次沒中，兩種方法怎麼改？</h2>
+            <p><strong>樣本平均法（sample average）</strong>給每筆結果相同的權重。最新這筆只占 1/101。模型把 80 除以 101，估計值從 80% 降到約 79.2%。拉得越多，單筆新結果能改變的幅度就越小。</p>
+            <p><strong>固定步長法（constant step size）</strong>每次都讓最新結果占固定比例，這個比例叫做 α（alpha）。假設 α 取 0.1，模型保留舊估計的 90%，再加上最新結果的 10%。這次沒中，模型算出 0.9 × 0.8 + 0.1 × 0，也就是 0.72。</p>
+            <p class="learning-highlight">如果接下來又沒中，模型就把 72% 再乘以 0.9，得到 64.8%。連續 10 次沒中，估計值就降到約 27.9%。每次更新都讓更早的經驗少影響一點，這就是這題說的「忘記」。</p>
+            <h2>這跟以前學過的誤差有什麼關係？</h2>
+            <p>把同一個算式改寫成 <code>新 Q = 舊 Q + α × (獎勵 − 舊 Q)</code>。括號算出這次結果和預期差多少，α 決定模型要往這次結果移動多遠。跟以前調整神經網路權重時一樣，模型用誤差修正預測。這裡直接改該台的 Q，省去了反向傳播（backpropagation）。</p>
+            <h2>α 越大越好嗎？</h2>
+            <p>把 α 設為 1，模型就只記得最後一次的結果。即使一台有 80% 的中獎率，偶爾沒中也會讓估計值立刻掉到 0%。機率穩定時，多參考一些舊紀錄能減少這種波動。</p>
+            <p>還有一個限制。模型若一直沒拉 B 台，就算 B 台變得很好中，它也拿不到新資料來更新 B 台的估計。這就是模型還需要探索（exploration）的原因。</p>
+            <p>進入練習後，先在上方算例按「回到起點」，再按「再拉一次」。接著看下方三台機器的比賽，切換第 51 次是否交換機率，比較後半場的平均得分。算例和比賽各有自己的紀錄。</p>
+            <p><a id="start" class="notes-link" href="../bandit-memory.html">我讀完了，開始第 15+ 題 ›</a></p>
+            <p class="meta">Python 在 <a target="_top" href="../training/26_15plus_memory/main.py">main.py</a> 實作更新。網頁用 <a target="_top" href="../js/bandit/model.js">model.js</a> 計算，並用 <a target="_top" href="../js/bandit/memory.js">memory.js</a> 重播。</p>
+        </main>
+        <script type="module">
+            const dialog = window.frameElement?.closest("dialog");
+            if (dialog) {
+                document.getElementById("home").hidden = true;
+                const start = document.getElementById("start");
+                start.textContent = "我讀完了，回到練習 ›";
+                start.onclick = (event) => {
+                    event.preventDefault();
+                    dialog.close();
+                };
+            }
+        </script>
+    </body>
+</html>

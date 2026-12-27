@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>15+ 讓 AI 學會忘記 · 強化學習</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="bandit.css" />
+        <link rel="stylesheet" href="bandit-memory.css" />
+        <script type="module" src="js/bandit/memory.js"></script>
+    </head>
+    <body>
+        <main>
+            <nav><a href="./">‹ 首頁</a>　/　<a href="bandit.html">三台拉霸機</a>　/　第 15+ 題</nav>
+            <h1>讓 AI 學會忘記</h1>
+            <p class="prerequisite">開始前請先讀 <a id="primer" href="notes/15plus_memory.html">機台變了，舊紀錄還能信多少？</a></p>
+            <dialog id="reading" aria-label="第 15+ 題前導課">
+                <form method="dialog"><button>回到練習 ×</button></form>
+                <iframe title="第 15+ 題前導課"></iframe>
+            </dialog>
+            <section class="panel example">
+                <div class="row">
+                    <h2>同一台連續沒中，兩種方法還相信它嗎？</h2>
+                    <label>固定步長 α <input type="range" id="alpha" min="5" max="100" step="5" value="10" /><output id="alpha-value">0.10</output></label>
+                </div>
+                <p>假設這台過去拉了 100 次，中 80 次。兩種方法都從 80% 開始。現在機台偷偷把中獎率降到 10%，接下來每次都沒中。</p>
+                <div class="row">
+                    <label>連續沒中 <input type="range" id="misses" min="0" max="10" value="10" /><output id="miss-count">10 次</output></label>
+                    <div class="row"><button id="restart">回到起點</button><button id="miss">再拉一次</button></div>
+                </div>
+                <div class="estimate average"><b>樣本平均</b><div><span></span></div><strong id="average"></strong></div>
+                <div class="estimate fixed"><b>固定步長</b><div><span></span></div><strong id="fixed"></strong></div>
+                <small>長條越長，模型估計的中獎率越高。左端代表 0%，右端代表 100%，虛線標出機台現在的真實中獎率 10%。</small>
+                <div class="policy-comparison">
+                    <div class="average"><b>樣本平均（Sample Average）</b><p id="average-math"></p></div>
+                    <div class="fixed"><b>固定步長（Constant Step Size）</b><p id="fixed-math"></p></div>
+                </div>
+                <p class="math" id="takeaway"></p>
+                <small>這段算例獨立於下方的三台比賽。調整 α 會同時重算算例和比賽，並保留目前的步數。</small>
+            </section>
+            <header id="game">
+                <h2>換你試試看，哪台機器變了？</h2>
+                <div id="modes" class="segment" role="group" aria-label="切換模式">
+                    <button data-mode="manual">自己玩</button>
+                    <button data-mode="learn">AI 學習</button>
+                    <button data-mode="demo">AI 展示</button>
+                </div>
+            </header>
+            <p id="intro"></p>
+            <section class="toolbar panel" aria-label="實驗設定">
+                <div class="settings">
+                    <span id="seed"></span><button id="new">換一場</button>
+                    <label><input id="swap" type="checkbox" checked /> 第 51 次交換機率</label>
+                    <label><input id="reveal" type="checkbox" /> 顯示真實機率</label>
+                </div>
+                <button id="reset">↺ 從頭開始</button>
+            </section>
+            <div class="arena">
+                <section class="panel stage">
+                    <div class="scoreboard">
+                        <div>已拉 <b id="step">0</b> / 100 次</div>
+                        <div>累計獎勵 <b id="score">0</b> 分</div>
+                    </div>
+                    <div class="track"><div id="progress"></div></div>
+                    <p id="change"></p>
+                    <div id="machines"></div>
+                    <div id="playback">
+                        <button id="play" class="primary">播放</button>
+                        <button id="next">下一步</button>
+                        <input type="range" id="timeline" min="0" max="100" value="0" aria-label="時間軸" />
+                        <button id="jump">跳到第 50 次</button>
+                    </div>
+                    <p id="caption"></p>
+                </section>
+                <aside class="panel">
+                    <h2 id="side-title"></h2>
+                    <div class="segment" id="methods" role="group" aria-label="選擇估計方法">
+                        <button data-method="average">樣本平均</button>
+                        <button data-method="fixed">固定步長</button>
+                    </div>
+                    <p id="decision" aria-live="polite"></p>
+                    <div class="math"><b id="formula-title"></b><div id="formula"></div><p id="explain"></p></div>
+                    <button id="continue" class="primary"></button>
+                </aside>
+            </div>
+            <section class="panel results">
+                <h2>換了估計方法，後半場能多拿幾分？</h2>
+                <p>兩個 AI 各自學習 100 次。它們先各拉三台一次，之後都用 20% 的機率探索，其餘時間選自己估計最高的機台。這叫做 ε 貪婪策略（Epsilon-Greedy）。同一步若選同一台，兩邊會拿到相同獎勵。</p>
+                <p id="conditions"></p>
+                <table>
+                    <thead><tr><th>訓練範圍</th><th>估計方法</th><th>前 50 次</th><th>後 50 次</th><th>全場</th></tr></thead>
+                    <tbody id="results"></tbody>
+                </table>
+                <p id="summary"></p>
+                <p>表格顯示完整訓練分數，中獎一次得 1 分。你可以取消勾選「第 51 次交換機率」，比較機率穩定時，重視近期結果是否仍然有利。</p>
+            </section>
+            <details class="panel walkthrough" open>
+                <summary>程式怎麼讓舊紀錄的影響變小？</summary>
+                <p>這段 Java 風格虛擬碼（pseudocode）用上方算例的第 101 次示範固定步長更新。這台原先估計有 80% 的機會中獎，這次沒中，獎勵（reward）為 0。調整 α 就能看到同一步的結果怎麼變。</p>
+                <pre><code id="learning-code"></code></pre>
+                <p>模型把每台的行動價值（action value，Q）分開存。實際比賽中，每台第一次的獎勵直接當作起點，之後才套用上面的更新。沒選到的機台會保留原值。這一題仍然沒有用到神經網路（neural network）。</p>
+                <p>Python 在 <a href="training/26_15plus_memory/main.py">main.py</a> 實作訓練，網頁用 <a href="js/bandit/model.js">model.js</a> 計算，<a href="js/bandit/memory.js">memory.js</a> 負責顯示。</p>
+            </details>
+        </main>
+    </body>
+</html>

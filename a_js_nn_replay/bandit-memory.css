@@ -1,0 +1,29 @@
+.example, .results { display: grid; gap: 12px; margin-top: 16px; }
+.example .policy-comparison { margin: 0; }
+.example output { min-width: 3.3em; color: var(--accent); font-weight: bold; }
+.example label { font-weight: 600; }
+.example input { width: clamp(100px, 18vw, 190px); }
+.average { --color: #6382ca; }
+.fixed { --color: #19a185; }
+.estimate { display: grid; grid-template-columns: 5em 1fr 4em; gap: 8px; align-items: center; }
+.estimate strong { text-align: right; font-size: 18px; }
+.estimate div { position: relative; height: 18px; background: var(--page); border-radius: 5px; }
+.estimate span { display: block; height: 100%; background: var(--color); border-radius: inherit; }
+.estimate div::after { content: ""; position: absolute; inset: -4px auto -4px 10%; border-left: 2px dashed var(--ink); }
+#game { margin: 26px 0 10px; scroll-margin-top: 12px; }
+#caption { margin-top: 14px; font-size: 14px; color: var(--soft); }
+#methods button { flex: 1; }
+#formula { font-size: 16px; }
+.results table { border-collapse: collapse; width: 100%; text-align: right; }
+.results th, .results td { padding: 8px; border-bottom: 1px solid var(--line); }
+.results :is(td, th):nth-child(-n+2) { text-align: left; }
+.results :is(td, th):nth-child(4) { background: var(--tint); color: var(--accent); font-weight: bold; }
+#learning-code .code-line { margin: 0; }
+@media (max-width: 640px) {
+    .results table { font-size: 12px; }
+    .results th, .results td { padding: 6px 2px; }
+    .estimate strong { font-size: 15px; }
+    .example label { width: 100%; }
+    .example input { flex: 1; }
+}
+#miss:disabled { color: var(--soft); background: var(--page); }

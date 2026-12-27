@@ -54,6 +54,12 @@
         "summary": "AI 只看得到自己選的機台給了幾分，再用累積的結果決定下一步。"
     },
     {
+        "file": "15plus_memory.html",
+        "lesson": "15+",
+        "title": "機台變了，舊紀錄還能信多少？",
+        "summary": "固定步長讓最近一次的結果保有固定的影響力，模型能更快跟上變化。"
+    },
+    {
         "file": "23_llm_neuron.html",
         "lesson": "23",
         "title": "LLM 的一顆神經元要吃多少輸入？",

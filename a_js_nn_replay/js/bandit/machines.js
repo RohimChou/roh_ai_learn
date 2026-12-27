@@ -83,7 +83,7 @@ export function createMachines(container, onPull) {
                     { transform: ["translateY(-9px)", "translateY(6px)", "none"], opacity: [0.2, 1] }, 160 + slot * 35
                 ));
             }
-            card.querySelector(".rate").textContent = `實測 ${percent(values[index])}`;
+            card.querySelector(".rate").textContent = `${frame.fixedValues ? "估計" : "實測"} ${percent(values[index])}`;
             card.querySelector(".counts").textContent = `拉 ${frame.counts[index]} 次・中 ${frame.wins[index]} 次`;
             card.querySelector(".meter div").style.width = percent(values[index] ?? 0);
             card.querySelector(".truth").textContent = reveal ? `真實機率 ${percent(rates[index])}` : "";

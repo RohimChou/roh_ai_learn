@@ -10,10 +10,14 @@ const stages = [
     { title: "分類：從猜數字變成猜機率", first: 13, last: 14, upcoming: { 14: "把 XOR 的兩種點分開" } },
     {
         title: "強化學習：沒有人給答案，自己試出來", first: 15, last: 19, upcoming: {
-            16: "在格子地圖上找到寶藏",
-            17: "走過懸崖旁邊的冰地",
-            18: "寶藏每局換位置，還是找得到",
-            19: "讓桿子站著不倒",
+            "16A": "換房間玩拉霸機",
+            "16B": "沿直線找寶藏",
+            "16C": "在迷宮裡找寶藏",
+            "17": "走過懸崖旁邊的冰地",
+            "18A": "用神經網路重走迷宮",
+            "18B": "寶藏每局換位置，還是找得到",
+            "19A": "讓模型直接學選台機率",
+            "19B": "讓桿子站著不倒",
         },
     },
     {
@@ -88,16 +92,19 @@ function createRow({ number, name, formula, replays }, notes) {
         links);
 }
 
-function createBanditRow(notes) {
+function createBanditRow(notes, memory = false) {
+    const number = memory ? "15+" : "15";
+    const page = memory ? "bandit-memory.html" : "bandit.html";
+    const title = memory ? "讓 AI 學會忘記" : "三台拉霸機";
     const links = createElement("div", "links",
-        ...createNoteLinks("15", notes),
+        ...createNoteLinks(number, notes),
         createElement("div", "links",
-            createLink("bandit.html", "自己玩", "learn"),
-            createLink("bandit.html?mode=learn", "AI 學習"),
-            createLink("bandit.html?mode=demo", "AI 展示")));
-    return createElement("li", "", createElement("span", "number", "15"),
-        createElement("div", "", createElement("strong", "", "三台拉霸機"),
-            createElement("span", "formula-text", "開始前請先讀強化學習前導課。")), links);
+            createLink(page, "自己玩", "learn"),
+            createLink(page + "?mode=learn" + (memory ? "#game" : ""), "AI 學習"),
+            createLink(page + "?mode=demo" + (memory ? "#game" : ""), "AI 展示")));
+    return createElement("li", "", createElement("span", "number", number),
+        createElement("div", "", createElement("strong", "", title),
+            createElement("span", "formula-text", memory ? "開始前請先讀本題筆記。" : "開始前請先讀強化學習前導課。")), links);
 }
 
 function createUpcomingRow(number, name, notes) {
@@ -122,13 +129,15 @@ async function start() {
     const sections = stages.map(({ title, first, last, upcoming }) => {
         // parseInt 讓選看的 07+ 也歸在 07 的階段
         const done = lessons.filter(({ number }) => parseInt(number) >= first && parseInt(number) <= last);
-        const waiting = Object.entries(upcoming).filter(([number]) => !done.some((lesson) => lesson.number === number));
+        const waiting = Object.entries(upcoming)
+            .filter(([number]) => !done.some((lesson) => lesson.number === number))
+            .sort(([left], [right]) => left.localeCompare(right));
         const range = `${String(first).padStart(2, "0")}～${last}`;
         return createElement("section", "",
             createElement("h2", "", title, createElement("small", "", range)),
             createElement("ul", "lesson-list",
                 ...done.map((lesson) => createRow(lesson, notes)),
-                ...(first === 15 ? [createBanditRow(notes)] : []),
+                ...(first === 15 ? [createBanditRow(notes), createBanditRow(notes, true)] : []),
                 ...waiting.map(([number, name]) => createUpcomingRow(number, name, notes))));
     });
     document.getElementById("lessons").replaceChildren(...sections);

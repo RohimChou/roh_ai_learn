@@ -38,7 +38,7 @@ function renderExample(step) {
         code.append(row, "\n");
     }
 
-    add("", "原始碼：js/bandit/model.js:42–76 estimates(), leaders(), pull(), choose(), run()");
+    add("", "原始碼：js/bandit/model.js:42–89 estimates(), leaders(), pull(), choose(), run()");
     add("record Stats(int[] counts, int[] wins) {}", "Stats 把每台的拉動次數和中獎次數放在一起。");
     add("Stats learnOnce(Stats previous,", `第 ${step} 次選台前，previous 保存上一次的紀錄。`);
     add("                int epsilonPercent, int ticket) {", `探索門檻是 20，這次抽到 ${ticket}。`);

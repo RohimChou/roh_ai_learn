@@ -39,7 +39,8 @@ export function initialFrame() {
     return { counts: [0, 0, 0], wins: [0, 0, 0], score: 0 };
 }
 
-export function estimates({ counts, wins }) {
+export function estimates({ counts, wins, fixedValues }) {
+    if (fixedValues) return fixedValues;
     return counts.map((count, index) => count ? wins[index] / count : null);
 }
 
@@ -66,12 +67,23 @@ function choose(strategy, epsilon, frame, exploreDraw, choiceDraw) {
     return [best[Math.floor(choiceDraw * best.length)], "exploit"];
 }
 
-export function run(rounds, strategy, epsilon) {
+// 15+ 先用每台第一次的獎勵初始化，再讓每筆新資料占固定比重。
+export function updateValue(previous, reward, alpha) {
+    if (previous === null) return reward;
+    return previous + alpha * (reward - previous);
+}
+
+export function run(rounds, strategy, epsilon, alpha = null) {
     const frames = [initialFrame()];
     for (const turn of rounds) {
         const previous = frames.at(-1);
         const [arm, reason] = choose(strategy, epsilon, previous, turn.exploreDraw, turn.choiceDraw);
-        frames.push(pull(previous, arm, reason, turn.rewards[arm]));
+        const frame = pull(previous, arm, reason, turn.rewards[arm]);
+        if (alpha !== null) {
+            frame.fixedValues = [...estimates(previous)];
+            frame.fixedValues[arm] = updateValue(frame.fixedValues[arm], frame.reward, alpha);
+        }
+        frames.push(frame);
     }
     return frames;
 }
