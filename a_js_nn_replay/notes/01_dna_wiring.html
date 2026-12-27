@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>DNA 能長出訓練好的神經網路嗎？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page">
+            <a href="./">‹ 所有筆記</a>
+            <h1>DNA 能長出訓練好的神經網路嗎？</h1>
+            <p class="meta">2026-12-27 · 看完<a href="01_biological_neuron.html">「生物的神經元怎麼學？」</a>後問的</p>
+
+            <p class="key-point">大部分可以。DNA 存的是「怎麼接線的規則」，不是每一個權重。<br>少數地方故意留白，出生後才學。</p>
+
+            <h2>① 果蠅整顆腦的接線圖已經畫出來了</h2>
+            <p>科學家把腦切成極薄的片，用電子顯微鏡拍照，再一顆一顆描出神經元和它們的連線。</p>
+            <div class="panel">
+                <table class="note-table wide">
+                    <tr><th>生物</th><th>哪一年畫完</th><th>神經元</th><th>連線（突觸）</th></tr>
+                    <tr><td>線蟲</td><td>1986</td><td>302 顆</td><td>約 7 千個</td></tr>
+                    <tr><td>果蠅幼蟲</td><td>2023</td><td>3,016 顆</td><td>約 55 萬個</td></tr>
+                    <tr><td>果蠅成蟲</td><td>2024</td><td>139,255 顆</td><td>約 5,450 萬個</td></tr>
+                </table>
+            </div>
+            <p>研究者拿不同果蠅的接線圖互相比對，神經元的種類和連線大致相同，只有偶爾不一樣。這表示接線不是亂長的，背後有一套固定的規則。</p>
+
+            <h2>② DNA 放不下每一條連線，所以它存規則</h2>
+            <div class="panel compare">
+                <span>果蠅整份 DNA</span><code>約 1.4 億個字母 × 2 bit ≈ <b>35 MB</b></code>
+                <span>逐條記下「誰接誰」</span><code>5,450 萬個突觸 × 36 bit ≈ <b>240 MB</b></code>
+            </div>
+            <p>DNA 還要記怎麼長出翅膀、眼睛和腳，所以它不可能是一張逐條列出連線的藍圖。它比較像一支「產生連線的程式」：</p>
+            <div class="panel note-code"><code>// 藍圖式：DNA 放不下
+weights = [0.31, -0.82, 0.05, ...]      // 5 千萬個數字逐個寫死
+
+// 規則式：一條規則，幾千顆神經元都拿來用
+function 要不要接(我, 對方) {
+    if (我.標籤 == "A 型" &amp;&amp; 對方.標籤 == "B 型") return "接，而且接很強";
+    return "不接";
+}</code></div>
+            <p>實際的做法是：神經元伸出一條長線，線的前端跟著周圍的化學訊號找路。它到了目的地，再靠細胞表面的分子標籤認出該接誰。</p>
+            <p>所以果蠅一出生就會飛、會找食物。這些「權重」是演化一代一代調出來的，結果壓縮存在 DNA 裡。</p>
+
+            <h2>③ 留白的地方：蕈狀體學氣味</h2>
+            <p>蕈狀體是果蠅腦裡負責學氣味的區域。經典實驗是：果蠅聞到香蕉味的同時被電，之後牠一聞到香蕉味就躲開。</p>
+            <!-- 藍線是唯一會改強度的一段, 橘色虛線是多巴胺 -->
+            <div class="panel">
+                <svg viewBox="0 0 720 185" role="img" aria-label="氣味感測器接到 Kenyon 細胞，Kenyon 細胞再接到靠近和躲開兩種輸出。只有 Kenyon 細胞到輸出這一段會改，多巴胺決定要不要改">
+                    <path class="arrow" d="M170,105 L280,105" />
+                    <path class="arrow" style="stroke: var(--positive); stroke-width: 3" d="M440,95 L570,65" />
+                    <path class="arrow" style="stroke: var(--positive); stroke-width: 3" d="M440,115 L570,145" />
+                    <path class="arrow" style="stroke: var(--negative); stroke-dasharray: 5 4" d="M505,28 L505,76" />
+                    <rect class="box" x="20" y="75" width="150" height="60" rx="10" />
+                    <text x="95" y="101">氣味感測器</text>
+                    <text class="soft" x="95" y="122">約 50 種</text>
+                    <rect class="box" x="280" y="75" width="160" height="60" rx="10" />
+                    <text x="360" y="101">Kenyon 細胞</text>
+                    <text class="soft" x="360" y="122">約 2,000 顆</text>
+                    <rect class="box" x="570" y="40" width="130" height="50" rx="10" />
+                    <text x="635" y="70">輸出：靠近</text>
+                    <rect class="box" x="570" y="120" width="130" height="50" rx="10" />
+                    <text x="635" y="150">輸出：躲開</text>
+                    <text class="soft" x="225" y="95">隨機接，不改</text>
+                    <text class="soft" x="505" y="112">只有這段會改</text>
+                    <text x="505" y="18" style="fill: var(--negative)">多巴胺：「剛剛是壞事」</text>
+                </svg>
+            </div>
+            <p>同一陣香蕉味，一站一站看：</p>
+            <div class="panel">
+                <table class="note-table wide">
+                    <tr><th>站</th><th>發生什麼事</th></tr>
+                    <tr><td>感測器</td><td>香蕉味讓 50 種裡的某幾種有反應。</td></tr>
+                    <tr><td>Kenyon 細胞</td><td>每顆隨機接 5～7 種感測器。香蕉味只讓 5%～10% 的細胞反應，這一小群就是香蕉味的「條碼」。</td></tr>
+                    <tr><td>被電</td><td>多巴胺神經元對這一區放出多巴胺。</td></tr>
+                    <tr><td>學習</td><td>剛剛有反應的那群細胞，它們接到「靠近」的連線變弱。</td></tr>
+                    <tr><td>下次聞到</td><td>同一群細胞反應，但推「靠近」的力道變小，「躲開」贏了。</td></tr>
+                </table>
+            </div>
+            <p>學習規則只有兩個條件：</p>
+            <div class="panel note-code"><code>function 更新連線(kenyon細胞們, 多巴胺有來嗎) {
+    if (!多巴胺有來嗎) return;              // 沒有好壞訊號，就不學
+    for (細胞 of kenyon細胞們) {
+        if (!細胞.剛剛有反應) continue;      // 沒參與這個氣味的細胞不動
+        細胞.接到靠近的連線強度 -= 一點;      // 被電時，只削弱「靠近」這條
+    }
+}</code></div>
+            <p>跟<a href="../replay.html?data=abs_down&amp;mode=learn">第 07 題</a>的反向傳播比：</p>
+            <div class="panel">
+                <table class="note-table wide">
+                    <tr><th></th><th>反向傳播</th><th>蕈狀體</th></tr>
+                    <tr><td>誰決定怎麼改</td><td>每個權重各自算一個梯度</td><td>一個多巴胺訊號廣播給整區</td></tr>
+                    <tr><td>改哪些連線</td><td>每一層都改</td><td>只改最後一段</td></tr>
+                    <tr><td>要知道正確答案嗎</td><td>要，才能算損失</td><td>不用，只要知道好或壞</td></tr>
+                </table>
+            </div>
+            <p class="meta">「靠近」和「躲開」是簡化的說法，實際的輸出神經元有幾十顆。</p>
+
+            <h2>④ 人工神經網路有人學這招嗎？</h2>
+            <p>有。下面這些做法都是存規則，不直接存每個權重。</p>
+            <div class="panel">
+                <table class="note-table wide">
+                    <tr><th>做法</th><th>怎麼做</th></tr>
+                    <tr><td>CNN 的卷積</td><td>同一組小權重在整張圖的每個位置重複使用。它是主流做法。</td></tr>
+                    <tr><td>Hypernetworks（2016）</td><td>用一個小網路產生大網路的權重，只訓練小網路。</td></tr>
+                    <tr><td>Weight Agnostic Networks（2019）</td><td>只找接線方式，權重隨便填也能運作，像本能。</td></tr>
+                    <tr><td>Genomic bottleneck（2024）</td><td>把權重壓進很小的「基因組」再展開。壓縮好幾個數量級後，網路還沒訓練就有不錯的表現。</td></tr>
+                </table>
+            </div>
+            <p>也有人反過來做：照果蠅視覺系統的真實接線圖建一個人工神經網路，訓練後，它的神經元反應跟真果蠅量到的很接近。</p>
+            <p>除了卷積，其他做法都還不是主流。電腦的儲存空間便宜，直接存權重、用反向傳播改最好訓練；DNA 是放不下才被迫壓縮（這句是推論，沒有查來源）。</p>
+
+            <p class="meta">資料來源：
+                <a href="https://www.nature.com/articles/s41586-024-07558-y">果蠅成蟲接線圖（2024）</a>、
+                <a href="https://www.science.org/doi/10.1126/science.add9330">果蠅幼蟲接線圖（2023）</a>、
+                <a href="https://www.nature.com/articles/s41586-024-07686-5">不同果蠅互相比對（2024）</a>、
+                <a href="https://www.nature.com/articles/nature12063">Kenyon 細胞隨機接線（2013）</a>、
+                <a href="https://pubmed.ncbi.nlm.nih.gov/24561998/">只有 5%～10% 的細胞反應（2014）</a>、
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4674068">多巴胺讓連線變弱（2015）</a>、
+                <a href="https://arxiv.org/abs/1609.09106">Hypernetworks</a>、
+                <a href="https://arxiv.org/abs/1906.04358">Weight Agnostic Networks</a>、
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11420173/">Genomic bottleneck</a>、
+                <a href="https://www.nature.com/articles/s41586-024-07939-3">照接線圖建網路（2024）</a>。
+                線蟲的數字、DNA 有 1.4 億個字母、感測器約 50 種、神經元怎麼找路，這四項還沒查來源。35 MB 和 240 MB 是自己粗算的。</p>
+        </main>
+    </body>
+</html>

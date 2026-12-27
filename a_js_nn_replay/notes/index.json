@@ -6,6 +6,12 @@
         "summary": "兩邊改的都是連線的強度，但決定怎麼改的方法不一樣。"
     },
     {
+        "file": "01_dna_wiring.html",
+        "lesson": "01",
+        "title": "DNA 能長出訓練好的神經網路嗎？",
+        "summary": "DNA 存的是接線規則，不是每個權重；少數地方留到出生後才學。"
+    },
+    {
         "file": "07_activation.html",
         "lesson": "07",
         "title": "神經元都是 ReLU(ax + b) 嗎？",
