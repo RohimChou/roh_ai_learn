@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>果蠅的腦要管每一下拍翅膀嗎？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page">
+            <a href="./">‹ 所有筆記</a>
+            <h1>果蠅的腦要管每一下拍翅膀嗎？</h1>
+            <p class="meta">2026-12-27 · 看完<a href="01_dna_wiring.html">「DNA 能長出訓練好的神經網路嗎？」</a>後問的</p>
+
+            <p class="key-point">不用。胸部另外有一套神經網路負責動作的細節。<br>腦只下「往左轉」這種大方向的命令。</p>
+
+            <h2>① 胸部有另一套神經網路</h2>
+            <p>這套網路叫腹神經索，角色像人的脊髓。它和腦之間只靠脖子裡的一小束線連接。</p>
+            <!-- 果蠅側面圖: 頭朝左, 藍線是腦往下傳的命令, 橘線是往上回報的訊號 -->
+            <div class="panel">
+                <svg viewBox="0 0 720 260" role="img" aria-label="果蠅側面圖。頭裡的腦約 14 萬顆神經元，胸部的腹神經索約 2 萬多顆，兩者之間下行的線一千多條、上行的線近兩千條。腹神經索接到翅膀和六隻腳的肌肉">
+                    <defs>
+                        <marker id="tip-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--positive)" /></marker>
+                        <marker id="tip-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--negative)" /></marker>
+                        <marker id="tip-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill: var(--track)" /></marker>
+                    </defs>
+                    <!-- 身體: 脖子、腹部、腳先畫, 頭和胸蓋在上面 -->
+                    <rect class="box" x="150" y="98" width="90" height="46" />
+                    <ellipse class="box" cx="555" cy="125" rx="115" ry="50" />
+                    <path class="arrow" d="M280,180 L255,240 M330,188 L330,240 M380,180 L405,240" />
+                    <ellipse class="box" cx="110" cy="120" rx="60" ry="55" />
+                    <ellipse class="box" cx="330" cy="120" rx="110" ry="70" />
+                    <ellipse class="box" cx="480" cy="42" rx="140" ry="20" transform="rotate(-6 480 42)" />
+                    <!-- 兩套神經網路 -->
+                    <rect x="65" y="95" width="90" height="50" rx="8" style="fill: color-mix(in srgb, var(--positive) 14%, var(--surface)); stroke: var(--positive)" />
+                    <text x="110" y="117">腦</text>
+                    <text class="soft" x="110" y="136">約 14 萬顆</text>
+                    <rect x="250" y="95" width="160" height="50" rx="8" style="fill: color-mix(in srgb, var(--positive) 14%, var(--surface)); stroke: var(--positive)" />
+                    <text x="330" y="117">腹神經索</text>
+                    <text class="soft" x="330" y="136">約 2 萬多顆</text>
+                    <!-- 腦和腹神經索之間的線 -->
+                    <path d="M157,110 L248,110" style="stroke: var(--positive); stroke-width: 3" marker-end="url(#tip-blue)" />
+                    <path d="M248,132 L157,132" style="stroke: var(--negative); stroke-width: 3" marker-end="url(#tip-orange)" />
+                    <text x="195" y="38" style="fill: var(--positive)">下行：1 千多條</text>
+                    <text class="soft" x="195" y="58">腦往下傳命令</text>
+                    <text x="195" y="222" style="fill: var(--negative)">上行：近 2 千條</text>
+                    <text class="soft" x="195" y="242">身體往上回報</text>
+                    <!-- 腹神經索的輸出 -->
+                    <path class="arrow" d="M372,95 L386,64" marker-end="url(#tip-gray)" />
+                    <path class="arrow" d="M330,145 L330,184" marker-end="url(#tip-gray)" />
+                    <text x="490" y="46">翅膀</text>
+                    <text x="460" y="236">六隻腳</text>
+                    <text class="soft" x="110" y="200">頭</text>
+                    <text class="soft" x="555" y="130">腹部</text>
+                </svg>
+            </div>
+            <p>腦有約 14 萬顆神經元，往下傳命令的線只有一千多條，不到 1%。</p>
+
+            <h2>② 腦只下大方向的命令</h2>
+            <p>果蠅看到右邊有東西逼近，腦決定「往左轉」。腹神經索把這一個命令翻譯成：12 條控制方向的小肌肉，哪幾條要收縮。</p>
+            <div class="panel">
+                <svg viewBox="0 0 720 200" role="img" aria-label="腦送出往左轉一個命令，腹神經索把它翻譯成 12 條方向肌肉各自要不要收縮">
+                    <path class="arrow" d="M400,100 L520,21" /><path class="arrow" d="M400,100 L520,63" /><path class="arrow" d="M400,100 L520,77" /><path class="arrow" d="M400,100 L520,105" /><path class="arrow" d="M400,100 L520,119" /><path class="arrow" d="M400,100 L520,147" /><path class="arrow" d="M400,100 L520,175" />
+                    <path class="arrow" style="stroke: var(--positive)" d="M400,100 L520,35" /><path class="arrow" style="stroke: var(--positive)" d="M400,100 L520,49" /><path class="arrow" style="stroke: var(--positive)" d="M400,100 L520,91" /><path class="arrow" style="stroke: var(--positive)" d="M400,100 L520,133" /><path class="arrow" style="stroke: var(--positive)" d="M400,100 L520,161" />
+                    <rect class="box" x="520" y="16" width="80" height="10" rx="3" /><rect class="box" x="520" y="58" width="80" height="10" rx="3" /><rect class="box" x="520" y="72" width="80" height="10" rx="3" /><rect class="box" x="520" y="100" width="80" height="10" rx="3" /><rect class="box" x="520" y="114" width="80" height="10" rx="3" /><rect class="box" x="520" y="142" width="80" height="10" rx="3" /><rect class="box" x="520" y="170" width="80" height="10" rx="3" />
+                    <rect x="520" y="30" width="80" height="10" rx="3" fill="var(--positive)" /><rect x="520" y="44" width="80" height="10" rx="3" fill="var(--positive)" /><rect x="520" y="86" width="80" height="10" rx="3" fill="var(--positive)" /><rect x="520" y="128" width="80" height="10" rx="3" fill="var(--positive)" /><rect x="520" y="156" width="80" height="10" rx="3" fill="var(--positive)" />
+                    <path d="M162,100 L248,100" style="stroke: var(--positive); stroke-width: 3" marker-end="url(#tip-blue)" />
+                    <rect class="box" x="10" y="70" width="150" height="60" rx="10" />
+                    <text x="85" y="96">腦</text>
+                    <text class="soft" x="85" y="117">決定「往左轉」</text>
+                    <rect class="box" x="250" y="70" width="150" height="60" rx="10" />
+                    <text x="325" y="96">腹神經索</text>
+                    <text class="soft" x="325" y="117">翻譯成肌肉的動作</text>
+                    <text class="soft" x="205" y="88">1 個命令</text>
+                    <text x="612" y="96" style="text-anchor: start">12 條方向肌肉</text>
+                    <text class="soft" x="612" y="116" style="text-anchor: start">藍色的要收縮</text>
+                </svg>
+            </div>
+            <p>腦不管右邊那些細節，就像主管說「這週把報表交出來」，不會指定每個人幾點打哪個字。接線圖也看得到這件事：下行的線很少直接接到控制肌肉的神經元，中間都要經過腹神經索。</p>
+            <p class="meta">圖裡哪幾條肌肉收縮只是示意。</p>
+
+            <h2>③ 拍翅膀：神經只管開關，沒有一下一下指揮</h2>
+            <p>提供動力的大肌肉很特別。神經叫它一次，它自己會連續收縮很多次。</p>
+            <div class="panel">
+                <svg viewBox="0 0 720 175" role="img" aria-label="神經每秒只送約 5 次訊號，兩次訊號之間翅膀自己拍了約 40 下">
+                    <path class="arrow" style="stroke-width: 1" d="M150,55 L700,55" />
+                    <path d="M150,25 L150,55 M700,25 L700,55" style="stroke: var(--negative); stroke-width: 3" />
+                    <path d="M150,118 q3.4375,-40 6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0 t6.875,0" style="fill: none; stroke: var(--positive); stroke-width: 2" />
+                    <text x="135" y="45" style="text-anchor: end">神經的訊號</text>
+                    <text x="135" y="123" style="text-anchor: end">翅膀的拍動</text>
+                    <text class="soft" x="425" y="42">這段時間神經沒有訊號</text>
+                    <text class="soft" x="425" y="165">翅膀自己拍了約 40 下</text>
+                </svg>
+            </div>
+            <p>翅膀每秒拍約 200 下，神經每秒只送約 5 次訊號。神經只管「開、關、大概多用力」。每一下拍動是肌肉被拉長後，自己再收縮回來。</p>
+
+            <h2>④ 平衡棒：一條不經過腦的捷徑</h2>
+            <p>果蠅的後翅退化成一對小棒子，叫平衡棒，作用像陀螺儀。它偵測到身體歪了，訊號直接接到控制方向肌肉的神經元。</p>
+            <div class="panel">
+                <svg viewBox="0 0 720 170" role="img" aria-label="眼睛的訊號要經過腦和腹神經索才到翅膀的方向肌肉，平衡棒的訊號直接接過去，不經過腦">
+                    <path class="arrow" d="M110,40 L168,40" marker-end="url(#tip-gray)" />
+                    <path class="arrow" d="M260,40 L318,40" marker-end="url(#tip-gray)" />
+                    <path class="arrow" d="M440,40 L538,78" marker-end="url(#tip-gray)" />
+                    <path d="M110,130 L538,101" style="stroke: var(--positive); stroke-width: 3" marker-end="url(#tip-blue)" />
+                    <rect class="box" x="20" y="20" width="90" height="40" rx="10" /><text x="65" y="45">眼睛</text>
+                    <rect class="box" x="170" y="20" width="90" height="40" rx="10" /><text x="215" y="45">腦</text>
+                    <rect class="box" x="320" y="20" width="120" height="40" rx="10" /><text x="380" y="45">腹神經索</text>
+                    <rect class="box" x="20" y="110" width="90" height="40" rx="10" /><text x="65" y="135">平衡棒</text>
+                    <rect class="box highlight" x="540" y="65" width="160" height="50" rx="10" /><text x="620" y="95">翅膀的方向肌肉</text>
+                    <text x="325" y="142" style="fill: var(--positive)">直接接過去，不經過腦</text>
+                </svg>
+            </div>
+            <p>路線短，所以果蠅修正姿勢非常快。</p>
+
+            <h2>⑤ 沒有頭的果蠅還能做什麼</h2>
+            <div class="panel">
+                <table class="note-table wide">
+                    <tr><th>研究者對無頭果蠅做的事</th><th>結果</th></tr>
+                    <tr><td>刺激身體某一區的感覺神經</td><td>牠會用腳去清那一區</td></tr>
+                    <tr><td>啟動「倒退走」的命令線</td><td>牠會倒退走</td></tr>
+                    <tr><td>啟動「往前走」「清觸角」的命令線</td><td>動作做不完整</td></tr>
+                </table>
+            </div>
+            <p>所以動作的「程式」存在腹神經索裡。但比較複雜的動作，腦要同時送好幾條命令下來，只送一條不夠。</p>
+
+            <h2>⑥ 人工神經網路也有這種分工</h2>
+            <p>強化學習裡，這叫階層式控制：上層的網路決定「往哪走」，下層的網路負責「關節怎麼動」。DeepMind 的研究者在 2019 年整理過這個做法，並且拿它跟動物的神經系統對照。</p>
+
+            <p class="meta">資料來源：
+                <a href="https://elifesciences.org/articles/96084">下行的線怎麼接到肌肉（腹神經索接線圖）</a>、
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7307274">12 條方向肌肉、動力肌肉叫一次收縮多次</a>、
+                <a href="https://arxiv.org/abs/2307.12711">拍翅膀靠肌肉自己振盪</a>、
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7779504">平衡棒直接接到方向肌肉的神經元</a>、
+                <a href="https://elifesciences.org/articles/28804">無頭果蠅會清被刺激的那一區（2017）</a>、
+                <a href="https://actu.epfl.ch/news/fruit-fly-brain-shows-how-simple-commands-turn-int">無頭果蠅倒退走可以、往前走不行（2024，新聞稿）</a>、
+                <a href="https://www.nature.com/articles/s41467-019-13239-6">階層式控制（2019）</a>。
+                腹神經索約 2 萬多顆、下行 1 千多條、上行近 2 千條，這三個數字還沒查到原文。每秒 200 下和 5 次來自搜尋結果的摘要，還沒確認是哪一篇。</p>
+        </main>
+    </body>
+</html>

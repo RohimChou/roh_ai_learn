@@ -12,6 +12,12 @@
         "summary": "DNA 存的是接線規則，不是每個權重；少數地方留到出生後才學。"
     },
     {
+        "file": "01_fly_wing.html",
+        "lesson": "01",
+        "title": "果蠅的腦要管每一下拍翅膀嗎？",
+        "summary": "不用。胸部另一套神經網路管細節，腦只下大方向的命令。"
+    },
+    {
         "file": "07_activation.html",
         "lesson": "07",
         "title": "神經元都是 ReLU(ax + b) 嗎？",
