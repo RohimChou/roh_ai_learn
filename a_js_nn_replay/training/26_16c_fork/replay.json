@@ -1,0 +1,2448 @@
+{
+ "immediate": {
+  "discount": 0,
+  "learn": [
+   {
+    "episode": 1,
+    "position": 0,
+    "direction": "up",
+    "reason": "explore",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ]
+   },
+   {
+    "episode": 2,
+    "position": 0,
+    "direction": "right",
+    "reason": "explore",
+    "reward": 0,
+    "score": 0,
+    "following": 1,
+    "next_best": 0,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ]
+   },
+   {
+    "episode": 2,
+    "position": 1,
+    "direction": "right",
+    "reason": "tie",
+    "reward": 0,
+    "score": 0,
+    "following": 2,
+    "next_best": 0,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ]
+   },
+   {
+    "episode": 2,
+    "position": 2,
+    "direction": "right",
+    "reason": "explore",
+    "reward": 10,
+    "score": 10,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 3,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 4,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 5,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 6,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 7,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 8,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 9,
+    "position": 0,
+    "direction": "right",
+    "reason": "explore",
+    "reward": 0,
+    "score": 0,
+    "following": 1,
+    "next_best": 0,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 9,
+    "position": 1,
+    "direction": "right",
+    "reason": "explore",
+    "reward": 0,
+    "score": 0,
+    "following": 2,
+    "next_best": 10,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 9,
+    "position": 2,
+    "direction": "right",
+    "reason": "best",
+    "reward": 10,
+    "score": 10,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 10,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 11,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 12,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 13,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 14,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 15,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 16,
+    "position": 0,
+    "direction": "right",
+    "reason": "explore",
+    "reward": 0,
+    "score": 0,
+    "following": 1,
+    "next_best": 0,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 16,
+    "position": 1,
+    "direction": "left",
+    "reason": "tie",
+    "reward": 0,
+    "score": 0,
+    "following": 0,
+    "next_best": 4,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 16,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 17,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 18,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 19,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 20,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   }
+  ],
+  "demo": [
+   {
+    "episode": 1,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   }
+  ]
+ },
+ "future": {
+  "discount": 0.9,
+  "learn": [
+   {
+    "episode": 1,
+    "position": 0,
+    "direction": "up",
+    "reason": "explore",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ]
+   },
+   {
+    "episode": 2,
+    "position": 0,
+    "direction": "right",
+    "reason": "explore",
+    "reward": 0,
+    "score": 0,
+    "following": 1,
+    "next_best": 0,
+    "before": [
+     {
+      "up": 4,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ]
+   },
+   {
+    "episode": 2,
+    "position": 1,
+    "direction": "right",
+    "reason": "tie",
+    "reward": 0,
+    "score": 0,
+    "following": 2,
+    "next_best": 0,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ]
+   },
+   {
+    "episode": 2,
+    "position": 2,
+    "direction": "right",
+    "reason": "explore",
+    "reward": 10,
+    "score": 10,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 3,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 4,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 5,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 6,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 7,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 8,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 9,
+    "position": 0,
+    "direction": "right",
+    "reason": "explore",
+    "reward": 0,
+    "score": 0,
+    "following": 1,
+    "next_best": 0,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 9,
+    "position": 1,
+    "direction": "right",
+    "reason": "explore",
+    "reward": 0,
+    "score": 0,
+    "following": 2,
+    "next_best": 10,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 9,
+    "position": 2,
+    "direction": "right",
+    "reason": "best",
+    "reward": 10,
+    "score": 10,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 10,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 11,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 12,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 13,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 14,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 15,
+    "position": 0,
+    "direction": "up",
+    "reason": "best",
+    "reward": 4,
+    "score": 4,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 16,
+    "position": 0,
+    "direction": "right",
+    "reason": "explore",
+    "reward": 0,
+    "score": 0,
+    "following": 1,
+    "next_best": 9.0,
+    "before": [
+     {
+      "up": 4,
+      "right": 0.0
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 16,
+    "position": 1,
+    "direction": "right",
+    "reason": "best",
+    "reward": 0,
+    "score": 0,
+    "following": 2,
+    "next_best": 10,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 16,
+    "position": 2,
+    "direction": "right",
+    "reason": "best",
+    "reward": 10,
+    "score": 10,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 17,
+    "position": 0,
+    "direction": "right",
+    "reason": "best",
+    "reward": 0,
+    "score": 0,
+    "following": 1,
+    "next_best": 9.0,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 17,
+    "position": 1,
+    "direction": "right",
+    "reason": "best",
+    "reward": 0,
+    "score": 0,
+    "following": 2,
+    "next_best": 10,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 17,
+    "position": 2,
+    "direction": "right",
+    "reason": "best",
+    "reward": 10,
+    "score": 10,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 18,
+    "position": 0,
+    "direction": "right",
+    "reason": "best",
+    "reward": 0,
+    "score": 0,
+    "following": 1,
+    "next_best": 9.0,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 18,
+    "position": 1,
+    "direction": "right",
+    "reason": "best",
+    "reward": 0,
+    "score": 0,
+    "following": 2,
+    "next_best": 10,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 18,
+    "position": 2,
+    "direction": "right",
+    "reason": "best",
+    "reward": 10,
+    "score": 10,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 19,
+    "position": 0,
+    "direction": "right",
+    "reason": "best",
+    "reward": 0,
+    "score": 0,
+    "following": 1,
+    "next_best": 9.0,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 19,
+    "position": 1,
+    "direction": "right",
+    "reason": "best",
+    "reward": 0,
+    "score": 0,
+    "following": 2,
+    "next_best": 10,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 19,
+    "position": 2,
+    "direction": "right",
+    "reason": "best",
+    "reward": 10,
+    "score": 10,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 20,
+    "position": 0,
+    "direction": "right",
+    "reason": "best",
+    "reward": 0,
+    "score": 0,
+    "following": 1,
+    "next_best": 9.0,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 20,
+    "position": 1,
+    "direction": "right",
+    "reason": "best",
+    "reward": 0,
+    "score": 0,
+    "following": 2,
+    "next_best": 10,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 20,
+    "position": 2,
+    "direction": "right",
+    "reason": "best",
+    "reward": 10,
+    "score": 10,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   }
+  ],
+  "demo": [
+   {
+    "episode": 1,
+    "position": 0,
+    "direction": "right",
+    "reason": "best",
+    "reward": 0,
+    "score": 0,
+    "following": 1,
+    "next_best": 9.0,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 1,
+    "position": 1,
+    "direction": "right",
+    "reason": "best",
+    "reward": 0,
+    "score": 0,
+    "following": 2,
+    "next_best": 10,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   },
+   {
+    "episode": 1,
+    "position": 2,
+    "direction": "right",
+    "reason": "best",
+    "reward": 10,
+    "score": 10,
+    "following": null,
+    "next_best": null,
+    "before": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ],
+    "after": [
+     {
+      "up": 4,
+      "right": 8.1
+     },
+     {
+      "left": 0,
+      "right": 9.0
+     },
+     {
+      "left": 0,
+      "right": 10
+     }
+    ]
+   }
+  ]
+ }
+}

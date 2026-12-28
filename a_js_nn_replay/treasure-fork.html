@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>16C 岔路上選寶藏 · 強化學習</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="bandit.css" />
+        <link rel="stylesheet" href="treasure.css" />
+        <link rel="stylesheet" href="treasure-fork.css" />
+        <script type="module" src="js/bandit/fork.js"></script>
+    </head>
+    <body>
+        <main>
+            <header>
+                <div>
+                    <nav><a href="./">‹ 首頁</a>　/　強化學習　/　第 16C 題</nav>
+                    <h1>岔路上選寶藏</h1>
+                </div>
+                <div id="modes" class="segment" role="group" aria-label="切換模式">
+                    <button data-mode="learn">AI 學習</button>
+                    <button data-mode="demo">AI 展示</button>
+                </div>
+            </header>
+            <section class="panel rules">
+                <h2>這次的尋寶遊戲怎麼玩？</h2>
+                <p>甲、乙兩台機器人每局都從起點出發。起點有兩條路可以選。</p>
+                <p>機器人往上走一步就拿到小寶藏，得 <strong>4 分</strong>。機器人往右要連走三步才拿到大寶藏，得 <strong>10 分</strong>，前兩步各得 0 分。</p>
+                <p>機器人在第二格和第三格可以往左走回頭路。機器人拿到任一寶藏，這一局就結束。</p>
+                <p>兩台機器人各練習 20 局。每局回到起點，分數歸零，各自的表會留著。</p>
+                <p>練習時，機器人每一步有 20% 的機率探索，不看表隨機選一個方向。展示時機器人不探索。</p>
+                <p><strong>這題比什麼？</strong>練習完以後，兩台機器人從起點各選哪條路，整局各拿幾分。</p>
+            </section>
+            <p class="prerequisite">開始前請先讀 <a id="primer" href="notes/16c_fork.html">兩個寶藏都拿過，模型怎麼決定走哪條路？</a></p>
+            <dialog id="reading" aria-label="第 16C 題前導課">
+                <form method="dialog"><button>回到練習 ×</button></form>
+                <iframe title="第 16C 題前導課"></iframe>
+            </dialog>
+            <p id="intro"></p>
+            <section class="toolbar panel">
+                <div class="segment" aria-label="比較估計方法" role="group">
+                    <button data-method="immediate">甲・只看這一步</button>
+                    <button data-method="future">乙・把下一格也算進來</button>
+                </div>
+                <button id="reset">↺ 從頭開始</button>
+            </section>
+            <div class="arena">
+                <section class="panel stage">
+                    <div class="scoreboard"><span id="step"></span><span>本局實得 <b id="score"></b> 分</span></div>
+                    <div class="track"><div id="progress"></div></div>
+                    <div id="map"></div>
+                    <div id="playback"></div>
+                    <p id="caption"></p>
+                    <div class="math" aria-live="polite">
+                        <strong id="action"></strong>
+                        <p id="formula"></p>
+                        <p id="reason"></p>
+                    </div>
+                </section>
+                <aside class="panel">
+                    <h2 id="title"></h2>
+                    <div id="when" class="segment">
+                        <button data-when="before">更新前</button>
+                        <button data-when="after">更新後</button>
+                    </div>
+                    <table class="estimates">
+                        <thead><tr><th>機器人站在哪？</th><th>往上</th><th>往左</th><th>往右</th></tr></thead>
+                        <tbody id="values"></tbody>
+                    </table>
+                    <p id="guide"></p>
+                    <button class="primary" id="continue"></button>
+                </aside>
+            </div>
+            <section class="panel episodes">
+                <h2>兩台機器人每一局走哪條路、拿幾分？</h2>
+                <p>箭頭依序記錄機器人這一局走的方向。按局數可以跳到目前這台機器人那一局的最後一步。</p>
+                <table>
+                    <thead><tr><th>練習進度</th><th>甲走哪條路？</th><th>甲拿幾分？</th><th>乙走哪條路？</th><th>乙拿幾分？</th></tr></thead>
+                    <tbody id="results"></tbody>
+                    <tfoot><tr><th>20 局合計</th><td></td><td id="total-immediate"></td><td></td><td id="total-future"></td></tr></tfoot>
+                </table>
+            </section>
+            <details class="panel walkthrough" open>
+                <summary>程式怎麼算出這一步的新估計？</summary>
+                <p>這段 Java 風格虛擬碼（pseudocode）跟著學習進度代入數字。甲把折扣因子（discount factor）設為 0，乙設為 0.9。兩者都用步長（step size）1。</p>
+                <pre><code id="learning-code"></code></pre>
+                <p>Python 用 <a href="training/26_16c_fork/main.py">main.py</a> 產生 <a href="training/26_16c_fork/replay.json">逐步紀錄</a>，網頁用 <a href="js/bandit/fork.js">fork.js</a> 重播。</p>
+            </details>
+        </main>
+    </body>
+</html>

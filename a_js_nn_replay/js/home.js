@@ -95,6 +95,7 @@ const bandits = [
     { number: "15+", page: "bandit-memory.html", title: "讓 AI 學會忘記", anchor: "#game" },
     { number: "16A", page: "bandit-rooms.html", title: "換房間玩拉霸機" },
     { number: "16B", page: "treasure.html", title: "走三步才拿到寶藏" },
+    { number: "16C", page: "treasure-fork.html", title: "岔路上選寶藏" },
 ];
 
 function createBanditRow(notes, { number, page, title, anchor = "" }) {

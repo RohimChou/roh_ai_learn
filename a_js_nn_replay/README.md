@@ -96,6 +96,12 @@ python3 a_js_nn_replay/serve.py
 
 `training/26_16b_treasure/main.py` 產生同目錄的 `replay.json`，`check_results.py` 核對每一步的數值。網頁用 `js/bandit/treasure.js` 讀取紀錄並重播。
 
+### 第 16C 題如何觀察機器人選路
+
+請先讀[前導筆記](http://localhost:8000/notes/16c_fork.html)，再開[岔路上選寶藏](http://localhost:8000/treasure-fork.html)。選乙並連按右邊的跳轉按鈕，可以依序看表格改變的四步。乙在第 16 局第 1 步把「起點往右」改成 8.1 分，從第 17 局起自己選往右。甲也拿過兩次大寶藏，展示時仍然往上拿 4 分。
+
+`training/26_16c_fork/main.py` 產生同目錄的 `replay.json`，`check_results.py` 核對每一步的選擇理由和表格。網頁用 `js/bandit/fork.js` 讀取紀錄並重播。
+
 ### 打不開的時候
 
 | 狀況 | 原因與做法 |

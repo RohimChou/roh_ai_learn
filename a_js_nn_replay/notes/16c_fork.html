@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>兩個寶藏都拿過，模型怎麼決定走哪條路？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page primer">
+            <a id="home" href="../">‹ 首頁</a>
+            <p class="meta">第 16C 題・強化學習（Reinforcement Learning）</p>
+            <h1>兩個寶藏都拿過，模型怎麼決定走哪條路？</h1>
+            <p class="key-point">甲和乙都拿過 4 分的小寶藏和 10 分的大寶藏。練習完以後，甲仍然往上拿 4 分，乙改往右拿 10 分。乙把大寶藏的 10 分一格一格傳回起點，起點往右的估計變成 8.1 分，超過往上的 4 分。</p>
+            <p>這篇照下面的順序講。公式和完整虛擬碼放在最後，你想深入時再看。</p>
+            <ol>
+                <li><a href="#rules">這次的尋寶遊戲怎麼玩？</a></li>
+                <li><a href="#table">一格為什麼要記兩個數字？</a></li>
+                <li><a href="#choose">機器人怎麼選方向？</a></li>
+                <li><a href="#update">機器人走完一步，怎麼改表？</a></li>
+                <li><a href="#four">跟著乙看四個關鍵步，8.1 分怎麼超過 4 分？</a></li>
+                <li><a href="#first">甲也拿過大寶藏，為什麼還是往上走？</a></li>
+                <li><a href="#half">如果每步改打五折，機器人會選哪條路？</a></li>
+            </ol>
+
+            <h2 id="rules">1. 這次的尋寶遊戲怎麼玩？</h2>
+            <div class="treasure-path fork" role="img" aria-label="機器人從起點往上走一步，拿到 4 分的小寶藏。機器人從起點往右走到第二格拿 0 分，走到第三格拿 0 分，走到大寶藏拿 10 分。機器人在第二格和第三格可以往左走回頭路。">
+                <div class="cell near"><b>💰</b>小寶藏</div>
+                <div class="hop rise">拿 4 分</div>
+                <div class="cell"><b>🤖</b>起點</div>
+                <div class="hop both">拿 0 分</div>
+                <div class="cell"><b>·</b>第二格</div>
+                <div class="hop both">拿 0 分</div>
+                <div class="cell"><b>·</b>第三格</div>
+                <div class="hop">拿 10 分</div>
+                <div class="cell"><b>💰</b>大寶藏</div>
+            </div>
+            <ul>
+                <li><strong>機器人從哪裡出發？</strong>甲、乙兩台機器人每局都從起點出發。</li>
+                <li><strong>機器人能做什麼？</strong>機器人在起點可以往上或往右走。機器人在第二格和第三格可以往右走，也可以往左走回頭路。</li>
+                <li><strong>機器人怎麼得分？</strong>機器人往上走一步就拿到小寶藏，得 4 分。機器人往右要連走三步才拿到大寶藏，得 10 分，前兩步各得 0 分。機器人往左走也得 0 分。</li>
+                <li><strong>一局何時結束？</strong>機器人拿到任一個寶藏，這一局（episode）就結束。兩台機器人各練習 20 局。</li>
+                <li><strong>下一局保留什麼？</strong>機器人回到起點，實得分數歸零，表上的估計會留著。</li>
+            </ul>
+            <p>上一題只有一條路，機器人不用選。這題有兩條路，所以要比的是<strong>兩台機器人練習完以後，從起點各選哪條路、整局各拿幾分</strong>。</p>
+
+            <h2 id="table">2. 一格為什麼要記兩個數字？</h2>
+            <p>上一題每格只能往右走，所以每格只記一個數字。這題的機器人在每一格都有兩個方向可以選，所以每個方向要各記一個估計，機器人才能比較。</p>
+            <p>表上每個數字代表機器人估計<strong>「從這一格往這個方向走，值幾分」</strong>。這張表叫行動價值表（Q-table），練習頁右邊的「乙的表記著什麼？」就是乙的表。練習開始前，每格都記著 0 分。「—」代表機器人在那一格不能往那個方向走。</p>
+            <table class="note-table wide">
+                <thead><tr><th>機器人站在哪？</th><th>往上</th><th>往左</th><th>往右</th></tr></thead>
+                <tbody>
+                    <tr><td>起點</td><td>0</td><td>—</td><td>0</td></tr>
+                    <tr><td>第二格</td><td>—</td><td>0</td><td>0</td></tr>
+                    <tr><td>第三格</td><td>—</td><td>0</td><td>0</td></tr>
+                </tbody>
+            </table>
+            <p>機器人每走一步會用到這張表兩次。機器人先讀表決定往哪走，走完再改表上的一格。</p>
+
+            <h2 id="choose">3. 機器人怎麼選方向？</h2>
+            <p>機器人站在哪一格，就讀表上那一列，選分數最高的方向。練習時，機器人每一步還有 20% 的機率探索，也就是不看表，隨機選一個方向。</p>
+            <pre class="note-code java"><code>// 機器人站在某一格，要往哪個方向走？
+// row 是表上這一格那一列。
+// 例：起點這一列記著往上 4 分、往右 0 分。
+int chooseDirection(double[] row) {
+    // 機器人有 20% 的機率探索，隨機選一個方向。
+    if (random() &lt; 0.2) return randomDirection(row);
+    // 其餘時候，機器人選這一列分數最高的方向。
+    // 幾個方向一樣高時，機器人隨機選其中一個。
+    return bestDirection(row);
+}</code></pre>
+            <p><strong>機器人為什麼要探索？</strong>機器人第一局往上拿到 4 分以後，起點往上記著 4 分，起點往右還記著 0 分。機器人如果只選最高分，就會每一局都往上走，永遠不知道右邊有 10 分。</p>
+            <p>展示時機器人不探索，只選最高分，你才看得出它學到什麼。</p>
+
+            <h2 id="update">4. 機器人走完一步，怎麼改表？</h2>
+            <p>機器人每走一步，只改一格，就是「剛才站的那一格、剛才選的那個方向」。甲和乙只差在把那一格改成幾分。</p>
+            <table class="note-table wide symbols steps">
+                <thead><tr><th>機器人</th><th>機器人走完一步，把那一格改記成幾分？</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">甲</th><td>甲只寫下這一步實拿的分數。</td></tr>
+                    <tr><th scope="row">乙</th><td>乙寫下這一步實拿的分數，再加上<strong>下一格那一列最高的分數打九折</strong>。</td></tr>
+                </tbody>
+            </table>
+            <p>乙的規則和上一題只差「最高」兩個字。上一題的下一格只記一個數字，這題的下一格記著兩個方向，乙要挑一個來用。</p>
+            <pre class="note-code java"><code>// 乙走完一步，要把表上那一格改記成幾分？
+// reward 是這一步實拿的分數。
+// nextRow 是下一格那一列。
+double newValue(int reward, double[] nextRow) {
+    // 乙拿到寶藏，這局結束，沒有下一格可查。
+    if (nextRow == null) return reward;
+    // 乙找出下一格那一列最高的分數，打九折，
+    // 再加上這一步實拿的分數。
+    return reward + 0.9 * max(nextRow);
+}</code></pre>
+            <p><strong>乙為什麼挑最高的分數？</strong>乙走到下一格以後，會選那一列分數最高的方向繼續走。所以「走到下一格」值幾分，要看下一格最好的方向值幾分。</p>
+            <p>這種用下一格最高估計來改表的方法叫 Q 學習（Q-learning）。甲用同一段程式，把 0.9 換成 0。</p>
+
+            <h2 id="four">5. 跟著乙看四個關鍵步，8.1 分怎麼超過 4 分？</h2>
+            <p>乙練習 20 局，一共走了 34 步，表上的數字只在下面四步改變。你可以在「AI 學習」選乙，連按右邊的跳轉按鈕，依序看這四步。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>乙走哪一步？</th><th>乙怎麼走？</th><th>下一格最高記著幾分？</th><th>乙把哪一格改成幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="line">第 1 局第 1 步</span></td><td>乙探索，從起點往上拿到小寶藏，實拿 4 分</td><td>乙拿到寶藏，沒有下一格</td><td>乙把「起點往上」改成 4 分</td></tr>
+                    <tr><td><span class="line">第 2 局第 3 步</span></td><td>乙探索，從第三格往右拿到大寶藏，實拿 10 分</td><td>乙拿到寶藏，沒有下一格</td><td>乙把「第三格往右」改成 10 分</td></tr>
+                    <tr><td><span class="line">第 9 局第 2 步</span></td><td>乙探索，從第二格往右走到第三格，實拿 0 分</td><td>第三格記著往左 0 分、往右 10 分，最高是 10 分</td><td><span class="line">0 + 0.9 × 10 = 9</span>乙把「第二格往右」改成 9 分</td></tr>
+                    <tr class="chosen"><td><span class="line">第 16 局第 1 步</span></td><td>乙探索，從起點往右走到第二格，實拿 0 分</td><td>第二格記著往左 0 分、往右 9 分，最高是 9 分</td><td><span class="line">0 + 0.9 × 9 = 8.1</span>乙把「起點往右」改成 8.1 分</td></tr>
+                </tbody>
+            </table>
+            <p>這四步都是乙探索時走出來的。第 3 到第 8 局、第 10 到第 15 局，乙沒有探索到右邊，每一局都選分數最高的往上，拿 4 分就結束。</p>
+            <p><strong>乙第 2 局就拿到 10 分，起點往右為什麼等到第 16 局才改？</strong>原因和上一題相同。乙每一步只查隔壁的下一格，10 分每次只能往起點傳一格。乙一共往右走了三趟，才把分數傳到起點。</p>
+            <table class="note-table wide">
+                <thead><tr><th>乙的表何時記錄？</th><th>起點往上</th><th>起點往右</th><th>第二格往右</th><th>第三格往右</th></tr></thead>
+                <tbody>
+                    <tr><td>第 1 局結束後</td><td class="chosen">4</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>第 2 局結束後</td><td>4</td><td>0</td><td>0</td><td class="chosen">10</td></tr>
+                    <tr><td>第 9 局結束後</td><td>4</td><td>0</td><td class="chosen">9</td><td>10</td></tr>
+                    <tr><td>第 16 局結束後</td><td>4</td><td class="chosen">8.1</td><td>9</td><td>10</td></tr>
+                </tbody>
+            </table>
+            <p>乙練習時沒有從第二格或第三格往左走過，所以表上往左的兩格一直記著 0 分。</p>
+            <p>第 16 局第 1 步用到了「最高」。乙走到第二格時，第二格那一列記著往左 0 分、往右 9 分。乙挑了較高的 9 分，才算出 8.1 分。</p>
+            <pre class="note-code aligned"><code><span>起點往右</span><span>=</span><span>實拿 + 0.9 × 第二格最高的分數</span></code><code><span></span><span>=</span><span>0 + 0.9 × 9</span></code><code><span></span><span>=</span><span>8.1</span></code></pre>
+            <p class="key-point">第 16 局第 1 步之後，起點往右記著 8.1 分，超過往上的 4 分。從第 17 局起，乙不用探索，也會自己選往右，連續四局都拿 10 分。</p>
+
+            <h2 id="first">6. 甲也拿過大寶藏，為什麼還是往上走？</h2>
+            <p>甲和乙用同一串亂數，所以甲在第 2 局和第 9 局也探索到大寶藏，各拿了 10 分。甲把「第三格往右」改成 10 分，但是這 10 分傳不出第三格。</p>
+            <p>以第 9 局第 2 步為例。甲從第二格往右走到第三格，也查到第三格最高記著 10 分，卻把它乘以 0。</p>
+            <pre class="note-code aligned"><code><span>甲的第二格往右</span><span>=</span><span>0 + 0 × 10</span></code><code><span></span><span>=</span><span>0</span></code><code class="group"><span>乙的第二格往右</span><span>=</span><span>0 + 0.9 × 10</span></code><code><span></span><span>=</span><span>9</span></code></pre>
+            <p>甲的「起點往右」因此一直記著 0 分，比往上的 4 分低。你按「看學完後的第一步」會進入「AI 展示」，兩台機器人只查表，不探索，也不改表。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>機器人</th><th>起點往上記著幾分？</th><th>起點往右記著幾分？</th><th>機器人展示時選哪條路，整局實拿幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td>甲</td><td>甲記著 4 分</td><td>甲記著 0 分</td><td>甲往上走，整局實拿 4 分</td></tr>
+                    <tr><td>乙</td><td>乙記著 4 分</td><td>乙記著 8.1 分</td><td>乙往右走，整局實拿 10 分</td></tr>
+                </tbody>
+            </table>
+            <p>乙記的 8.1 分是把 10 分打兩次九折的估計，乙整局實拿的仍然是 10 分。乙只用估計來比較兩條路哪一條比較值得走。</p>
+
+            <h2 id="half">7. 如果每步改打五折，機器人會選哪條路？</h2>
+            <p>打幾折代表機器人多願意等。假設丙每晚一步就把分數打五折，其餘規則和乙相同。</p>
+            <pre class="note-code aligned"><code><span>第三格往右</span><span>=</span><span>10</span></code><code class="group"><span>第二格往右</span><span>=</span><span>0 + 0.5 × 10</span></code><code><span></span><span>=</span><span>5</span></code><code class="group"><span>起點往右</span><span>=</span><span>0 + 0.5 × 5</span></code><code><span></span><span>=</span><span>2.5</span></code></pre>
+            <p>大寶藏折算到起點只剩 2.5 分，比小寶藏的 4 分低，所以丙會往上走。練習頁沒有放丙。<code>check_results.py</code> 讓丙用同一串亂數練習 20 局，丙的表記著同樣的 10、5、2.5 分，展示時丙往上走。</p>
+
+            <h2 id="formula">補充一：把乙的規則寫成公式</h2>
+            <p>其他教材會用符號寫同一條規則。下表以第 16 局第 1 步為例，對照每個符號代入哪個數字。</p>
+            <table class="note-table wide symbols long">
+                <thead><tr><th>符號</th><th>符號代表什麼？第 16 局第 1 步代入多少？</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">s</th><td>狀態（state）表示機器人站在哪一格。乙站在<strong>起點</strong>。</td></tr>
+                    <tr><th scope="row">a</th><td>行動（action）表示機器人往哪個方向走。乙選了<strong>往右</strong>。</td></tr>
+                    <tr><th scope="row">Q(s, a)</th><td>Q(s, a) 表示表上「在 s 這一格往 a 方向走」記的估計。「起點往右」原本記著 <strong>0 分</strong>。</td></tr>
+                    <tr><th scope="row">r</th><td>獎勵（reward）表示這一步實拿幾分。乙走到第二格拿 <strong>0 分</strong>。</td></tr>
+                    <tr><th scope="row">γ</th><td>折扣因子（discount factor）決定晚一步拿到的分數保留幾成。乙設為 <strong>0.9</strong>，甲設為 0。</td></tr>
+                    <tr><th scope="row">s′</th><td>s′ 表示機器人走到的下一格。乙走到<strong>第二格</strong>。</td></tr>
+                    <tr><th scope="row">max Q(s′, a′)</th><td>這一項表示下一格那一列最高的估計。第二格記著往左 0 分、往右 9 分，最高是 <strong>9 分</strong>。</td></tr>
+                </tbody>
+            </table>
+            <p>乙先算出「剛才那一步值幾分」，這個答案叫學習目標（target）。</p>
+            <pre class="note-code aligned"><code><span>目標</span><span>=</span><span>r + γ × max Q(s′, a′)</span></code><code><span></span><span>=</span><span>0 + 0.9 × max(0, 9)</span></code><code><span></span><span>=</span><span>0 + 0.9 × 9</span></code><code><span></span><span>=</span><span>8.1</span></code></pre>
+            <p>乙接著用目標修正舊的估計。步長（step size）α 決定乙修正幾成誤差。這題的地圖和獎勵都固定，我們沿用上一題把 α 設為 1，所以乙直接把目標寫回表上。</p>
+            <pre class="note-code aligned"><code><span>新的 Q(s, a)</span><span>=</span><span>Q(s, a) + α × (目標 − Q(s, a))</span></code><code><span></span><span>=</span><span>0 + 1 × (8.1 − 0)</span></code><code><span></span><span>=</span><span>8.1</span></code></pre>
+
+            <h2 id="learn-step">補充二：完整虛擬碼怎麼讀表和寫表？</h2>
+            <p>第 4 節的 <code>newValue</code> 只算出新估計。下面的完整版多做兩件事：乙從二維陣列（array）讀出舊值和下一格那一列，再用步長把新值寫回陣列。</p>
+            <p><code>table</code> 的三列依序是起點、第二格和第三格。起點那一列依序記錄往上、往右，第二格和第三格那一列依序記錄往左、往右。以第 16 局第 1 步為例，乙<strong>讀取 <code>table[1]</code> 那一列的最高分 9 分，更新 <code>table[0][1]</code></strong>。</p>
+            <pre class="note-code java"><code>// 來源：training/26_16c_fork/main.py
+// 第 28–37 行的 choose 決定方向。
+// 第 40–45 行的 update_value 算出新值。
+// 第 48–68 行的 walk 讀取下一格那一列，再寫回剛走的那一格。
+double[][] learnStep(
+    double[][] table,
+    int position, int direction,
+    int reward, Integer following,
+    double discount, double stepSize
+) {
+    // 乙從起點（索引 0）往右（索引 1）走，這格原本記著 0 分。
+    double old = table[position][direction];
+    // 乙先把目標設為這一步的獎勵 r（0 分）。
+    double target = reward;
+
+    // 乙走到第二格（索引 1），還沒拿到寶藏。
+    if (following != null) {
+        // 第二格那一列記著 {0, 9}，最高是 9 分。
+        double nextBest = max(table[following]);
+        // 乙把目標改成 0 + 0.9 × 9，也就是 8.1 分。
+        target += discount * nextBest;
+    }
+
+    // 乙只改「起點往右」，算出 0 + 1 × (8.1 − 0) = 8.1。
+    table[position][direction] = old
+        + stepSize * (target - old);
+    return table;
+}
+
+// 乙把折扣因子 γ 設為 0.9，步長 α 設為 1。
+double[][] table = {{4, 0}, {0, 9}, {0, 10}};
+learnStep(table, 0, 1, 0, 1, 0.9, 1);
+// → 乙把「起點往右」改成 8.1 分，
+//   函式回傳 {{4, 8.1}, {0, 9}, {0, 10}}。</code></pre>
+            <p><strong>乙拿到寶藏的那一步，還要查下一格嗎？</strong>乙拿到寶藏時沒有下一格，程式把 <code>following</code> 設為 <code>null</code>。乙跳過 <code>if</code> 裡的計算，直接用實拿的分數當目標。</p>
+            <p><a id="start" class="notes-link" href="../treasure-fork.html?mode=learn">我讀完了，開始第 16C 題 ›</a></p>
+            <p class="meta">Python 在 <a target="_top" href="../training/26_16c_fork/main.py">main.py</a> 產生 <a target="_top" href="../training/26_16c_fork/replay.json">逐步紀錄</a>，<a target="_top" href="../training/26_16c_fork/check_results.py">check_results.py</a> 核對每一步，網頁用 <a target="_top" href="../js/bandit/fork.js">fork.js</a> 重播。</p>
+        </main>
+        <script type="module">
+            import { highlight } from "../js/bandit/highlight.js";
+
+            // 沿用練習頁的語法上色，保留原始縮排和可複製的註解。
+            for (const block of document.querySelectorAll(".java code")) {
+                const lines = block.textContent.split("\n");
+                block.replaceChildren();
+                for (const [index, line] of lines.entries()) {
+                    if (index > 0) block.append("\n");
+                    if (line.trimStart().startsWith("//")) {
+                        const comment = document.createElement("span");
+                        comment.className = "comment";
+                        comment.textContent = line;
+                        block.append(comment);
+                    } else {
+                        block.append(highlight(line));
+                    }
+                }
+            }
+
+            const dialog = window.frameElement?.closest("dialog");
+            if (dialog) {
+                document.getElementById("home").hidden = true;
+                const start = document.getElementById("start");
+                start.textContent = "我讀完了，回到練習 ›";
+                start.onclick = (event) => {
+                    event.preventDefault();
+                    dialog.close();
+                };
+            }
+        </script>
+    </body>
+</html>
