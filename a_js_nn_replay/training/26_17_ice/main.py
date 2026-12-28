@@ -92,10 +92,13 @@ def walk(table, slip, episodes, learn, rng, step_size=STEP_SIZE):
 
 def summarize(frames):
     """統計測試時掉下懸崖幾局、拿到寶藏幾局、平均每局拿幾分。"""
-    ends = [frame for frame in frames if (frame[6], frame[7]) in REWARDS]
-    falls = sum(frame[8] < 0 for frame in ends)
-    return dict(episodes=frames[-1][0], falls=falls, treasures=len(ends) - falls,
-                average=round(sum(frame[8] for frame in ends) / frames[-1][0], 2))
+    steps = [dict(zip(FIELDS, frame)) for frame in frames]
+    # 走進懸崖或寶藏的那一步才有分數，其他步都是 0 分。
+    scores = [step["reward"] for step in steps if step["reward"]]
+    falls = sum(score < 0 for score in scores)
+    episodes = steps[-1]["episode"]
+    return dict(episodes=episodes, falls=falls, treasures=len(scores) - falls,
+                average=round(sum(scores) / episodes, 2))
 
 
 def exact(slip):

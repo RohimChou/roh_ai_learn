@@ -29,6 +29,9 @@ const player = createPlayback(get("playback"), (step, advance) => {
 
 // 負數改用全形減號，和算式裡的減號一致。
 const show = (value) => String(value).replace("-", "−");
+// 「中2」這種格名後面接中文時補一個空格，寫成「中2 往右」，和筆記一致。
+const spaced = (text) => text.replace(/([上中][1-3])(?=[\u4e00-\u9fff])/g, "$1 ");
+const write = (id, text) => { get(id).textContent = spaced(text); };
 const name = (row, column) => places[row][column];
 
 // 回傳這一步是該局的第幾步。
@@ -96,14 +99,14 @@ function drawHistory(frames, step, frame, cell) {
     const x = (index) => 28 + 264 * index / Math.max(1, all.length);
     const y = (value) => 55 - 4.5 * value;
     const points = [[0, 0], ...seen.map((item, index) => [index + 1, item.new])].map(([index, value]) => `${x(index).toFixed(1)},${y(value).toFixed(1)}`).join(" ");
-    get("history-title").textContent = `「${cell}」的分數怎麼變？`;
+    write("history-title", `「${cell}」的分數怎麼變？`);
     get("chart").innerHTML = `
         <line class="zero" x1="28" x2="292" y1="${y(0)}" y2="${y(0)}"/>
         <line class="exact" x1="28" x2="292" y1="${y(exact)}" y2="${y(exact)}"/>
         <polyline class="line" points="${points}"/>
         <text x="2" y="${y(10) + 3}">10</text><text x="2" y="${y(0) + 3}">0</text><text x="2" y="${y(-10) + 3}">−10</text>`;
-    get("history-note").textContent = `${models[method]}到這一步為止改了這一格 ${seen.length} 次，練習 ${episodes} 局一共改 ${all.length} 次。` +
-        `虛線是長期平均 ${show(exact)} 分，${models[method]}不知道這個數字，只能一次一次靠近。`;
+    write("history-note", `${models[method]}到這一步為止改了這一格 ${seen.length} 次，練習 ${episodes} 局一共改 ${all.length} 次。` +
+        `虛線是長期平均 ${show(exact)} 分，${models[method]}不知道這個數字，只能一次一次靠近。`);
 }
 
 function render() {
@@ -136,56 +139,60 @@ function render() {
     get("score").textContent = show(step ? score : 0);
     get("progress").style.width = 100 * step / frames.length + "%";
     // 每格下面的小字是表上這一格目前最高分的方向。懸崖和寶藏是終點，寫的是走到會拿幾分。
-    get("map").innerHTML = places.flatMap((names, r) => names.map((label, c) => {
-        const end = r === 2 && c > 0;
-        const marks = [here[0] === r && here[1] === c ? "here" : "", end ? (c === 1 ? "cliff" : "goal") : "",
-            step && slipped && wanted[0] === r && wanted[1] === c ? "wanted" : ""].join(" ");
-        const icon = here[0] === r && here[1] === c ? "🤖" : end ? (c === 1 ? "🕳️" : "💰") : r === 2 ? "·" : "🧊";
-        const top = end ? "" : best(values[r][c]);
-        const hint = end ? (c === 1 ? "掉下去扣 10 分" : "走到拿 10 分")
-            : Object.values(values[r][c]).every(value => value === 0) ? "表上都記著 0 分"
-            : `最高是<b>${directions[top]} ${show(values[r][c][top])} 分</b>`;
+    get("map").innerHTML = places.flatMap((names, rowIndex) => names.map((label, columnIndex) => {
+        const end = rowIndex === 2 && columnIndex > 0;
+        const occupied = here[0] === rowIndex && here[1] === columnIndex;
+        const marks = [occupied ? "here" : "", end ? (columnIndex === 1 ? "cliff" : "goal") : "",
+            step && slipped && wanted[0] === rowIndex && wanted[1] === columnIndex ? "wanted" : ""].join(" ");
+        const icon = occupied ? "🤖" : end ? (columnIndex === 1 ? "🕳️" : "💰") : rowIndex === 2 ? "·" : "🧊";
+        const estimates = values[rowIndex][columnIndex];
+        const top = end ? "" : best(estimates);
+        const hint = end ? (columnIndex === 1 ? "掉下去扣 10 分" : "走到拿 10 分")
+            : Object.values(estimates).every(value => value === 0) ? "表上都記著 0 分"
+            : `最高是<b>${directions[top]} ${show(estimates[top])} 分</b>`;
         return `<div class="${marks}"><span>${icon}</span>${label}<small>${hint}</small></div>`;
     })).join("");
-    const result = reward < 0 ? `掉下懸崖，這一步扣 10 分` : reward > 0 ? `拿到寶藏，這一步得 10 分` : `這一步得 0 分`;
-    get("caption").textContent = !step ? `${model}站在起點。近路貼著懸崖走中排，遠路繞到上排。`
+    // 落點的名字已經寫出懸崖或寶藏，這裡只補這一步拿幾分。
+    const result = reward < 0 ? "這一步扣 10 分" : `這一步得 ${reward} 分`;
+    write("caption", !step ? `${model}站在起點。近路貼著懸崖走中排，遠路繞到上排。`
         : slipped ? `${model}想從${name(row, column)}${directions[direction]}走到${name(...wanted)}，但是滑倒了，往下滑到${destination}，${result}。`
-        : `${model}從${name(row, column)}${directions[direction]}走到${destination}，${result}。`;
+        : `${model}從${name(row, column)}${directions[direction]}走到${destination}，${result}。`);
     get("title").textContent = `${model}的表記著什麼？`;
     get("when").hidden = !learning || !step;
-    get("values").innerHTML = places.flatMap((names, r) => names.map((label, c) => r === 2 && c > 0 ? "" :
+    get("values").innerHTML = places.flatMap((names, rowIndex) => names.map((label, columnIndex) => rowIndex === 2 && columnIndex > 0 ? "" :
         `<tr><td>${label}</td>` + Object.keys(directions).map(key => {
-            if (!(key in values[r][c])) return `<td class="none">—</td>`;
-            const changed = step && r === row && c === column && key === direction;
-            const read = step && learning && !ended && r === next[0] && c === next[1] && values[r][c][key] === nextBest;
-            return `<td class="${changed ? "focus" : read ? "read" : ""}">${show(values[r][c][key])}</td>`;
+            const estimates = values[rowIndex][columnIndex];
+            if (!(key in estimates)) return `<td class="none">—</td>`;
+            const changed = step && rowIndex === row && columnIndex === column && key === direction;
+            const read = step && learning && !ended && rowIndex === next[0] && columnIndex === next[1] && estimates[key] === nextBest;
+            return `<td class="${changed ? "focus" : read ? "read" : ""}">${show(estimates[key])}</td>`;
         }).join("") + "</tr>")).join("");
-    get("guide").textContent = !step
+    write("guide", !step
         ? (learning ? "兩台機器人從空白的表開始，每格都記著 0 分。「—」代表那個方向是地圖外面，機器人不能走。" : `這張表保留第 ${episodes} 局結束時的估計。`)
         : !learning ? `淡色格是${model}這一步選的「${cell}」。測試時${model}只查表，不改表。`
         : `淡色格是${model}這一步改的「${cell}」，更新前記著 ${show(old)} 分，更新後記著 ${show(frame.new)} 分。` +
-            (ended ? "" : `框起來的是${model}實際走到的${destination}最高的估計。`);
-    get("action").textContent = !step ? `${model}站在起點，可以往上或往右。往右就是懸崖。`
+            (ended ? "" : `框起來的是${model}實際走到的${destination}最高的估計。`));
+    write("action", !step ? `${model}站在起點，可以往上或往右。往右就是懸崖。`
         : reason === "explore" ? `${model}這次探索，不看表，隨機選到${directions[direction]}。`
         : reason === "tie" ? `${name(row, column)}這一列記著${describe(before[row][column])}，最高分不只一個，${model}隨機選到${directions[direction]}。`
-        : `${name(row, column)}這一列記著${describe(before[row][column])}，${model}選分數最高的${directions[direction]}。`;
-    get("formula").innerHTML = !step ? `起點這一列記著${describe(before[2][0])}`
+        : `${name(row, column)}這一列記著${describe(before[row][column])}，${model}選分數最高的${directions[direction]}。`);
+    get("formula").innerHTML = spaced(!step ? `起點這一列記著${describe(before[2][0])}`
         : !learning ? `${model}出發前估「${cell}」值 ${show(old)} 分，這一步實拿 ${show(reward)} 分`
         : (ended ? `目標 = 這一步實拿 = ${show(target)} 分` : `目標 = ${show(reward)} + ${data.discount} × ${show(nextBest)} = ${show(target)} 分`) +
-            `<br>新估計 = ${show(old)} + ${STEP_SIZE} × (${show(target)} − ${old < 0 ? `(${show(old)})` : old}) = ${show(frame.new)} 分`;
-    get("reason").textContent = !learning ? (slipped ? `${model}滑倒了。測試時${model}照表走，滑倒是冰面造成的。` : "測試時機器人不探索，每一步都選表上最高分的方向。")
+            `<br>新估計 = ${show(old)} + ${STEP_SIZE} × (${show(target)} − ${old < 0 ? `(${show(old)})` : old}) = ${show(frame.new)} 分`);
+    write("reason", !learning ? (slipped ? `${model}滑倒了。測試時${model}照表走，滑倒是冰面造成的。` : "測試時機器人不探索，每一步都選表上最高分的方向。")
         : !step ? "按右邊的按鈕可以直接跳到關鍵的那一步。"
         : (slipped ? `${model}選的是${directions[direction]}，所以改的是「${cell}」，不是往下。` : "") +
             (ended ? `${model}這一局結束，沒有下一格可查，目標就是這一步實拿的分數。` : `${destination}這一列記著${describe(before[next[0]][next[1]])}，最高是 ${show(nextBest)} 分。`) +
-            `${model}的步長是 ${STEP_SIZE}，只把「${cell}」往目標修正一成，新估計四捨五入到小數第二位。`;
+            `${model}的步長是 ${STEP_SIZE}，只把「${cell}」往目標修正一成，新估計四捨五入到小數第二位。`);
     get("history").hidden = !learning || !step;
     if (learning && step) drawHistory(frames, step, frame, cell);
     // 跳轉按鈕依序帶讀者看關鍵時刻，最後進入測試。
     const jump = get("continue");
-    const target_ = learning ? moments(data[method].learn).find(moment => moment.step > step) : null;
-    if (target_) {
-        jump.textContent = target_.label;
-        jump.onclick = () => seek("learn", target_.step);
+    const upcoming = learning ? moments(data[method].learn).find(moment => moment.step > step) : null;
+    if (upcoming) {
+        jump.textContent = upcoming.label;
+        jump.onclick = () => seek("learn", upcoming.step);
     } else if (learning) {
         jump.textContent = "看學完後在冰面上的測試";
         jump.onclick = () => seek("demo", 1);
@@ -232,7 +239,7 @@ function showCode({ old, reward, next_row: nextRow, next_column: nextColumn, nex
         if (note) {
             const comment = document.createElement("span");
             comment.className = "comment";
-            comment.textContent = "// " + note;
+            comment.textContent = "// " + spaced(note);
             line.append(comment);
         }
         get("learning-code").append(line);

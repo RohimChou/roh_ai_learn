@@ -77,12 +77,26 @@ assert (icy["table"][1][0]["right"], icy["table"][1][0]["up"]) == (2.81, 4.23)
 slip_falls = [index for index, frame in enumerate(icy["learn"]) if frame[5] and frame[8] == -10]
 assert icy["learn"][slip_falls[0]] == [4, 1, 1, "right", "tie", 1, 2, 1, -10, None, 0.0, -1.0]
 assert sum(frame[0] == 4 for frame in icy["learn"][:slip_falls[0] + 1]) == 11
+# 筆記第 5、6 節引用的數字：乙選了 161 次「中2 往右」，46 次滑下懸崖。
+# 最後 100 次更新在 -1.27 到 7.34 分之間晃動，平均 2.98 分，結束時停在 3.3 分。
+visits = [frame for frame in icy["learn"] if frame[1:4] == [1, 1, "right"]]
+recent = [frame[11] for frame in visits[-100:]]
+assert (len(visits), sum(frame[5] for frame in visits)) == (161, 46)
+assert (min(recent), max(recent), round(sum(recent) / 100, 2), recent[-1]) == (-1.27, 7.34, 2.98, 3.3)
+# 筆記第 6 節的手算例子：沒滑倒、沒滑倒、滑倒、沒滑倒、沒滑倒。
+value, history = 0, []
+for reward, next_best in ((0, 10), (0, 10), (-10, None), (0, 10), (0, 10)):
+    value = update_value(value, reward, next_best, DISCOUNT, STEP_SIZE)
+    history.append(value)
+assert history == [0.9, 1.71, 0.54, 1.39, 2.15]
 # 乙練習時實際滑倒的比例要接近 30%。
 chances = [frame[5] for frame in icy["learn"] if (frame[1], frame[2]) != START and frame[3] != "down"]
 assert abs(sum(chances) / len(chances) - 0.3) < 0.03 and not any(frame[5] for frame in dry["learn"])
 # 兩張表都在冰面上測試 1000 局：甲掉下懸崖 301 局，乙掉下 98 局。
 assert dry["test"] == dict(episodes=1000, falls=301, treasures=699, average=3.98)
 assert icy["test"] == dict(episodes=1000, falls=98, treasures=902, average=8.04)
+# 練習頁只重播前 20 局，這 20 局裡甲掉下 8 局，乙掉下 4 局。
+assert [sum(frame[8] < 0 for frame in model["demo"]) for model in (dry, icy)] == [8, 4]
 # 步長改成 1 時，「中3 往下」學到 10 分以後，「中2 往右」只會記 9 分或 -10 分。
 jumpy = experiment(SEED, 1, {"icy": SLIPS["icy"]})["icy"]["learn"]
 learned = next(index for index, frame in enumerate(jumpy) if frame[1:4] == [1, 2, "down"])
