@@ -18,6 +18,8 @@
             <ol>
                 <li><a href="#rules">這次的尋寶遊戲怎麼玩？</a></li>
                 <li><a href="#table">一格為什麼要記兩個數字？</a></li>
+                <li><a href="#meaning">表上的分數代表什麼？</a></li>
+                <li><a href="#discount">乙為什麼把晚拿到的分數打九折？</a></li>
                 <li><a href="#choose">機器人怎麼選方向？</a></li>
                 <li><a href="#update">機器人走完一步，怎麼改表？</a></li>
                 <li><a href="#four">跟著乙看四個關鍵步，8.1 分怎麼超過 4 分？</a></li>
@@ -48,7 +50,7 @@
 
             <h2 id="table">2. 一格為什麼要記兩個數字？</h2>
             <p>上一題每格只能往右走，所以每格只記一個數字。這題的機器人在每一格都有兩個方向可以選，所以每個方向要各記一個估計，機器人才能比較。</p>
-            <p>表上每個數字代表機器人估計<strong>「從這一格往這個方向走，值幾分」</strong>。這張表叫行動價值表（Q-table），練習頁右邊的「乙的表記著什麼？」就是乙的表。練習開始前，每格都記著 0 分。「—」代表機器人在那一格不能往那個方向走。</p>
+            <p>表上每個數字代表機器人估計<strong>「從這一格往這個方向走，值幾分」</strong>，下一節會說明「值幾分」算的是什麼。這張表叫行動價值表（Q-table），練習頁右邊的「乙的表記著什麼？」就是乙的表。練習開始前，每格都記著 0 分。「—」代表機器人在那一格不能往那個方向走。</p>
             <table class="note-table wide">
                 <thead><tr><th>機器人站在哪？</th><th>往上</th><th>往左</th><th>往右</th></tr></thead>
                 <tbody>
@@ -59,7 +61,44 @@
             </table>
             <p>機器人每走一步會用到這張表兩次。機器人先讀表決定往哪走，走完再改表上的一格。</p>
 
-            <h2 id="choose">3. 機器人怎麼選方向？</h2>
+            <h2 id="meaning">3. 表上的分數代表什麼？</h2>
+            <p class="key-point">表上每個分數都是機器人的預估：「我從這一格往這個方向走，一路走到這局結束，總共還能拿幾分？」</p>
+            <p>表上的分數算的是<strong>之後全部加起來</strong>，所以它和「這一步實拿幾分」常常不一樣。下表先看乙練習完以後的表，後面幾節再說明乙怎麼一步一步填出這些數字。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>乙站在哪一格、往哪走？</th><th>這一步實拿幾分？</th><th>表上記著幾分？</th><th>表上的分數怎麼來？</th></tr></thead>
+                <tbody>
+                    <tr><td>乙從第三格往右</td><td>乙拿 10 分</td><td>10</td><td>乙走一步就拿到 10 分。</td></tr>
+                    <tr><td>乙從第二格往右</td><td>乙拿 0 分</td><td>9</td><td>乙還要再走一步才拿到 10 分，所以打一次九折。<span class="line">10 × 0.9 = 9</span></td></tr>
+                    <tr class="chosen"><td>乙從起點往右</td><td>乙拿 0 分</td><td>8.1</td><td>乙還要再走兩步才拿到 10 分，所以打兩次九折。<span class="line">10 × 0.9 × 0.9 = 8.1</span></td></tr>
+                    <tr><td>乙從起點往上</td><td>乙拿 4 分</td><td>4</td><td>乙走一步就拿到 4 分，這局結束。</td></tr>
+                </tbody>
+            </table>
+            <p>「起點往右」這一步實拿 0 分，表上卻記著 8.1 分，因為表上算的是這條路走到底能拿到的分數。乙在起點比的是 8.1 分和 4 分，8.1 分比較高，乙就往右走。</p>
+            <p><strong>機器人的預估會不會錯？</strong>會。機器人沒走過的方向一直記著 0 分。乙練習完以後，「第二格往左」仍然記著 0 分，這只代表乙沒試過那個方向。</p>
+
+            <h2 id="discount">4. 乙為什麼把晚拿到的分數打九折？</h2>
+            <p>打九折就是乘以 0.9。這是我們訂給乙的規則：<strong>分數每晚一步拿到，乙就少算一成。</strong></p>
+            <p>以乙站在第二格、準備往右走到第三格為例。這時「第三格往右」已經記著 10 分。</p>
+            <ol>
+                <li>乙看第三格記的分數，第三格記著 10 分。</li>
+                <li>乙知道那 10 分不是現在拿，還要再走一步才拿得到。</li>
+                <li>乙把晚一步的 10 分少算一成，算出 9 分。</li>
+                <li>乙在「第二格往右」記下 9 分。</li>
+            </ol>
+            <p>起點再往回一格，乙又晚一步才拿到 10 分，所以乙再乘一次 0.9。</p>
+            <pre class="note-code aligned"><code><span>第二格往右</span><span>=</span><span>10 × 0.9</span></code><code><span></span><span>=</span><span>9</span></code><code class="group"><span>起點往右</span><span>=</span><span>9 × 0.9</span></code><code><span></span><span>=</span><span>8.1</span></code></pre>
+            <p><strong>乙為什麼要少算？</strong>少算讓乙分得出近的寶藏和遠的寶藏。假設另一張地圖有兩條路，兩條路都通到 10 分的寶藏。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>機器人走哪條路？</th><th>不打折時，起點記幾分？</th><th>打九折時，起點記幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td>機器人走 1 步就拿到 10 分</td><td>起點記 10 分</td><td>起點記 10 分</td></tr>
+                    <tr><td>機器人走 3 步才拿到 10 分</td><td>起點記 10 分</td><td>起點記 8.1 分</td></tr>
+                </tbody>
+            </table>
+            <p>不打折時兩條路都記 10 分，機器人看不出哪條路比較好。打九折以後，近的那條路分數比較高，機器人就會選近的。</p>
+            <p>0.9 是我們選的數字。折數越低，機器人越只看眼前的分數。甲用的是零折，也就是完全不看後面的分數。<a href="#half">第 9 節</a>會把九折換成五折，看機器人改選哪條路。</p>
+
+            <h2 id="choose">5. 機器人怎麼選方向？</h2>
             <p>機器人站在哪一格，就讀表上那一列，選分數最高的方向。練習時，機器人每一步還有 20% 的機率探索，也就是不看表，隨機選一個方向。</p>
             <pre class="note-code java"><code>// 機器人站在某一格，要往哪個方向走？
 // row 是表上這一格那一列。
@@ -74,7 +113,7 @@ int chooseDirection(double[] row) {
             <p><strong>機器人為什麼要探索？</strong>機器人第一局往上拿到 4 分以後，起點往上記著 4 分，起點往右還記著 0 分。機器人如果只選最高分，就會每一局都往上走，永遠不知道右邊有 10 分。</p>
             <p>展示時機器人不探索，只選最高分，你才看得出它學到什麼。</p>
 
-            <h2 id="update">4. 機器人走完一步，怎麼改表？</h2>
+            <h2 id="update">6. 機器人走完一步，怎麼改表？</h2>
             <p>機器人每走一步，只改一格，就是「剛才站的那一格、剛才選的那個方向」。甲和乙只差在把那一格改成幾分。</p>
             <table class="note-table wide symbols steps">
                 <thead><tr><th>機器人</th><th>機器人走完一步，把那一格改記成幾分？</th></tr></thead>
@@ -97,7 +136,7 @@ double newValue(int reward, double[] nextRow) {
             <p><strong>乙為什麼挑最高的分數？</strong>乙走到下一格以後，會選那一列分數最高的方向繼續走。所以「走到下一格」值幾分，要看下一格最好的方向值幾分。</p>
             <p>這種用下一格最高估計來改表的方法叫 Q 學習（Q-learning）。甲用同一段程式，把 0.9 換成 0。</p>
 
-            <h2 id="four">5. 跟著乙看四個關鍵步，8.1 分怎麼超過 4 分？</h2>
+            <h2 id="four">7. 跟著乙看四個關鍵步，8.1 分怎麼超過 4 分？</h2>
             <p>乙練習 20 局，一共走了 34 步，表上的數字只在下面四步改變。你可以在「AI 學習」選乙，連按右邊的跳轉按鈕，依序看這四步。</p>
             <table class="note-table wide steps">
                 <thead><tr><th>乙走哪一步？</th><th>乙怎麼走？</th><th>下一格最高記著幾分？</th><th>乙把哪一格改成幾分？</th></tr></thead>
@@ -124,7 +163,7 @@ double newValue(int reward, double[] nextRow) {
             <pre class="note-code aligned"><code><span>起點往右</span><span>=</span><span>實拿 + 0.9 × 第二格最高的分數</span></code><code><span></span><span>=</span><span>0 + 0.9 × 9</span></code><code><span></span><span>=</span><span>8.1</span></code></pre>
             <p class="key-point">第 16 局第 1 步之後，起點往右記著 8.1 分，超過往上的 4 分。從第 17 局起，乙不用探索，也會自己選往右，連續四局都拿 10 分。</p>
 
-            <h2 id="first">6. 甲也拿過大寶藏，為什麼還是往上走？</h2>
+            <h2 id="first">8. 甲也拿過大寶藏，為什麼還是往上走？</h2>
             <p>甲和乙用同一串亂數，所以甲在第 2 局和第 9 局也探索到大寶藏，各拿了 10 分。甲把「第三格往右」改成 10 分，但是這 10 分傳不出第三格。</p>
             <p>以第 9 局第 2 步為例。甲從第二格往右走到第三格，也查到第三格最高記著 10 分，卻把它乘以 0。</p>
             <pre class="note-code aligned"><code><span>甲的第二格往右</span><span>=</span><span>0 + 0 × 10</span></code><code><span></span><span>=</span><span>0</span></code><code class="group"><span>乙的第二格往右</span><span>=</span><span>0 + 0.9 × 10</span></code><code><span></span><span>=</span><span>9</span></code></pre>
@@ -138,9 +177,18 @@ double newValue(int reward, double[] nextRow) {
             </table>
             <p>乙記的 8.1 分是把 10 分打兩次九折的估計，乙整局實拿的仍然是 10 分。乙只用估計來比較兩條路哪一條比較值得走。</p>
 
-            <h2 id="half">7. 如果每步改打五折，機器人會選哪條路？</h2>
+            <h2 id="half">9. 如果每步改打五折，機器人會選哪條路？</h2>
             <p>打幾折代表機器人多願意等。假設丙每晚一步就把分數打五折，其餘規則和乙相同。</p>
             <pre class="note-code aligned"><code><span>第三格往右</span><span>=</span><span>10</span></code><code class="group"><span>第二格往右</span><span>=</span><span>0 + 0.5 × 10</span></code><code><span></span><span>=</span><span>5</span></code><code class="group"><span>起點往右</span><span>=</span><span>0 + 0.5 × 5</span></code><code><span></span><span>=</span><span>2.5</span></code></pre>
+            <p>三台機器人走同一條「三步拿 10 分」的路，折數不同，起點記的分數就不同。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>我們訂幾折？</th><th>「起點往右」記幾分？</th><th>機器人跟往上的 4 分比，選哪邊？</th></tr></thead>
+                <tbody>
+                    <tr><td>我們訂九折（乙）</td><td><span class="line">10 × 0.9 × 0.9 = 8.1</span></td><td>8.1 分比較高，乙往右走</td></tr>
+                    <tr><td>我們訂五折（丙）</td><td><span class="line">10 × 0.5 × 0.5 = 2.5</span></td><td>4 分比較高，丙往上走</td></tr>
+                    <tr><td>我們訂零折（甲）</td><td><span class="line">10 × 0 × 0 = 0</span></td><td>4 分比較高，甲往上走</td></tr>
+                </tbody>
+            </table>
             <p>大寶藏折算到起點只剩 2.5 分，比小寶藏的 4 分低，所以丙會往上走。練習頁沒有放丙。<code>check_results.py</code> 讓丙用同一串亂數練習 20 局，丙的表記著同樣的 10、5、2.5 分，展示時丙往上走。</p>
 
             <h2 id="formula">補充一：把乙的規則寫成公式</h2>
@@ -163,7 +211,7 @@ double newValue(int reward, double[] nextRow) {
             <pre class="note-code aligned"><code><span>新的 Q(s, a)</span><span>=</span><span>Q(s, a) + α × (目標 − Q(s, a))</span></code><code><span></span><span>=</span><span>0 + 1 × (8.1 − 0)</span></code><code><span></span><span>=</span><span>8.1</span></code></pre>
 
             <h2 id="learn-step">補充二：完整虛擬碼怎麼讀表和寫表？</h2>
-            <p>第 4 節的 <code>newValue</code> 只算出新估計。下面的完整版多做兩件事：乙從二維陣列（array）讀出舊值和下一格那一列，再用步長把新值寫回陣列。</p>
+            <p>第 6 節的 <code>newValue</code> 只算出新估計。下面的完整版多做兩件事：乙從二維陣列（array）讀出舊值和下一格那一列，再用步長把新值寫回陣列。</p>
             <p><code>table</code> 的三列依序是起點、第二格和第三格。起點那一列依序記錄往上、往右，第二格和第三格那一列依序記錄往左、往右。以第 16 局第 1 步為例，乙<strong>讀取 <code>table[1]</code> 那一列的最高分 9 分，更新 <code>table[0][1]</code></strong>。</p>
             <pre class="note-code java"><code>// 來源：training/26_16c_fork/main.py
 // 第 28–37 行的 choose 決定方向。
