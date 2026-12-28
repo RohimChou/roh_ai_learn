@@ -3,6 +3,7 @@
 
 // 有單筆學習的練習
 const LEARN_DATASET = "abs_down";
+const LESSON_LIST_SCROLL_KEY = "lessonListScrollY";
 
 // 四個階段, 跟 EXERCISES.md 一致。upcoming 是還沒做的題目, 做好並產生 JSON 後會自動換成可以點的那一列
 const stages = [
@@ -134,6 +135,32 @@ async function loadJson(path) {
     return response.json();
 }
 
+function restoreScrollPosition(nextLesson) {
+    const scrollY = history.state?.lessonListScrollY;
+    if (Number.isFinite(scrollY)) {
+        window.scrollTo(0, scrollY);
+        return;
+    }
+
+    const comesFromSite = document.referrer.startsWith(`${location.origin}/`);
+    const returnsThroughHistory = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+    if (!comesFromSite && !returnsThroughHistory) {
+        return;
+    }
+
+    // 頁內的「首頁」會新增一筆瀏覽紀錄，因此要讀取這個分頁上次離開列表的位置。
+    try {
+        const previousScrollY = sessionStorage.getItem(LESSON_LIST_SCROLL_KEY);
+        if (previousScrollY !== null) {
+            window.scrollTo(0, Number(previousScrollY));
+            return;
+        }
+    } catch {
+        // 瀏覽器停用分頁儲存時，仍可捲到下一題所在的章節。
+    }
+    nextLesson?.closest("section").scrollIntoView();
+}
+
 async function start() {
     const [datasets, notes] = await Promise.all([loadJson("data/index.json"), loadJson("notes/index.json")]);
     const lessons = groupByNumber(datasets);
@@ -159,8 +186,26 @@ async function start() {
         next.classList.add("next-lesson");
         next.querySelector(".status").textContent = "下一題";
     }
+
+    // 題目列表載入後才有足夠的頁面高度，可以恢復離開首頁時的位置。
+    restoreScrollPosition(next);
+    window.addEventListener("pagehide", () => {
+        const scrollY = window.scrollY;
+        history.replaceState({ ...history.state, lessonListScrollY: scrollY }, "");
+        try {
+            sessionStorage.setItem(LESSON_LIST_SCROLL_KEY, String(scrollY));
+        } catch {
+            // 瀏覽器停用分頁儲存時，「上一頁」仍可用這筆瀏覽紀錄恢復位置。
+        }
+    });
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            restoreScrollPosition(next);
+        }
+    });
 }
 
+history.scrollRestoration = "manual";
 start().catch((error) => {
     console.error(error);
     document.getElementById("lessons").textContent = `載入失敗：${error.message}`;
