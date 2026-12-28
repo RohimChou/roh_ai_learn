@@ -7,6 +7,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="slides.css" />
     <script src="slides.js" defer></script>
+    <script type="module" src="play.js"></script>
 </head>
 <body>
     <header>
@@ -18,6 +19,7 @@
             <span class="chapter">第一章 · Stanford 專題</span>
             <div class="tabs">
                 <a href="#project" aria-current="step">題目</a>
+                <a href="#play">試玩</a>
                 <a href="#speed">難點</a>
                 <a href="#methods">方法</a>
                 <a href="#scores">成績</a>
@@ -27,7 +29,7 @@
 
     <main>
         <section id="project" aria-labelledby="question">
-            <div class="top"><span>Stanford University　·　2016</span><b>01 / 04</b></div>
+            <div class="top"><span>Stanford University　·　2016</span><b>01 / 05</b></div>
             <div class="cover">
                 <div>
                     <p class="course">CS221 × CS229　聯合專題</p>
@@ -39,14 +41,34 @@
             </div>
             <footer>
                 <div><cite lang="en">AI for Chrome Offline Dinosaur Game</cite><br />Junjie Ke · Yiwei Zhao · Honghao Wei</div>
-                <a class="next" href="#speed">往下看難點 ↓</a>
+                <a class="next" href="#play">先試玩一局 ↓</a>
             </footer>
         </section>
 
+        <section id="play" aria-labelledby="play-question">
+            <div class="top"><span>親手試玩　/　我們自己寫的遊戲</span><b>02 / 05</b></div>
+            <h2 id="play-question">先自己跳一局，你能跑幾分？</h2>
+            <p>恐龍會自動往前跑，而且愈跑愈快。按<kbd>空白鍵</kbd>或點一下畫面讓牠跳，撞到仙人掌就結束這一局。</p>
+            <div class="arcade">
+                <dl class="readout">
+                    <div><dt>第幾局</dt><dd id="game-level">1</dd></div>
+                    <div><dt>分數</dt><dd id="game-score">0</dd></div>
+                    <div><dt>最高分</dt><dd id="game-best">0</dd></div>
+                    <div><dt>仙人掌每幀靠近幾像素</dt><dd id="game-speed">6.0</dd></div>
+                    <div><dt>離下一棵還有幾像素</dt><dd id="game-distance">—</dd></div>
+                </dl>
+                <div class="stage">
+                    <canvas id="game" role="img" aria-label="小恐龍在沙漠裡往右跑，仙人掌從右邊靠近。"></canvas>
+                    <p id="game-message" aria-live="polite"></p>
+                </div>
+            </div>
+            <footer><span>恐龍起跳後要等落地才能再跳。每跑 50 像素得 1 分。這一版的規則和 Stanford、Chrome 的遊戲都不同，分數不能直接比較。</span><a class="next" href="#speed">往下看難點 ↓</a></footer>
+        </section>
+
         <section id="speed" aria-labelledby="speed-question">
-            <div class="top"><span>起跳時機　/　教學示例</span><b>02 / 04</b></div>
+            <div class="top"><span>起跳時機　/　教學示例</span><b>03 / 05</b></div>
             <h2 id="speed-question">同樣剩 120 像素，還能等多久？</h2>
-            <p>遊戲每更新一次畫面，就過了一幀（frame）。試著把速度調快，看看仙人掌還要幾幀才會碰到地上的恐龍。</p>
+            <p>恐龍剛落地，離下一棵仙人掌還有 120 像素。遊戲每更新一次畫面，就過了一幀（frame）。試著把速度調快，看看恐龍還能跑幾幀。</p>
             <div class="experiment">
                 <div class="controls">
                     <fieldset>
@@ -63,12 +85,12 @@
                     <p>每一格代表仙人掌在一幀內移動的距離。</p>
                 </div>
             </div>
-            <p class="takeaway">速度加倍，碰到仙人掌前只剩一半時間。恐龍起跳後還要花時間升高，所以得在碰到之前就跳。</p>
-            <footer><span>這裡假設速度暫時不變。原遊戲會逐漸加速。</span><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=4">報告 §5.3 ↗</a></footer>
+            <p class="takeaway">Stanford 的一組程式只要看到最近的障礙物在 200 像素以內就跳。現在只剩 120 像素，兩種速度下牠都會立刻跳，但速度加倍後，牠只剩一半的時間升高。</p>
+            <footer><span>這裡假設速度暫時不變，用距離除以速度估算碰撞剩餘時間（Time to Collision，TTC）。</span><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=4">報告 §5.2 ↗</a></footer>
         </section>
 
         <section id="methods" aria-labelledby="methods-question">
-            <div class="top"><span>模型怎麼學習</span><b>03 / 04</b></div>
+            <div class="top"><span>模型怎麼學習</span><b>04 / 05</b></div>
             <h2 id="methods-question">看到同一棵仙人掌，兩個模型怎麼學？</h2>
             <div class="comparison">
                 <article>
@@ -95,14 +117,14 @@
         </section>
 
         <section id="scores" aria-labelledby="results-question">
-            <div class="top"><span>逐漸加速　/　20 局平均分</span><b>04 / 04</b></div>
+            <div class="top"><span>逐漸加速　/　20 局平均分</span><b>05 / 05</b></div>
             <h2 id="results-question">看畫面的模型比熟練玩家<wbr /><span>平均多拿 <em>306</em> 分</span></h2>
             <p>深度 Q 學習（Deep Q-Learning）模型平均拿到 1,216 分，熟練玩家拿到 910 分。這些成績來自 Stanford 的遊戲版本。</p>
             <figure aria-label="五組在加速模式的二十局平均分">
                 <div class="winner"><span>模型直接看畫面</span><meter min="0" max="1216" value="1216"></meter><b>1,216</b></div>
                 <div class="human"><span>熟練玩家操作</span><meter min="0" max="1216" value="910"></meter><b>910</b></div>
                 <div><span>模型讀取數字</span><meter min="0" max="1216" value="469"></meter><b>469</b></div>
-                <div><span>距離夠近就跳</span><meter min="0" max="1216" value="196"></meter><b>196</b></div>
+                <div><span>不到 200 像素就跳</span><meter min="0" max="1216" value="196"></meter><b>196</b></div>
                 <div><span>恐龍一落地就跳</span><meter min="0" max="1216" value="41"></meter><b>41</b></div>
             </figure>
             <p class="takeaway">團隊發現，遊戲加速時，模型還是容易跳錯。我們想試試，先幫模型算好「還有幾幀會撞到」，它會不會更快學會何時跳？</p>

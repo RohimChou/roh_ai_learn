@@ -1,4 +1,4 @@
-/* 第一章用同一頁放四張投影片，窄螢幕讓內容自然長高。 */
+/* 讀者可以垂直捲動整章，也可以用頁首跳到任一張投影片。 */
 :root {
     --paper: #fffdf7;
     --ink: #123b34;
@@ -66,6 +66,18 @@ h3 { font-size: clamp(22px, 2vw, 28px); }
 .cover .course { font-size: .82em; margin: 0 0 .65em; font-weight: 650; color: var(--green); }
 .next { background: var(--ink); color: white; padding: .7em 1.15em; border-radius: 10px; }
 .next:hover { background: var(--green); color: white; }
+
+/* 試玩：上面一排數字，下面是遊戲畫面 */
+kbd { font: inherit; font-weight: 650; margin: 0 .2em; padding: .05em .45em; background: var(--paper); border: 1px solid #b9cdc0; border-bottom-width: 3px; border-radius: 6px; }
+.arcade { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: .7em; background: #f0f4ea; padding: .9em 1.1em 1.1em; border-radius: 14px; }
+.readout { display: flex; flex-wrap: wrap; gap: .2em 1.7em; font-size: .8em; }
+.readout div { display: flex; align-items: baseline; gap: .5em; }
+.readout dt { font-size: 1em; }
+.readout dd { font-size: 1.4em; min-width: 2.6ch; }
+.stage { position: relative; cursor: pointer; user-select: none; }
+.stage canvas { display: block; width: 100%; aspect-ratio: 800 / 220; border-radius: 10px; box-shadow: 0 0 0 1px #183c3220; touch-action: manipulation; }
+#game-message { position: absolute; inset: 16% 0 auto; text-align: center; font-size: .9em; font-weight: 700; pointer-events: none; }
+#game-message span { display: inline-block; padding: .35em 1.1em; background: #fffdf7ee; border-radius: 999px; box-shadow: 0 0 0 1px #183c3226; }
 
 .experiment {
     flex: 1;
