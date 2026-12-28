@@ -44,6 +44,7 @@
 .math :is(th, td) { padding-block: 5px; }
 .math caption { text-align: left; padding-bottom: 4px; }
 .math td:last-child { font-weight: 400; }
+#batch td:last-child { font-weight: 650; }
 #shift { margin-top: 10px; padding: 8px 12px; border-left: 3px solid var(--focus); background: var(--paper); border-radius: 6px; }
 #chart .answer { stroke: var(--accent); stroke-dasharray: 4 3; }
 #chart .now { fill: var(--focus); }
@@ -60,4 +61,26 @@
 .tests td small { display: block; font-weight: 400; color: var(--soft); font-size: 12px; }
 @media (min-width: 641px) {
     .tests td:first-child, .tests th:first-child { min-width: 9.5em; }
+}
+
+/* 己這一步抽到的經驗。橫軸上的小三角形標出它們各在哪個距離。 */
+#plot .pick { fill: var(--ink); opacity: .7; }
+.math td small { display: block; font-weight: 400; color: var(--soft); font-size: 12px; }
+#batch td:nth-child(3) { white-space: nowrap; }
+/* 規則說明裡的三台機器人對照表。 */
+.robots { font-size: 14px; max-width: 760px; margin: 8px 0; }
+.robots :is(th, td) { text-align: left; padding: 5px 8px; }
+.robots td { font-weight: 400; }
+.robots td:first-child { font-weight: 650; white-space: nowrap; }
+/* 成績圖上戊和己各一條線。 */
+#progress-chart .line.self { stroke: var(--jump); }
+#progress-chart .line.memory { stroke: var(--run); }
+#progress-chart circle.self { fill: var(--jump); }
+#progress-chart circle.memory { fill: var(--run); }
+.tests .key { margin: 0 0 4px; }
+.key .self { background: var(--jump); }
+.key .memory { background: var(--run); }
+@media (max-width: 640px) {
+    #batch { font-size: 12px; }
+    #batch td:nth-child(3) { white-space: normal; }
 }

@@ -1,4 +1,4 @@
-"""恐龍改用神經網路估「繼續跑」和「跳」各值幾分。甲照抄第 18A 題乙的分數表，乙自己玩、自己學。"""
+"""恐龍改用神經網路估「繼續跑」和「跳」各值幾分。丁照抄第 18A 題乙的分數表，戊自己玩、每一步只看剛才那一步，己自己玩、每一步抽 5 筆舊經驗一起看。"""
 import json
 import random
 from pathlib import Path
@@ -21,9 +21,10 @@ EXPLORATION_RATE = 0.2
 # 網路有 12 顆 ReLU。折點從 1.2 公尺開始每 0.4 公尺放一顆，沒有一顆剛好放在答案的 2.5 公尺。
 KINKS = [round(1.2 + 0.4 * index, 1) for index in range(12)]
 STEP_SIZE = 0.01   # Adam 的步長
-EPOCHS = 1000      # 甲把整張表看過幾輪
-EPISODES = 300     # 乙自己玩幾局，和第 18A 題一樣
-TEST_EVERY = 10    # 乙每練習 10 局就停下來測試一次
+EPOCHS = 1000      # 丁把整張表看過幾輪
+EPISODES = 300     # 戊和己各自玩幾局，和第 18A 題一樣
+BATCH = 5          # 己每次調整，從存下來的經驗裡抽幾筆
+TEST_EVERY = 10    # 戊和己每練習 10 局就停下來測試一次
 TESTS = 1000
 SHOWN_TESTS = 20
 CHECKPOINTS = (30, 100, 300, 1000, 3000)
@@ -76,7 +77,7 @@ def weights(network):
 
 
 def copy_table(table):
-    """甲：答案是現成的。網路每一輪把 450 個距離的答案全部看過一次，再調整參數。"""
+    """丁：答案是現成的。網路每一輪把 450 個距離的答案全部看過一次，再調整參數。"""
     distances = list(range(TOO_CLOSE, START[1]))
     inputs = torch.tensor([[distance / 100] for distance in distances])
     # 乙的表每 50 公分一列。例：223 公分查第 4 列。
@@ -107,7 +108,7 @@ def choose(values, learn, rng):
 
 
 def learn_once(network, optimizer, distance, action, target):
-    """乙：只用剛才這一步的經驗調整參數，讓網路在這個距離、這個動作的估計靠近目標。"""
+    """戊：只用剛才這一步的經驗調整參數，讓網路在這個距離、這個動作的估計靠近目標。"""
     predict = network(torch.tensor([[distance / 100]]))[0, ACTIONS.index(action)]
     loss = 0.5 * (predict - target) ** 2
     optimizer.zero_grad()
@@ -115,9 +116,28 @@ def learn_once(network, optimizer, distance, action, target):
     optimizer.step()
 
 
-def play(network, optimizer, episodes, rng, first=1, record=True):
-    """乙自己玩 episodes 局，每一步都更新一次網路。回傳每一步的紀錄和更新後的參數。"""
-    frames, snapshots = [], []
+def learn_batch(network, optimizer, experiences):
+    """己：一次看好幾筆存下來的經驗。每一筆各算一個目標，相差平方後取平均，再調整一次參數。
+    回傳每一筆調整前的估計和下一個距離的最高估計，給網頁列出算式。"""
+    # 目標用現在的網路重新算，不用當初存下來的舊數字。
+    nexts = estimate(network, [following for _, _, _, following, _ in experiences])
+    next_bests = [None if outcome else round(max(values), 2) for (_, _, _, _, outcome), values in zip(experiences, nexts)]
+    targets = torch.tensor([float(reward if best is None else reward + DISCOUNT * best)
+                            for (_, _, reward, _, _), best in zip(experiences, next_bests)])
+    outputs = network(torch.tensor([[distance / 100] for distance, _, _, _, _ in experiences]))
+    # 每一筆只取當時選的那個動作。
+    predicts = outputs[range(len(experiences)), [ACTIONS.index(action) for _, action, _, _, _ in experiences]]
+    loss = (0.5 * (predicts - targets) ** 2).mean()
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+    return [[round(predict, 2), best] for predict, best in zip(predicts.tolist(), next_bests)]
+
+
+def play(network, optimizer, episodes, rng, first=1, record=True, memory=None, picker=None):
+    """機器人自己玩 episodes 局，每一步都調整一次網路。回傳每一步的紀錄、調整後的參數，以及己每一步抽到哪幾筆。
+    memory 是 None 時是戊：只看剛才那一步。memory 是一個 list 時是己：先把這一步存進去，再抽 5 筆一起看。"""
+    frames, snapshots, batches = [], [], []
     for episode in range(first, first + episodes):
         distance, outcome = rng.randrange(*START), None
         while outcome is None:
@@ -127,14 +147,25 @@ def play(network, optimizer, episodes, rng, first=1, record=True):
             # 分數四捨五入到小數第二位，畫面上的算式才能驗算。這一局結束就沒有下一步可查。
             old = round(values[ACTIONS.index(action)], 2)
             next_best = None if outcome else round(max(estimate(network, [following])[0]), 2)
-            target = reward if outcome else reward + DISCOUNT * next_best
-            learn_once(network, optimizer, distance, action, target)
+            if memory is None:
+                target = reward if outcome else reward + DISCOUNT * next_best
+                learn_once(network, optimizer, distance, action, target)
+            else:
+                memory.append((distance, action, reward, following, outcome))
+                # 存的經驗不到 5 筆時，就全部拿來用。同一筆不會被抽到兩次。
+                picked = sorted(picker.sample(range(len(memory)), min(BATCH, len(memory))))
+                numbers = learn_batch(network, optimizer, [memory[index] for index in picked])
+                if record:
+                    # 每一筆記下：它是第幾步存的、調整前的估計、下一個距離的最高估計、調整後的估計。
+                    after = estimate(network, [memory[index][0] for index in picked])
+                    batches.append([[index + 1, before, best, round(values[ACTIONS.index(memory[index][1])], 2)]
+                                    for index, (before, best), values in zip(picked, numbers, after)])
             if record:
                 new = round(estimate(network, [distance])[0][ACTIONS.index(action)], 2)
                 frames.append([episode, distance, action, reason, following, reward, outcome, next_best, old, new])
                 snapshots.append(weights(network))
             distance = following
-    return frames, snapshots
+    return frames, snapshots, batches
 
 
 def test(network, seed=SEED, shown=0):
@@ -156,32 +187,40 @@ def test(network, seed=SEED, shown=0):
     return (result, frames) if shown else result
 
 
-def self_play(seed=SEED):
-    """乙練習 300 局，每 10 局測試一次，看成功率穩不穩。"""
-    network, rng = create_network(), random.Random(seed)
+def recall(seed, remember):
+    """己需要一個存經驗的地方和一個專門抽經驗的亂數。戊兩個都不用。
+    抽經驗另外用一個亂數，戊和己的第 1 局第 1 步才會遇到同樣的距離和動作。"""
+    return dict(memory=[], picker=random.Random(seed + 2)) if remember else {}
+
+
+def self_play(seed=SEED, remember=False):
+    """戊或己練習 300 局，每 10 局測試一次，看成功率穩不穩。remember 是 True 時是己。"""
+    network, rng, extra = create_network(), random.Random(seed), recall(seed, remember)
     optimizer = torch.optim.Adam(network.parameters(), lr=STEP_SIZE)
-    frames, snapshots, progress = [], [], []
+    frames, snapshots, batches, progress = [], [], [], []
     for first in range(1, EPISODES + 1, TEST_EVERY):
-        more, shots = play(network, optimizer, TEST_EVERY, rng, first)
-        frames, snapshots = frames + more, snapshots + shots
+        more, shots, picks = play(network, optimizer, TEST_EVERY, rng, first, **extra)
+        frames, snapshots, batches = frames + more, snapshots + shots, batches + picks
         progress.append(test(network, seed)["clears"])
-    return network, frames, snapshots, progress
+    result, demo = test(network, seed, shown=SHOWN_TESTS)
+    played = dict(learn=frames, snapshots=snapshots, progress=progress, test=result, demo=demo, weights=weights(network))
+    return dict(played, batches=batches) if remember else played
 
 
-def curve(seed):
-    """換一個亂數種子讓乙重練，回傳練習到每個檢查點時測試 1000 局跳過幾局。"""
-    network, rng, done, clears = create_network(), random.Random(seed), 0, []
+def curve(seed, remember):
+    """換一個亂數種子重練，回傳練習到每個檢查點時測試 1000 局跳過幾局。"""
+    network, rng, extra, done, clears = create_network(), random.Random(seed), recall(seed, remember), 0, []
     optimizer = torch.optim.Adam(network.parameters(), lr=STEP_SIZE)
     for checkpoint in CHECKPOINTS:
-        play(network, optimizer, checkpoint - done, rng, done + 1, record=False)
+        play(network, optimizer, checkpoint - done, rng, done + 1, record=False, **extra)
         done = checkpoint
         clears.append(test(network, seed)["clears"])
     return clears
 
 
-def curves():
-    """乙換 20 個亂數種子練習，回傳每個檢查點的平均、最低和最高成功率（百分比）。"""
-    runs = [curve(seed) for seed in range(CURVE_SEEDS)]
+def curves(remember=False):
+    """換 20 個亂數種子練習，回傳每個檢查點的平均、最低和最高成功率（百分比）。"""
+    runs = [curve(seed, remember) for seed in range(CURVE_SEEDS)]
     columns = list(zip(*runs))
     return dict(average=[round(100 * sum(column) / (CURVE_SEEDS * TESTS), 1) for column in columns],
                 lowest=[round(100 * min(column) / TESTS, 1) for column in columns],
@@ -193,17 +232,16 @@ def build():
     table = previous["fine"]["table"]
     copied, epochs = copy_table(table)
     copy_result, copy_demo = test(copied, shown=SHOWN_TESTS)
-    played, learn, snapshots, progress = self_play()
-    self_result, self_demo = test(played, shown=SHOWN_TESTS)
     return dict(fields=FIELDS, discount=DISCOUNT, step_size=STEP_SIZE, speed=SPEED, air=AIR, too_close=TOO_CLOSE,
-                passed=PASSED, start=START, kinks=KINKS, epochs=EPOCHS, test_every=TEST_EVERY, checkpoints=CHECKPOINTS,
+                passed=PASSED, start=START, kinks=KINKS, epochs=EPOCHS, batch=BATCH, test_every=TEST_EVERY,
+                checkpoints=CHECKPOINTS,
                 # 第 18A 題的分數表和成績，給網頁並排比較。
                 table=table, table_curves=previous["curves"],
                 table_tests={name: previous[name]["test"] for name in ("coarse", "fine")},
                 initial=weights(create_network()),
                 copy=dict(frames=epochs, test=copy_result, demo=copy_demo, weights=weights(copied)),
-                self=dict(learn=learn, snapshots=snapshots, progress=progress, test=self_result, demo=self_demo,
-                          weights=weights(played), curves=curves()))
+                self=dict(self_play(), curves=curves()),
+                memory=dict(self_play(remember=True), curves=curves(remember=True)))
 
 
 if __name__ == "__main__":
