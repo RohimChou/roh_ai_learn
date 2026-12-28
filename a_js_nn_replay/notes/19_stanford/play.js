@@ -193,6 +193,8 @@ function drawCactus(cactus) {
         shapes = pillar(cactus.x + 5, 8, 34, 5);
     } else if (cactus.name === "高的") {
         shapes = pillar(cactus.x + 8, 10, 52, 8);
+    } else if (cactus.name === "巨大的") {
+        shapes = pillar(cactus.x + 10, 16, 80, 10);
     } else {
         shapes = [
             ...pillar(cactus.x + 5, 9, 35, 5),

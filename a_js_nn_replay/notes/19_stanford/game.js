@@ -17,11 +17,14 @@ export const RULES = {
     pixelsPerPoint: 50,     // 每跑 50 像素得 1 分
 };
 
-// 三種仙人掌。例：「高的」寬 26、高 52 像素。
+// 四種仙人掌。例：「高的」寬 26、高 52 像素。
+// 「巨大的」是為了讓起跳距離跟著速度變：每幀靠近 6 像素時要在離它 60～110 像素起跳，
+// 每幀 12 像素時要在 120～296 像素起跳，兩段沒有重疊。少了它，「不到 100 像素就跳」永遠不會撞。
 export const CACTI = [
     { name: "矮的", width: 18, height: 34 },
     { name: "高的", width: 26, height: 52 },
     { name: "一叢", width: 60, height: 40 },
+    { name: "巨大的", width: 36, height: 80 },
 ];
 
 /** 產生亂數的方法和 js/bandit/model.js 相同，Python 也能算出同一串數字 */
