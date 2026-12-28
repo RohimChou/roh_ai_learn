@@ -11,7 +11,7 @@ const stages = [
     { title: "分類：從猜數字變成猜機率", first: 13, last: 14, upcoming: { 14: "把 XOR 的兩種點分開" } },
     {
         title: "強化學習：AI 怎麼從獎勵學會做決定？", first: 15, last: 19, upcoming: {
-            "18B": "讓神經網路取代 Q 表",
+            "18B+": "讓神經網路回頭複習走過的經驗",
             "18C": "障礙物變快，還跳得過嗎？",
             19: "訓練神經網路玩 Chrome 恐龍",
         },
@@ -98,6 +98,7 @@ const bandits = [
     { number: "16C", page: "treasure-fork.html", title: "岔路上選寶藏" },
     { number: "17", page: "ice.html", title: "懸崖邊的冰地" },
     { number: "18A", page: "jump.html", title: "用 Q 表玩跳過障礙" },
+    { number: "18B", page: "jump-net.html", title: "讓神經網路取代 Q 表" },
 ];
 
 function createBanditRow(notes, { number, page, title, anchor = "" }) {
@@ -112,7 +113,7 @@ function createBanditRow(notes, { number, page, title, anchor = "" }) {
 }
 
 const lessonQuestions = {
-    "18B": "神經網路能學會估計「跳」和「繼續跑」各值幾分嗎？",
+    "18B+": "神經網路把走過的每一步存起來一起看，成績會不會變穩？",
     "18C": "模型遇到訓練時沒看過的速度，會提早起跳嗎？",
     19: "遊戲加速後，模型能學會提早起跳嗎？",
     "20A": "中獎以後，模型怎麼調整下次選這台的機率？",

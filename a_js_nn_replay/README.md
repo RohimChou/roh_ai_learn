@@ -102,6 +102,12 @@ python3 a_js_nn_replay/serve.py
 
 `training/26_18a_jump/main.py` 產生同目錄的 `replay.json`，`check_results.py` 核對每一步，並換 200 個亂數種子確認結果。網頁用 `js/bandit/jump.js` 讀取紀錄並重播。
 
+### 第 18B 題如何觀察神經網路取代分數表
+
+請先讀[前導筆記](http://localhost:8000/notes/18b_jump_network.html)，再開[讓神經網路取代 Q 表](http://localhost:8000/jump-net.html)。遊戲和第 18A 題相同，機器人改把距離丟進神經網路，網路吐出「繼續跑」和「跳」各值幾分。丁讓網路照抄第 18A 題乙的分數表，戊讓網路自己玩 300 局。選丁並按「播放」，可以看兩條曲線慢慢貼近虛線的階梯。選戊並按一次「下一步」，算式下面的小表會列出戊只到過 5.23 公尺，4.73 和 5.73 公尺的分數也跟著變。切到「AI 展示」可以看丁跳過 1000 局、戊跳過 876 局，以及戊每練習 10 局測試一次的成績在 291 到 989 局之間。
+
+`training/26_18b_jump_network/main.py` 用 PyTorch 訓練並產生同目錄的 `replay.json`，請用 `uv run` 執行。它會讀取 `training/26_18a_jump/replay.json` 裡乙的分數表。`check_results.py` 核對每一步和筆記引用的數字。網頁用 `js/bandit/jump-net.js` 讀取紀錄並重播。
+
 ### 第 17 題如何觀察冰面打滑
 
 請先讀[前導筆記](http://localhost:8000/notes/17_ice.html)，再開[懸崖邊的冰地](http://localhost:8000/ice.html)。甲在不滑的地面練習 500 局，乙在有 30% 機率滑倒的冰面練習 500 局。選乙並按右邊的跳轉按鈕，可以依序看第一次掉下懸崖、第一次滑倒、第一次拿到寶藏和第一次滑下懸崖。右邊的小圖畫出同一格每次更新後的分數。「AI 展示」把兩張表都放到冰面上，甲走近路，1000 局掉下懸崖 301 局；乙繞遠路，掉下 98 局。

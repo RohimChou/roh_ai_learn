@@ -236,3 +236,22 @@
     .primer .note-table { font-size: 14px; }
     .primer .note-table th { white-space: nowrap; }
 }
+
+/* 第 18B 題的曲線圖：虛線階梯是分數表，實線是神經網路。 */
+.note-plot { margin: 16px 0; padding: 12px; background: var(--surface); border: 1px solid var(--grid); border-radius: 12px; }
+.note-plot svg { display: block; width: 100%; height: auto; }
+.note-plot text { font-size: 12px; fill: var(--ink-soft); }
+.note-plot .mark { fill: var(--ink); font-weight: 650; }
+.note-plot .grid { stroke: var(--grid); }
+.note-plot .answer { stroke: var(--zero); stroke-dasharray: 3 4; }
+.note-plot polyline { fill: none; }
+.note-plot .net { stroke-width: 2.5; }
+.note-plot .stairs { stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .7; }
+.note-plot .run { stroke: var(--positive); }
+.note-plot .jump { stroke: var(--negative); }
+.note-plot figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 13px; color: var(--ink-soft); }
+.note-plot figcaption i { display: inline-block; width: 18px; height: 3px; margin-right: 5px; vertical-align: middle; border-radius: 2px; }
+.note-plot figcaption .run { background: var(--positive); }
+.note-plot figcaption .jump { background: var(--negative); }
+/* 文末的執行指令很長，窄螢幕要能換行。 */
+.note-page .meta code { overflow-wrap: anywhere; }

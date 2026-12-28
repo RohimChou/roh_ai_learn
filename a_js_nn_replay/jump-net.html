@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>18B 讓神經網路取代 Q 表 · 強化學習</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="bandit.css" />
+        <link rel="stylesheet" href="treasure.css" />
+        <link rel="stylesheet" href="treasure-fork.css" />
+        <!-- 沿用第 17 題的小圖和測試表，以及第 18A 題的跑道。 -->
+        <link rel="stylesheet" href="ice.css" />
+        <link rel="stylesheet" href="jump.css" />
+        <link rel="stylesheet" href="jump-net.css" />
+        <script type="module" src="js/bandit/jump-net.js"></script>
+    </head>
+    <body>
+        <main>
+            <header>
+                <div>
+                    <nav><a href="./">‹ 首頁</a>　/　強化學習　/　第 18B 題</nav>
+                    <h1>讓神經網路取代 Q 表</h1>
+                </div>
+                <div id="modes" class="segment" role="group" aria-label="切換模式">
+                    <button data-mode="learn">AI 學習</button>
+                    <button data-mode="demo">AI 展示</button>
+                </div>
+            </header>
+            <section class="panel rules">
+                <h2>這次換掉什麼？</h2>
+                <p><strong>遊戲和 <a href="jump.html">第 18A 題</a>完全一樣。</strong>障礙物每一格畫面靠近 1 公尺，恐龍每一格畫面選「繼續跑」或「跳」。恐龍在 1.5 到 2.5 公尺之間起跳才跳得過。恐龍跳過得 10 分，撞上扣 10 分，每跳一次扣 1 分。</p>
+                <p><strong>這次只換掉分數表。</strong>第 18A 題的機器人先把距離切成幾段，再查表上那一列。這一題的機器人把距離（例如 2.23）直接丟進神經網路（neural network），網路吐出兩個數字：「繼續跑」值幾分、「跳」值幾分。機器人不用先決定距離要切多寬。</p>
+                <p>兩台機器人用同一個網路：12 顆 ReLU，一共 50 個參數，一開始每個距離都估 0 分。</p>
+                <p><strong>丁照抄答案。</strong>丁不玩遊戲。丁拿第 18A 題乙練習完的分數表當答案，一輪一輪調整網路，讓網路吐出的分數貼近表上的分數。</p>
+                <p><strong>戊自己玩、自己學。</strong>戊沒有答案可以抄。戊和第 18A 題一樣練習 300 局，每走一步就用那一步的經驗調整一次網路。練習時戊每一步有 20% 的機率探索。</p>
+                <p><strong>這題比什麼？</strong>兩台機器人的網路一模一樣，只差在資料怎麼來。請比較兩條曲線怎麼變，以及展示時誰比較常跳過障礙。</p>
+            </section>
+            <p class="prerequisite">開始前請先讀 <a id="primer" href="notes/18b_jump_network.html">不查表，改問神經網路，會發生什麼事？</a></p>
+            <p id="intro"></p>
+            <section class="toolbar panel">
+                <div class="segment" aria-label="比較資料怎麼來" role="group">
+                    <button data-method="copy">丁・照抄乙的分數表</button>
+                    <button data-method="self">戊・自己玩自己學</button>
+                </div>
+                <button id="reset">↺ 從頭開始</button>
+            </section>
+            <div class="arena">
+                <section class="panel stage">
+                    <div class="scoreboard"><span id="step"></span><span id="tally"></span></div>
+                    <div class="track"><div id="progress"></div></div>
+                    <div id="runway"></div>
+                    <p id="legend"><span class="window"></span>綠色橫條標出「恐龍在這一段起跳才跳得過」。跑道下面的方框是網路現在的想法：哪一段距離選跳、哪一段選繼續跑。</p>
+                    <div id="playback"></div>
+                    <p id="caption"></p>
+                    <div class="math" aria-live="polite">
+                        <strong id="action"></strong>
+                        <p id="formula"></p>
+                        <table class="estimates" id="answers">
+                            <caption>下表挑三個距離對答案。丁每一輪會把 450 個距離全部對一次。</caption>
+                            <thead><tr><th>距離和動作</th><th>乙的表記著</th><th>丁的網路估</th><th>兩者相差</th></tr></thead>
+                            <tbody id="answer-rows"></tbody>
+                        </table>
+                        <p id="reason"></p>
+                        <table class="estimates" id="spill">
+                            <thead><tr><th id="spill-head"></th><th>更新前</th><th>更新後</th><th>戊這一步有來過嗎？</th></tr></thead>
+                            <tbody id="spill-rows"></tbody>
+                        </table>
+                        <p id="shift"></p>
+                    </div>
+                </section>
+                <aside class="panel">
+                    <h2 id="title"></h2>
+                    <div id="when" class="segment">
+                        <button data-when="before">更新前</button>
+                        <button data-when="after">更新後</button>
+                    </div>
+                    <figure id="curves">
+                        <svg id="plot" viewBox="0 0 380 246" role="img" aria-labelledby="title"></svg>
+                        <figcaption class="key">
+                            <span><i class="run"></i>網路估「繼續跑」</span>
+                            <span><i class="jump"></i>網路估「跳」</span>
+                            <span><i class="dashed"></i>虛線是第 18A 題乙的分數表</span>
+                        </figcaption>
+                    </figure>
+                    <p id="guide"></p>
+                    <figure id="history">
+                        <figcaption id="history-title"></figcaption>
+                        <svg id="chart" viewBox="0 0 300 110" role="img" aria-labelledby="history-title"></svg>
+                        <p id="history-note"></p>
+                    </figure>
+                    <button class="primary" id="continue"></button>
+                    <label id="leap">跳到第 <input id="episode" type="number" min="1" inputmode="numeric" /> 局的第一步</label>
+                </aside>
+            </div>
+            <section class="panel tests" id="tests">
+                <h2>四台機器人遇到同樣的 1000 個起始距離，結果如何？</h2>
+                <p>測試時機器人不探索，也不調整表或網路。甲和乙是第 18A 題查表的機器人，測試用的 1000 個起始距離和這一題相同。上面的重播只播放前 20 局。</p>
+                <table>
+                    <thead><tr><th>機器人</th><th>機器人怎麼估分數？</th><th>機器人要記幾個數字？</th><th>機器人跳過幾局？</th><th>機器人撞上幾局？</th><th>機器人平均每局拿幾分？</th></tr></thead>
+                    <tbody id="results"></tbody>
+                </table>
+                <h2>戊練習的時候，成績穩不穩？</h2>
+                <p id="progress-note"></p>
+                <svg id="progress-chart" viewBox="0 0 640 190" role="img" aria-label="戊每練習 10 局測試一次的成功率"></svg>
+                <h2>戊多練一點會不會好？</h2>
+                <p>下表換了 20 個亂數種子，列出機器人練習到某一局時，測試 1000 局平均跳過幾成。甲、乙、丙是第 18A 題查表的機器人。戊那一列的小字是 20 個種子裡最差到最好的成績。丁不玩遊戲，所以不在這張表上。</p>
+                <table>
+                    <thead id="curve-head"></thead>
+                    <tbody id="curve-rows"></tbody>
+                </table>
+            </section>
+            <details class="panel walkthrough" open>
+                <summary id="code-title"></summary>
+                <p id="code-intro"></p>
+                <pre><code id="learning-code"></code></pre>
+                <p>Python 用 <a href="training/26_18b_jump_network/main.py">main.py</a> 產生 <a href="training/26_18b_jump_network/replay.json">逐步紀錄</a>，網頁用 <a href="js/bandit/jump-net.js">jump-net.js</a> 重播。</p>
+            </details>
+        </main>
+    </body>
+</html>
