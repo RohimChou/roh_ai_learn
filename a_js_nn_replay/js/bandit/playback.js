@@ -1,12 +1,12 @@
 import { createPlayer } from "../player.js";
 import { PULLS } from "./model.js";
 
-// 拉霸機練習共用播放列。各題可在容器尾端保留自己的跳轉按鈕。
-export function createPlayback(container, onStep) {
+// 強化學習共用播放列。各題可在容器尾端保留自己的跳轉按鈕。
+export function createPlayback(container, onStep, total = PULLS) {
     container.insertAdjacentHTML("afterbegin", `
         <button id="play" class="primary">播放</button>
         <button id="next">下一步</button>
-        <input type="range" id="timeline" min="0" max="${PULLS}" value="0" aria-label="時間軸" />
+        <input type="range" id="timeline" min="0" max="${total}" value="0" aria-label="時間軸" />
         <select id="speed" aria-label="播放速度">
             <option value="1">每秒 1 次</option>
             <option value="3" selected>每秒 3 次</option>
@@ -35,8 +35,8 @@ export function createPlayback(container, onStep) {
 
     function advance() {
         const step = timeline.valueAsNumber + 1;
-        if (step >= PULLS) player.pause();
-        if (step <= PULLS) onStep(step, true);
+        if (step >= total) player.pause();
+        if (step <= total) onStep(step, true);
     }
 
     timeline.oninput = () => {
@@ -56,9 +56,11 @@ export function createPlayback(container, onStep) {
 
     return {
         pause: player.pause,
-        render(step) {
+        render(step, limit = total) {
+            total = limit;
+            timeline.max = total;
             timeline.value = step;
-            next.disabled = step === PULLS;
+            next.disabled = step === total;
             updateLabel();
         },
     };

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>第一步沒得分，模型怎麼知道往右走有價值？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page primer">
+            <a id="home" href="../">‹ 首頁</a>
+            <p class="meta">第 16B 題・強化學習（Reinforcement Learning）</p>
+            <h1>第一步沒得分，模型怎麼知道往右走有價值？</h1>
+            <p class="key-point">你往右走了兩步，一分都沒拿到。第三步拿到 10 分，這一局就結束了。下次站在起點時，你會怎麼評估第一步？</p>
+            <h2>為什麼這次要看下一格？</h2>
+            <p>第 16A 題每次都重新抽房間。你在紅房選哪一台，都不會影響下一間房。現在位置就是狀態（state）。你從起點往右走，才會到第二格，接著才能走到第三格、拿到寶藏。前面的行動讓你有機會拿到後面的獎勵，這就是延遲獎勵（delayed reward）。</p>
+            <p>我們先把路線固定。模型從起點走到寶藏算一局（episode）。兩個模型每局都拿 10 分，所以這題只比較它們在每格學到了什麼。</p>
+            <table class="note-table wide"><thead><tr><th>從哪出發？</th><th>走到哪裡？</th><th>拿幾分？</th></tr></thead>
+            <tbody><tr><td>模型離開起點。</td><td>模型到第二格。</td><td>模型拿 0 分。</td></tr>
+            <tr><td>模型離開第二格。</td><td>模型到第三格。</td><td>模型拿 0 分。</td></tr>
+            <tr><td>模型離開第三格。</td><td>模型到寶藏。</td><td>模型拿 10 分。</td></tr></tbody></table>
+            <h2>同樣往右走，甲和乙各自在估什麼？</h2>
+            <p>甲只估這一步能拿幾分。乙還要估從這一步開始，後面能拿的分數折算到現在值多少。每格只有往右一個動作，所以一格只要記一個行動價值（action value，Q）。</p>
+            <p>我們把這一步拿到的獎勵（reward）寫成 r，把下一格原本的估計寫成 Qₙ。折扣因子（discount factor）γ 決定未來的分數要保留幾成。甲取 0，乙取 0.9。九折是我們設定的規則，每晚一步拿到就多打一次折。</p>
+            <pre class="note-code aligned"><code><span>目標</span><span>=</span><span>r + γ × Qₙ</span></code><code><span>甲的目標</span><span>=</span><span>r + 0 × Qₙ</span></code><code><span></span><span>=</span><span>r</span></code><code><span>乙的目標</span><span>=</span><span>r + 0.9 × Qₙ</span></code></pre>
+            <p>模型走進寶藏就結束這一局。兩者都直接用 r 當目標，不能把下一局的起點算進來。</p>
+            <h2>為什麼這次可以直接寫入目標？</h2>
+            <p>沿用第 15+ 題的更新方式。步長（step size）α 決定修正多少誤差。路線和獎勵都固定，我們取 α 為 1，讓模型一次修正全部誤差。每走一步只改剛離開的那格。</p>
+            <pre class="note-code aligned"><code><span>新值</span><span>=</span><span>舊值 + α × (目標 − 舊值)</span></code><code><span></span><span>=</span><span>舊值 + 1 × (目標 − 舊值)</span></code><code><span></span><span>=</span><span>舊值 + 目標 − 舊值</span></code><code><span></span><span>=</span><span>目標</span></code></pre>
+            <h2>乙為什麼要走三局？</h2>
+            <p><strong>第一局。</strong>三格一開始都估 0 分。乙離開第二格時，第三格還記著 0。直到第三步，乙才第一次看到 10 分。</p>
+            <pre class="note-code aligned"><code><span>起點</span><span>=</span><span>0 + 0.9 × 0</span></code><code><span></span><span>=</span><span>0</span></code><code><span>第二格</span><span>=</span><span>0 + 0.9 × 0</span></code><code><span></span><span>=</span><span>0</span></code><code><span>第三格</span><span>=</span><span>10</span></code></pre>
+            <p><strong>第二局。</strong>乙離開起點時，第二格還是 0。等乙離開第二格，才會讀到上一局存在第三格的 10 分。按「看第二局第二步」，切換「更新前」和「更新後」，看第二格從 0 變成 9。</p>
+            <pre class="note-code aligned"><code><span>起點</span><span>=</span><span>0 + 0.9 × 0</span></code><code><span></span><span>=</span><span>0</span></code><code><span>第二格</span><span>=</span><span>0 + 0.9 × 10</span></code><code><span></span><span>=</span><span>9</span></code><code><span>第三格</span><span>=</span><span>10</span></code></pre>
+            <p><strong>第三局。</strong>按「看第三局第一步」。乙現在才讀到第二格的 9 分。那 9 分已經打過一次折，再往前一步就再打一次折。</p>
+            <pre class="note-code aligned"><code><span>起點</span><span>=</span><span>0 + 0.9 × 9</span></code><code><span></span><span>=</span><span>0 + 0.9 × (0.9 × 10)</span></code><code><span></span><span>=</span><span>0.81 × 10</span></code><code><span></span><span>=</span><span>8.1</span></code><code><span>第二格</span><span>=</span><span>0 + 0.9 × 10</span></code><code><span></span><span>=</span><span>9</span></code><code><span>第三格</span><span>=</span><span>10</span></code></pre>
+            <p>如果獎勵要再等 n 步才拿到，乙就乘 n 次 γ。我們用 r₁、r₂、r₃ 分別表示三步實得的獎勵。這條路只有最後一步得分，從起點算，前兩步拿 0，第三步拿 10，所以只打兩次折。</p>
+            <pre class="note-code aligned"><code><span>起點</span><span>=</span><span>r₁ + γ × r₂ + γ² × r₃</span></code><code><span></span><span>=</span><span>0 + 0.9 × 0 + 0.9² × 10</span></code><code><span></span><span>=</span><span>8.1</span></code></pre>
+            <p class="key-point">按「看學完後的第一步」。乙出發前估 8.1 分，第一步實得 0 分，走完整局共拿 10 分。三個數字分別回答「未來折算後值多少」、「現在拿多少」和「全程拿多少」。</p>
+            <p>切回甲看看。甲在起點一直估 0 分，因為第一步確實拿不到分。想一想，如果第二格旁邊多了一條路，甲只看眼前的獎勵，可能會錯過什麼？</p>
+            <p><a id="start" class="notes-link" href="../treasure.html?mode=learn">我讀完了，開始第 16B 題 ›</a></p>
+            <p class="meta">Python 在 <a target="_top" href="../training/26_16b_treasure/main.py">main.py</a> 產生 <a target="_top" href="../training/26_16b_treasure/replay.json">逐步紀錄</a>，網頁用 <a target="_top" href="../js/bandit/treasure.js">treasure.js</a> 重播。</p>
+        </main>
+        <script type="module">
+            const dialog = window.frameElement?.closest("dialog");
+            if (dialog) {
+                document.getElementById("home").hidden = true;
+                const start = document.getElementById("start");
+                start.textContent = "我讀完了，回到練習 ›";
+                start.onclick = (event) => {
+                    event.preventDefault();
+                    dialog.close();
+                };
+            }
+        </script>
+    </body>
+</html>

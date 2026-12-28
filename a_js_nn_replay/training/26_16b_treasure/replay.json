@@ -1,0 +1,400 @@
+{
+  "immediate": {
+    "discount": 0,
+    "learn": [
+      {
+        "episode": 1,
+        "position": 0,
+        "reward": 0,
+        "following": 0,
+        "before": [
+          0,
+          0,
+          0
+        ],
+        "after": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "episode": 1,
+        "position": 1,
+        "reward": 0,
+        "following": 0,
+        "before": [
+          0,
+          0,
+          0
+        ],
+        "after": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "episode": 1,
+        "position": 2,
+        "reward": 10,
+        "following": null,
+        "before": [
+          0,
+          0,
+          0
+        ],
+        "after": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "episode": 2,
+        "position": 0,
+        "reward": 0,
+        "following": 0,
+        "before": [
+          0,
+          0,
+          10
+        ],
+        "after": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "episode": 2,
+        "position": 1,
+        "reward": 0,
+        "following": 10,
+        "before": [
+          0,
+          0,
+          10
+        ],
+        "after": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "episode": 2,
+        "position": 2,
+        "reward": 10,
+        "following": null,
+        "before": [
+          0,
+          0,
+          10
+        ],
+        "after": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "episode": 3,
+        "position": 0,
+        "reward": 0,
+        "following": 0,
+        "before": [
+          0,
+          0,
+          10
+        ],
+        "after": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "episode": 3,
+        "position": 1,
+        "reward": 0,
+        "following": 10,
+        "before": [
+          0,
+          0,
+          10
+        ],
+        "after": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "episode": 3,
+        "position": 2,
+        "reward": 10,
+        "following": null,
+        "before": [
+          0,
+          0,
+          10
+        ],
+        "after": [
+          0,
+          0,
+          10
+        ]
+      }
+    ],
+    "demo": [
+      {
+        "episode": 1,
+        "position": 0,
+        "reward": 0,
+        "following": 0,
+        "before": [
+          0,
+          0,
+          10
+        ],
+        "after": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "episode": 1,
+        "position": 1,
+        "reward": 0,
+        "following": 10,
+        "before": [
+          0,
+          0,
+          10
+        ],
+        "after": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "episode": 1,
+        "position": 2,
+        "reward": 10,
+        "following": null,
+        "before": [
+          0,
+          0,
+          10
+        ],
+        "after": [
+          0,
+          0,
+          10
+        ]
+      }
+    ]
+  },
+  "future": {
+    "discount": 0.9,
+    "learn": [
+      {
+        "episode": 1,
+        "position": 0,
+        "reward": 0,
+        "following": 0,
+        "before": [
+          0,
+          0,
+          0
+        ],
+        "after": [
+          0.0,
+          0,
+          0
+        ]
+      },
+      {
+        "episode": 1,
+        "position": 1,
+        "reward": 0,
+        "following": 0,
+        "before": [
+          0.0,
+          0,
+          0
+        ],
+        "after": [
+          0.0,
+          0.0,
+          0
+        ]
+      },
+      {
+        "episode": 1,
+        "position": 2,
+        "reward": 10,
+        "following": null,
+        "before": [
+          0.0,
+          0.0,
+          0
+        ],
+        "after": [
+          0.0,
+          0.0,
+          10
+        ]
+      },
+      {
+        "episode": 2,
+        "position": 0,
+        "reward": 0,
+        "following": 0.0,
+        "before": [
+          0.0,
+          0.0,
+          10
+        ],
+        "after": [
+          0.0,
+          0.0,
+          10
+        ]
+      },
+      {
+        "episode": 2,
+        "position": 1,
+        "reward": 0,
+        "following": 10,
+        "before": [
+          0.0,
+          0.0,
+          10
+        ],
+        "after": [
+          0.0,
+          9.0,
+          10
+        ]
+      },
+      {
+        "episode": 2,
+        "position": 2,
+        "reward": 10,
+        "following": null,
+        "before": [
+          0.0,
+          9.0,
+          10
+        ],
+        "after": [
+          0.0,
+          9.0,
+          10
+        ]
+      },
+      {
+        "episode": 3,
+        "position": 0,
+        "reward": 0,
+        "following": 9.0,
+        "before": [
+          0.0,
+          9.0,
+          10
+        ],
+        "after": [
+          8.1,
+          9.0,
+          10
+        ]
+      },
+      {
+        "episode": 3,
+        "position": 1,
+        "reward": 0,
+        "following": 10,
+        "before": [
+          8.1,
+          9.0,
+          10
+        ],
+        "after": [
+          8.1,
+          9.0,
+          10
+        ]
+      },
+      {
+        "episode": 3,
+        "position": 2,
+        "reward": 10,
+        "following": null,
+        "before": [
+          8.1,
+          9.0,
+          10
+        ],
+        "after": [
+          8.1,
+          9.0,
+          10
+        ]
+      }
+    ],
+    "demo": [
+      {
+        "episode": 1,
+        "position": 0,
+        "reward": 0,
+        "following": 9.0,
+        "before": [
+          8.1,
+          9.0,
+          10
+        ],
+        "after": [
+          8.1,
+          9.0,
+          10
+        ]
+      },
+      {
+        "episode": 1,
+        "position": 1,
+        "reward": 0,
+        "following": 10,
+        "before": [
+          8.1,
+          9.0,
+          10
+        ],
+        "after": [
+          8.1,
+          9.0,
+          10
+        ]
+      },
+      {
+        "episode": 1,
+        "position": 2,
+        "reward": 10,
+        "following": null,
+        "before": [
+          8.1,
+          9.0,
+          10
+        ],
+        "after": [
+          8.1,
+          9.0,
+          10
+        ]
+      }
+    ]
+  }
+}

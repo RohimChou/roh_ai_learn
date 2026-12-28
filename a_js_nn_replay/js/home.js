@@ -10,7 +10,6 @@ const stages = [
     { title: "分類：從猜數字變成猜機率", first: 13, last: 14, upcoming: { 14: "把 XOR 的兩種點分開" } },
     {
         title: "強化學習：AI 怎麼從獎勵學會做決定？", first: 15, last: 19, upcoming: {
-            "16B": "走三步才拿到寶藏",
             "16C": "在迷宮裡選近處的小寶藏或遠處的大寶藏",
             "17": "沿著冰崖走捷徑，還是繞遠路？",
             "18A": "用神經網路重走迷宮",
@@ -95,6 +94,7 @@ const bandits = [
     { number: "15", page: "bandit.html", title: "三台拉霸機" },
     { number: "15+", page: "bandit-memory.html", title: "讓 AI 學會忘記", anchor: "#game" },
     { number: "16A", page: "bandit-rooms.html", title: "換房間玩拉霸機" },
+    { number: "16B", page: "treasure.html", title: "走三步才拿到寶藏" },
 ];
 
 function createBanditRow(notes, { number, page, title, anchor = "" }) {
@@ -109,7 +109,6 @@ function createBanditRow(notes, { number, page, title, anchor = "" }) {
 }
 
 const lessonQuestions = {
-    "16B": "第一步沒得分，模型怎麼知道往右走有價值？",
     "16C": "模型願意多走幾步，換取更大的獎勵嗎？",
     "17": "地面越滑，模型會在哪個時候改走安全的路？",
     "18A": "神經網路能學會估計每個方向的價值嗎？",

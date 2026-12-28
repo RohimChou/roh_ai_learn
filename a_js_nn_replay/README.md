@@ -90,6 +90,12 @@ python3 a_js_nn_replay/serve.py
 
 網頁用 `js/bandit/rooms-model.js` 計算，`js/bandit/rooms.js` 負責操作和重播。Python 入口是 `training/26_16a_rooms/main.py`，同目錄的 `check_results.py` 會逐格比對訓練和展示。
 
+### 第 16B 題如何觀察延遲獎勵（delayed reward）
+
+請先讀[前導筆記](http://localhost:8000/notes/16b_treasure.html)，再開[走三步才拿到寶藏](http://localhost:8000/treasure.html)。按「看第二局第二步」並切換甲、乙。兩者都拿到 0 分，乙會把第三格的 10 分折算成第二格的 9 分。
+
+`training/26_16b_treasure/main.py` 產生同目錄的 `replay.json`，`check_results.py` 核對每一步的數值。網頁用 `js/bandit/treasure.js` 讀取紀錄並重播。
+
 ### 打不開的時候
 
 | 狀況 | 原因與做法 |

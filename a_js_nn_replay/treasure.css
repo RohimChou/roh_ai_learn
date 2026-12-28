@@ -1,0 +1,21 @@
+#path { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#path div { background: var(--page); border-radius: 12px; text-align: center; padding: 12px 0; }
+#path .here { background: var(--tint); box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+#path span { display: block; font-size: 28px; height: 46px; }
+#caption, #formula { margin: 12px 0; }
+#when button { flex: 1; }
+[hidden] { display: none !important; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { padding: 9px 2px; border-bottom: 1px solid var(--line); text-align: center; }
+th { color: var(--soft); font-weight: 550; }
+td { font-weight: 650; }
+.focus { color: var(--accent); background: var(--tint); }
+.comparison { margin-bottom: 16px; }
+.comparison :is(td:nth-child(5), th:last-child[colspan], tr:nth-child(2) th:nth-child(4)) { border-left: 1px solid var(--line); }
+.comparison button { padding: 4px 8px; }
+@media (max-width: 640px) {
+    .comparison table, .comparison button, .toolbar button { font-size: 13px; }
+    .comparison button, .toolbar .segment button { padding-inline: 2px; }
+    .toolbar .segment button:last-child { flex: 1.4; }
+    .stage, aside { min-width: 0; }
+}
