@@ -272,6 +272,24 @@
 .note-plot figcaption i { display: inline-block; width: 18px; height: 3px; margin-right: 5px; vertical-align: middle; border-radius: 2px; }
 .note-plot figcaption .run { background: var(--positive); }
 .note-plot figcaption .jump { background: var(--negative); }
+/* 第 18B 題的示意圖：虛線是調整前，實線是調整後，圓圈是每一筆經驗自己的目標。 */
+.sketch .title { fill: var(--ink); font-size: 13.5px; font-weight: 650; text-anchor: middle; }
+.sketch .label { text-anchor: middle; }
+.sketch .before { fill: none; stroke: var(--zero); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.sketch .after { fill: none; stroke: var(--negative); stroke-width: 2.5; }
+.sketch .frame { fill: none; stroke: var(--grid); }
+.sketch .cell { fill: var(--page); stroke: var(--track); }
+.sketch .cell.changed { fill: color-mix(in srgb, var(--negative) 14%, var(--surface)); stroke: var(--negative); stroke-width: 2.5; }
+.sketch .pull { stroke: var(--ink); stroke-width: 1.5; }
+.sketch .head { fill: var(--ink); }
+.sketch .dragged { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.sketch .goal { fill: var(--surface); stroke: var(--positive); stroke-width: 2; }
+.sketch .point { fill: var(--negative); }
+.sketch .lost { fill: var(--surface); stroke: var(--ink-soft); stroke-width: 1.5; }
+.sketch figcaption .before { background: none; border-top: 2px dashed var(--zero); height: 0; }
+.sketch figcaption .after { background: var(--negative); }
+.sketch figcaption .lost { width: 9px; height: 9px; border: 1.5px solid var(--ink-soft); border-radius: 50%; background: none; box-sizing: border-box; }
+.sketch figcaption .goal { width: 9px; height: 9px; border: 2px solid var(--positive); border-radius: 50%; background: none; box-sizing: border-box; }
 /* 文末的執行指令很長，窄螢幕要能換行。 */
 .note-page .meta code { overflow-wrap: anywhere; }
 /* 第 18B 題的網路圖：細線是每一個權重，藍色算「繼續跑」，橘色算「跳」。 */

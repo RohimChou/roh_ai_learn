@@ -182,6 +182,10 @@ assert [batch[0] for batch in recall["batches"][:5]] == [[1, 0.0, 0.0, -0.23], [
                                                         [1, -0.6, 0.0, -0.72], [1, -0.72, 0.0, -0.81]]
 assert recall["batches"][4] == [[1, -0.72, 0.0, -0.81], [2, 0.0, 0.0, 0.0], [3, -0.05, None, -0.04], [4, 0.0, 0.0, 0.0], [5, 0.0, 0.0, 0.0]]
 assert sum(any(entry[0] == 1 for entry in batch) for batch in recall["batches"]) == 37
+# 同一個距離很少重複出現：己走 1171 步，出現過 405 種距離，每一步平均只找得到 1.36 筆同距離的舊經驗。
+visited = [frame[1] for frame in recall["learn"]]
+earlier = [visited[:step].count(distance) for step, distance in enumerate(visited)]
+assert (len(visited), len(set(visited)), round(sum(earlier) / len(earlier), 2)) == (1171, 405, 1.36)
 # 己練完 300 局跳過 913 局。己在 2.58 公尺才改選繼續跑，起始距離的小數是 .50 到 .57 的 87 局會太早跳。
 assert recall["test"] == dict(episodes=1000, clears=913, hits=87, average=7.26) and handover(recall["weights"]) == 258
 starts = random.Random(SEED + 1)
