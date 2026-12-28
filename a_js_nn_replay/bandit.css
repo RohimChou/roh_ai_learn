@@ -65,7 +65,7 @@ button, select {
     font-weight: 550;
 }
 button:disabled { cursor: default; }
-#next:disabled { opacity: .48; }
+#previous:disabled, #next:disabled { opacity: .48; }
 button:hover:not(:disabled), select:hover { border-color: var(--accent); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .segment { display: flex; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
@@ -117,8 +117,12 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
 .meter { margin: 8px 8% 0; height: 5px; }
 .meter div { background: var(--paint); }
 .truth:not(:empty) { margin-top: 8px; font-weight: 600; }
-#playback { margin-top: 16px; font-size: 14px; }
+#playback { margin-top: 16px; font-size: 14px; flex-wrap: wrap; container-type: inline-size; }
 #timeline { flex: 1; min-width: 0; }
+/* 右側分數表的寬度因題目而異，依播放列的可用空間決定時間軸是否換行。 */
+@container (max-width: 460px) {
+    #timeline { flex-basis: 100%; order: 1; }
+}
 #history { margin-top: 18px; }
 #recent { display: flex; gap: 6px; padding: 0; list-style: none; margin: 8px 0 0; }
 #recent li {
@@ -177,11 +181,13 @@ details p { margin-top: 12px; max-width: 86ch; }
     .rate { font-size: 13px; }
     .pull span { margin: 0; font-size: 12px; }
     .counts, .truth { font-size: 11px; }
-    #playback { flex-wrap: wrap; gap: 6px; }
+    #playback { gap: 6px; }
     #playback :is(button, select) { padding-inline: 10px; }
-    #timeline { flex-basis: 100%; order: 1; }
     #recent { gap: 3px; }
     .epsilon input { min-width: 0; }
+}
+@container (max-width: 310px) {
+    #playback :is(button, select) { padding-inline: 4px; }
 }
 
 /* 虛擬碼沿用實驗頁的明暗配色。 */

@@ -5,6 +5,7 @@ import { PULLS } from "./model.js";
 export function createPlayback(container, onStep, total = PULLS) {
     container.insertAdjacentHTML("afterbegin", `
         <button id="play" class="primary">播放</button>
+        <button id="previous" disabled>前一步</button>
         <button id="next">下一步</button>
         <input type="range" id="timeline" min="0" max="${total}" value="0" aria-label="時間軸" />
         <select id="speed" aria-label="播放速度">
@@ -14,6 +15,7 @@ export function createPlayback(container, onStep, total = PULLS) {
         </select>
     `);
     const play = container.querySelector("#play");
+    const previous = container.querySelector("#previous");
     const next = container.querySelector("#next");
     const timeline = container.querySelector("#timeline");
     const speed = container.querySelector("#speed");
@@ -39,10 +41,14 @@ export function createPlayback(container, onStep, total = PULLS) {
         if (step <= total) onStep(step, true);
     }
 
-    timeline.oninput = () => {
+    // 倒退和拖曳都停在指定步驟，不重播前進時的動作。
+    function seek(step) {
         player.pause();
-        onStep(timeline.valueAsNumber, false);
-    };
+        onStep(step, false);
+    }
+
+    timeline.oninput = () => seek(timeline.valueAsNumber);
+    previous.onclick = () => seek(timeline.valueAsNumber - 1);
     next.onclick = () => {
         player.pause();
         advance();
@@ -75,6 +81,7 @@ export function createPlayback(container, onStep, total = PULLS) {
             total = limit;
             timeline.max = total;
             timeline.value = step;
+            previous.disabled = step === 0;
             next.disabled = step === total;
             updateLabel();
         },
