@@ -488,20 +488,26 @@ int choose(double[] scores, Random random) {
 
 // ③ 遊戲走一步，規則和第 18A 題相同。對應 main.py 的 move。
 Step move(double meters, int action) {
+    // meters 是障礙物離恐龍還有幾公尺。恐龍原地不動，障礙物自己靠過來。
     // action 是 1 代表戊選了跳。
     if (action == 1) {
-        // 恐龍跳一次，障礙物靠近 2 公尺。恐龍每跳一次固定扣 1 分。
+        // 恐龍在空中的時候，障礙物靠近 2 公尺。恐龍每跳一次固定扣 1 分。
+        // landing 是恐龍落地的那一刻，障礙物離恐龍還有幾公尺。
         double landing = meters - 2;
-        // 恐龍落地時障礙物在 0.5 公尺以內：恐龍跳過，拿 10 − 1 = 9 分。
+        // landing 不到 0.5：障礙物已經到恐龍腳下或身後，算跳過，拿 10 − 1 = 9 分。
+        // 例：恐龍在 2.23 公尺起跳，landing 是 0.23。
         if (landing &lt; 0.5) return new Step(meters, action, 9, landing, "clear");
-        // 障礙物在 0.5 到 1.5 公尺之間：恐龍一落地就撞上，拿 −10 − 1 = −11 分。
+        // landing 在 0.5 到 1.5 之間：恐龍跳得太早，落地時障礙物還在前面。
+        // 障礙物近到恐龍來不及再跳一次，算撞上，拿 −10 − 1 = −11 分。
+        // 例：恐龍在 2.94 公尺起跳，landing 是 0.94。
         if (landing &lt; 1.5) return new Step(meters, action, -11, landing, "hit");
-        // 障礙物還很遠：恐龍只扣起跳的 1 分，這一局繼續。
+        // landing 在 1.5 以上：障礙物還很遠，恐龍白跳一次，只扣 1 分，這一局繼續。
+        // 例：恐龍在 5.23 公尺起跳，landing 是 3.23。
         return new Step(meters, action, -1, landing, null);
     }
     // 恐龍繼續跑，障礙物靠近 1 公尺。
     double closer = meters - 1;
-    // 障礙物進到 1.5 公尺以內：恐龍撞上，拿 −10 分。
+    // 恐龍在地上時，障礙物進到 1.5 公尺以內，恐龍來不及起跳，算撞上，拿 −10 分。
     if (closer &lt; 1.5) return new Step(meters, action, -10, closer, "hit");
     // 其他時候恐龍拿 0 分，這一局繼續。
     return new Step(meters, action, 0, closer, null);
