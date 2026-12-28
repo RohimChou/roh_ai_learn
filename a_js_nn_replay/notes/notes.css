@@ -126,10 +126,23 @@
 .primer .note-table.steps thead th { white-space: normal; }
 /* 步數和算式各占一行，下一行才接說明，窄螢幕不會把算式拆開。 */
 .note-table.steps .line { display: block; white-space: nowrap; }
+/* 欄位多的表格用滿內文寬度，格子裡的字才不會一直換行。 */
+.note-table.full { max-width: none; }
 /* 速查表用滿內文寬度，問題那一欄加粗，方便掃讀。 */
 .note-table.cheatsheet { max-width: none; }
 .note-table.cheatsheet td:first-child { width: 28%; font-weight: 600; }
 .note-page > h3 { margin: 28px 0 6px; font-size: 17px; }
+
+/* 第 18A 題的距離圖：第一欄是名稱，後面每一欄代表 0.5 公尺，最左邊是恐龍。 */
+.lanes { display: grid; grid-template-columns: 5.2em repeat(12, minmax(0, 1fr)); gap: 4px; margin: 16px 0; font-size: 12.5px; line-height: 1.5; text-align: center; }
+.lanes > * { padding: 6px 2px; border: 1px solid var(--grid); border-radius: 8px; background: var(--surface); }
+.lanes small { display: block; color: var(--ink-soft); font-size: 11.5px; }
+.lanes :is(.name, .mark) { border: 0; background: none; padding-inline: 0; }
+.lanes .name { grid-column: 1; text-align: left; color: var(--ink-soft); }
+.lanes .mark { font-weight: 650; padding-block: 0; }
+.lanes .good { border-color: var(--positive); background: color-mix(in srgb, var(--positive) 12%, var(--surface)); }
+.lanes .bad { border-color: var(--negative); background: color-mix(in srgb, var(--negative) 10%, var(--surface)); }
+.lanes .here { border: 2px solid var(--ink); font-weight: 650; }
 
 /* 第 16B 題的路線圖：四格排成一列，格子中間標出這一步發生什麼事。 */
 /* 第 17 題的冰地：三排三欄，下排由左到右是起點、懸崖、寶藏。 */

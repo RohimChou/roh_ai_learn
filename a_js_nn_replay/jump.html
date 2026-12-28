@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>18A 用 Q 表玩跳過障礙 · 強化學習</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="bandit.css" />
+        <link rel="stylesheet" href="treasure.css" />
+        <link rel="stylesheet" href="treasure-fork.css" />
+        <link rel="stylesheet" href="ice.css" />
+        <link rel="stylesheet" href="jump.css" />
+        <script type="module" src="js/bandit/jump.js"></script>
+    </head>
+    <body>
+        <main>
+            <header>
+                <div>
+                    <nav><a href="./">‹ 首頁</a>　/　強化學習　/　第 18A 題</nav>
+                    <h1>用 Q 表玩跳過障礙</h1>
+                </div>
+                <div id="modes" class="segment" role="group" aria-label="切換模式">
+                    <button data-mode="learn">AI 學習</button>
+                    <button data-mode="demo">AI 展示</button>
+                </div>
+            </header>
+            <section class="panel rules">
+                <h2>這次的遊戲怎麼玩？</h2>
+                <p>恐龍站在左邊不動，障礙物從右邊靠近。每局的起始距離是 5 到 6 公尺之間的隨機數字，例如 5.23 公尺。障礙物每一格畫面靠近 <strong>1 公尺</strong>。</p>
+                <p>恐龍每一格畫面選「繼續跑」或「跳」。恐龍跳一次會在空中停留 2 格畫面，這段時間障礙物靠近 2 公尺。恐龍每跳一次<strong>扣 1 分</strong>。</p>
+                <p><strong>恐龍在 1.5 到 2.5 公尺之間起跳，才跳得過。</strong>恐龍跳過障礙得 <strong>10 分</strong>。恐龍太早跳會落在障礙物前面，太晚跳會來不及離地，兩種都算撞上，<strong>扣 10 分</strong>。恐龍跳過或撞上，這一局就結束。</p>
+                <p><strong>機器人看不到精確的距離。</strong>機器人把距離切成幾段，只知道障礙物落在哪一段，每一段在分數表佔一列。甲每 1 公尺切一段，乙每 0.5 公尺切一段。</p>
+                <p>兩台機器人各練習 300 局。練習時，機器人每一步有 20% 的機率探索，不看表隨機選一個動作。</p>
+                <p><strong>這題比什麼？</strong>兩台機器人用同一套學習方法，只差在距離切得粗還是細。展示時兩台遇到同樣的起始距離，比較誰比較常跳過障礙。</p>
+            </section>
+            <p class="prerequisite">開始前請先讀 <a id="primer" href="notes/18a_jump.html">距離有無限多種，分數表要開幾列？</a></p>
+            <p id="intro"></p>
+            <section class="toolbar panel">
+                <div class="segment" aria-label="比較距離切多寬" role="group">
+                    <button data-method="coarse">甲・每 1 公尺切一段</button>
+                    <button data-method="fine">乙・每 0.5 公尺切一段</button>
+                </div>
+                <button id="reset">↺ 從頭開始</button>
+            </section>
+            <div class="arena">
+                <section class="panel stage">
+                    <div class="scoreboard"><span id="step"></span><span>本局實得 <b id="score"></b> 分</span></div>
+                    <div class="track"><div id="progress"></div></div>
+                    <div id="runway"></div>
+                    <p id="legend"><span class="window"></span>綠色橫條標出「恐龍在這一段起跳才跳得過」。機器人不知道這件事，只能靠分數學出來。</p>
+                    <div id="playback"></div>
+                    <p id="caption"></p>
+                    <div class="math" aria-live="polite">
+                        <strong id="action"></strong>
+                        <p id="formula"></p>
+                        <p id="reason"></p>
+                        <p id="clash"></p>
+                    </div>
+                </section>
+                <aside class="panel">
+                    <h2 id="title"></h2>
+                    <div id="when" class="segment">
+                        <button data-when="before">更新前</button>
+                        <button data-when="after">更新後</button>
+                    </div>
+                    <table class="estimates">
+                        <thead><tr><th>障礙物落在哪一段？</th><th>繼續跑</th><th>跳</th></tr></thead>
+                        <tbody id="values"></tbody>
+                    </table>
+                    <p id="guide"></p>
+                    <figure id="history">
+                        <figcaption id="history-title"></figcaption>
+                        <svg id="chart" viewBox="0 0 300 110" role="img" aria-labelledby="history-title"></svg>
+                        <p id="history-note"></p>
+                    </figure>
+                    <button class="primary" id="continue"></button>
+                    <label id="leap">跳到第 <input id="episode" type="number" min="1" inputmode="numeric" /> 局的第一步</label>
+                </aside>
+            </div>
+            <section class="panel tests" id="tests">
+                <h2>兩台機器人遇到同樣的 1000 個起始距離，結果如何？</h2>
+                <p>測試時機器人只查表，不探索，也不改表。上面的重播只播放前 20 局。</p>
+                <table>
+                    <thead><tr><th>機器人</th><th>機器人把距離切多寬？</th><th>分數表用到幾列？</th><th>機器人跳過幾局？</th><th>機器人撞上幾局？</th><th>機器人平均每局拿幾分？</th></tr></thead>
+                    <tbody id="results"></tbody>
+                </table>
+                <h2>切得更細會更好嗎？</h2>
+                <p>丙每 1 公分切一段，分數表用到 450 列，畫面放不下，所以只列成績。下表換了 20 個亂數種子，列出每種切法練習到某一局時，測試 1000 局平均跳過幾成。</p>
+                <table>
+                    <thead id="curve-head"></thead>
+                    <tbody id="curves"></tbody>
+                </table>
+            </section>
+            <details class="panel walkthrough" open>
+                <summary>程式怎麼找到要改的那一列，再算出新估計？</summary>
+                <p>這段 Java 風格虛擬碼（pseudocode）跟著學習進度代入數字。程式用公分記距離，223 就是 2.23 公尺。兩台機器人的折扣因子（discount factor）都是 0.9，步長（step size）都是 0.1。</p>
+                <pre><code id="learning-code"></code></pre>
+                <p>Python 用 <a href="training/26_18a_jump/main.py">main.py</a> 產生 <a href="training/26_18a_jump/replay.json">逐步紀錄</a>，網頁用 <a href="js/bandit/jump.js">jump.js</a> 重播。</p>
+            </details>
+        </main>
+    </body>
+</html>

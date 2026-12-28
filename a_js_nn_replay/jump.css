@@ -1,0 +1,34 @@
+/* 第 18A 題的跑道：恐龍站在左邊，障礙物從右邊靠近。橫向位置照距離換算。 */
+#runway { position: relative; height: 172px; margin-bottom: 6px; }
+#runway > * { position: absolute; }
+#runway .dino, #runway .cactus { bottom: 84px; font-size: 34px; line-height: 1; transform: translateX(-50%); transition: left .25s, bottom .25s; }
+/* 恐龍的圖案預設面向左邊，翻過來才會面向障礙物。 */
+#runway .dino span { display: block; transform: scaleX(-1); }
+#runway .dino.air { bottom: 126px; }
+/* 淡色的障礙物是這一步開始前的位置。 */
+#runway .cactus.ghost { opacity: .3; }
+#runway .distance { bottom: 122px; transform: translateX(-50%); font-size: 12px; color: var(--soft); white-space: nowrap; }
+/* 恐龍跳過以後，障礙物在恐龍身後，文字改放在地面下方，才不會擋到恐龍。 */
+#runway .distance.low { bottom: 60px; transform: none; left: 0 !important; color: var(--accent); font-weight: 650; }
+#runway .ground { left: 0; right: 0; bottom: 80px; height: 2px; background: var(--line); }
+/* 每一段距離在分數表佔一列。機器人只知道障礙物落在哪一段。 */
+#runway .segment-box {
+    bottom: 28px; height: 46px; box-sizing: border-box; padding-top: 4px;
+    border: 1px solid var(--line); background: var(--page); border-radius: 6px;
+    text-align: center; font-size: 11px; color: var(--soft); line-height: 1.5; overflow: hidden;
+}
+#runway .segment-box b { display: block; font-size: 13px; color: var(--ink); }
+#runway .segment-box.here { background: var(--tint); box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+#runway .window, #legend .window { background: var(--accent); border-radius: 4px; }
+#runway .window { bottom: 12px; height: 8px; }
+/* 同一列、同一個動作出現相反的結果時，用框線標出來。 */
+#clash { margin-top: 10px; padding: 8px 12px; border-left: 3px solid var(--focus); background: var(--paper); border-radius: 6px; }
+#legend { font-size: 13px; color: var(--soft); margin-bottom: 12px; }
+#legend .window { display: inline-block; width: 28px; height: 8px; margin-right: 6px; }
+.estimates td:first-child { white-space: nowrap; }
+.tests h2 + p { margin-top: 4px; }
+.tests table + h2 { margin-top: 22px; }
+@media (max-width: 640px) {
+    #runway .segment-box { font-size: 9px; }
+    #runway .segment-box b { font-size: 11px; }
+}

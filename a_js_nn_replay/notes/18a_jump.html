@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>距離有無限多種，分數表要開幾列？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page primer">
+            <a id="home" href="../">‹ 首頁</a>
+            <p class="meta">第 18A 題・強化學習（Reinforcement Learning）</p>
+            <h1>距離有無限多種，分數表要開幾列？</h1>
+            <p class="key-point">障礙物的距離是連續的數字，分數表沒辦法替每個距離各開一列，只能把距離切成幾段。甲每 1 公尺切一段，2.23 公尺和 2.94 公尺查到同一列，可是前者該跳、後者不該跳，所以甲只跳得過一半的局。乙每 0.5 公尺切一段，這兩個距離分在不同列，乙每一局都跳過。</p>
+            <p>這題只多一件新東西：機器人的位置從「幾個格子」變成「連續的數字」。機器人改表的規則、折扣因子 0.9、步長 0.1、探索率 20% 都和第 17 題相同。這篇筆記都用甲的「2 到 3 公尺」這一列，以及 2.23 公尺和 2.94 公尺這兩個距離來講。</p>
+            <p>全部的小節如下。完整虛擬碼放在最後，你想深入時再看。你想快速複習時，直接看文末的<a href="#cheatsheet">速查表</a>。</p>
+            <ol>
+                <li><a href="#rules">這次的遊戲怎麼玩？</a></li>
+                <li><a href="#rows">距離有無限多種，分數表要開幾列？</a></li>
+                <li><a href="#lookup">機器人怎麼查表、改表？</a></li>
+                <li><a href="#coarse">甲每 1 公尺切一段，為什麼只跳得過一半？</a></li>
+                <li><a href="#fine">乙每 0.5 公尺切一段，為什麼每一局都跳過？</a></li>
+                <li><a href="#tiny">切得越細越好嗎？</a></li>
+                <li><a href="#limit">Q 表在這一題遇到什麼限制？</a></li>
+            </ol>
+
+            <h2 id="rules">1. 這次的遊戲怎麼玩？</h2>
+            <p>恐龍站在左邊不動，障礙物從右邊靠近。下圖每一小格代表 0.5 公尺，最左邊是恐龍站的位置。</p>
+            <div class="lanes" role="img" aria-label="障礙物在 3.5 公尺以外時，恐龍起跳只扣 1 分。障礙物在 2.5 到 3.5 公尺時，恐龍起跳太早。障礙物在 1.5 到 2.5 公尺時，恐龍起跳會跳過。障礙物進到 1.5 公尺以內，恐龍來不及跳。">
+                <span class="name">🦖 恐龍</span>
+                <span class="bad" style="grid-column: 2 / 5">來不及跳<small>不到 1.5 公尺</small></span>
+                <span class="good" style="grid-column: 5 / 7">起跳會跳過<small>1.5 到 2.5 公尺</small></span>
+                <span class="bad" style="grid-column: 7 / 9">起跳太早<small>2.5 到 3.5 公尺</small></span>
+                <span style="grid-column: 9 / 14">還很遠，起跳只扣 1 分<small>3.5 公尺以外　🌵 障礙物從這邊靠近</small></span>
+            </div>
+            <ul>
+                <li><strong>障礙物從哪裡出發？</strong>每局的起始距離是 5 到 6 公尺之間的隨機數字，例如 5.23 公尺。障礙物每一格畫面靠近 1 公尺，所以這一局恐龍會依序遇到 5.23、4.23、3.23、2.23 公尺。</li>
+                <li><strong>恐龍能做什麼？</strong>恐龍每一格畫面選「繼續跑」或「跳」。恐龍跳一次會在空中停留 2 格畫面，這段時間障礙物靠近 2 公尺。恐龍每跳一次扣 1 分，所以亂跳會吃虧。</li>
+                <li><strong>一局何時結束？</strong>恐龍跳過障礙或撞上障礙，這一局就結束。下一局障礙物換一個起始距離，機器人表上的估計會留著。</li>
+            </ul>
+            <p>恐龍在哪個距離起跳，決定這一步拿幾分。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>恐龍什麼時候起跳？</th><th>恐龍起跳以後發生什麼事？</th><th>這一步拿幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td>障礙物在 3.5 公尺以外</td><td>恐龍落地時障礙物還很遠，遊戲繼續</td><td>這一跳扣 1 分</td></tr>
+                    <tr><td>障礙物在 2.5 到 3.5 公尺之間</td><td>恐龍太早跳，落地時障礙物不到 1.5 公尺，來不及再跳，撞上</td><td><span class="line">−10 − 1 = −11 分</span></td></tr>
+                    <tr class="chosen"><td>障礙物在 1.5 到 2.5 公尺之間</td><td>恐龍跳過障礙</td><td><span class="line">10 − 1 = 9 分</span></td></tr>
+                    <tr><td>恐龍一直沒跳</td><td>障礙物進到 1.5 公尺以內，恐龍來不及跳，撞上</td><td>−10 分</td></tr>
+                </tbody>
+            </table>
+            <p>正確的玩法是：<strong>障礙物進到 2.5 公尺以內才跳，在那之前都繼續跑。</strong>機器人不知道 2.5 這個數字，只能靠分數學出來。剛好 2.5 公尺算太早，2.49 公尺才跳得過。</p>
+            <p><strong>這題比什麼？</strong>甲和乙用同一套學習方法，只差在把距離切得粗還是細。兩台機器人各練習 300 局，再用同樣的 1000 個起始距離測試，比誰跳過的局數多。</p>
+
+            <h2 id="rows">2. 距離有無限多種，分數表要開幾列？</h2>
+            <p>第 17 題的機器人只會站在 7 個格子上，所以分數表開 7 列就夠了。這題的距離可以是 2.23、2.24、2.25 公尺，有無限多種。這種可以取任何數字的位置叫連續狀態（continuous state）。程式把距離記到公分，機器人還是會遇到 1.50 到 5.99 公尺共 450 種距離。</p>
+            <p><strong>機器人怎麼辦？</strong>機器人把距離切成幾段，每一段在分數表佔一列。這個做法叫離散化（discretization）。<strong>機器人看不到精確的距離，只知道障礙物落在哪一段。</strong></p>
+            <p>下面是甲練習 300 局以後的分數表。甲每 1 公尺切一段，表上用到 5 列。這題只有兩個動作，所以每列記兩個分數。</p>
+            <table class="note-table wide">
+                <thead><tr><th>障礙物落在哪一段？</th><th>繼續跑</th><th>跳</th></tr></thead>
+                <tbody>
+                    <tr><td>1 到 2 公尺</td><td>−3.44</td><td>8.96</td></tr>
+                    <tr class="chosen"><td>2 到 3 公尺</td><td>3.75</td><td>−1.32</td></tr>
+                    <tr><td>3 到 4 公尺</td><td>0.77</td><td>−4.84</td></tr>
+                    <tr><td>4 到 5 公尺</td><td>−0.06</td><td>−1.28</td></tr>
+                    <tr><td>5 到 6 公尺</td><td>−0.21</td><td>−1.29</td></tr>
+                </tbody>
+            </table>
+            <p><strong>機器人怎麼讀這張表？</strong>讀法和前幾題相同。障礙物落在哪一段，機器人就看那一列，選分數比較高的動作。例如障礙物在 2.23 公尺，甲看「2 到 3 公尺」這一列：繼續跑 3.75 分、跳 −1.32 分，所以甲選繼續跑。</p>
+            <p><strong>怎麼在畫面上確認？</strong>你在練習頁按「AI 展示」，再選甲，右邊會顯示同一張表。跑道下面的一格一格就是這 5 段，每格的大字是那一列目前分數最高的動作。</p>
+
+            <h2 id="lookup">3. 機器人怎麼查表、改表？</h2>
+            <p>機器人每一步多做一件事：先把距離換成「第幾列」。程式用公分記距離，甲每 100 公分切一段。</p>
+            <pre class="note-code java"><code>// 機器人看到這個距離，要查表上的第幾列？
+// distance 是障礙物的距離，width 是每一段的寬度，單位都是公分。
+int rowOf(int distance, int width) {
+    // 相除以後去掉小數。
+    // 例：223 ÷ 100 = 2.23，去掉小數是 2，也就是「2 到 3 公尺」這一列。
+    return distance / width;
+}</code></pre>
+            <p>機器人找到列以後，選動作和改表的規則都和第 17 題相同。以甲的第 1 局第 3 步為例，這時障礙物在 2.23 公尺。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>甲做什麼？</th><th>甲讀到或算出什麼？</th></tr></thead>
+                <tbody>
+                    <tr><td>甲把距離換成列</td><td>2.23 公尺落在「2 到 3 公尺」這一列。</td></tr>
+                    <tr><td>甲選動作</td><td>這一列記著繼續跑 0 分、跳 0 分。兩個動作一樣高，甲隨機選到跳。</td></tr>
+                    <tr><td>恐龍起跳</td><td>恐龍跳過障礙，這一步拿 10 − 1 = 9 分，這一局結束。</td></tr>
+                    <tr class="chosen"><td>甲改表</td><td><span class="line">目標 = 9 分（這一局結束，沒有下一列可查）</span><span class="line">新估計 = 0 + 0.1 × (9 − 0) = 0.9 分</span>甲把「2 到 3 公尺」這一列的「跳」改成 0.9 分。</td></tr>
+                </tbody>
+            </table>
+            <p><strong>怎麼在畫面上確認？</strong>你在「AI 學習」選甲，按右邊的「看第一次跳過障礙」，會看到第 1 局第 3 步。右邊的表上，「2 到 3 公尺」這一列的「跳」從 0 分變成 0.9 分。</p>
+
+            <h2 id="coarse">4. 甲每 1 公尺切一段，為什麼只跳得過一半？</h2>
+            <p>甲的「2 到 3 公尺」這一列橫跨了兩種距離。下圖第一排是遊戲規則，第二排是甲的列。</p>
+            <div class="lanes" role="img" aria-label="2.23 公尺和 2.94 公尺都落在甲的 2 到 3 公尺這一列。2.23 公尺在起跳會跳過的範圍，2.94 公尺在起跳太早的範圍。">
+                <span class="name"></span>
+                <span class="mark" style="grid-column: 6 / 7">2.23<br>↓</span>
+                <span class="mark" style="grid-column: 7 / 8">2.94<br>↓</span>
+                <span class="name">遊戲規則</span>
+                <span class="bad" style="grid-column: 2 / 5">來不及跳</span>
+                <span class="good" style="grid-column: 5 / 7">起跳會跳過</span>
+                <span class="bad" style="grid-column: 7 / 9">起跳太早</span>
+                <span style="grid-column: 9 / 14">還很遠</span>
+                <span class="name">甲的列</span>
+                <span style="grid-column: 4 / 6">1 到 2</span>
+                <span class="here" style="grid-column: 6 / 8">2 到 3</span>
+                <span style="grid-column: 8 / 10">3 到 4</span>
+                <span style="grid-column: 10 / 12">4 到 5</span>
+                <span style="grid-column: 12 / 14">5 到 6</span>
+            </div>
+            <p>2.23 公尺和 2.94 公尺都落在「2 到 3 公尺」。甲分不出這兩個距離，可是恐龍在 2.23 公尺起跳會跳過，在 2.94 公尺起跳卻太早。甲的練習紀錄裡，這兩件事真的都發生了。</p>
+            <table class="note-table full steps">
+                <thead><tr><th>甲第幾局？</th><th>障礙物在哪裡？</th><th>甲查哪一列，選什麼？</th><th>結果是什麼？</th><th>甲把這一列的「跳」改成幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td>第 1 局</td><td>2.23 公尺</td><td>甲查「2 到 3 公尺」，選跳</td><td>恐龍跳過，拿 9 分</td><td><span class="line">0 + 0.1 × (9 − 0) = 0.9</span></td></tr>
+                    <tr class="chosen"><td>第 4 局</td><td>2.94 公尺</td><td>甲查「2 到 3 公尺」，選跳</td><td>恐龍太早跳，撞上，扣 11 分</td><td><span class="line">0.9 + 0.1 × (−11 − 0.9) = −0.29</span></td></tr>
+                </tbody>
+            </table>
+            <p>第 4 局甲選跳，是因為表上這一格記著第 1 局留下的 0.9 分。甲照著上次的成功經驗做，卻撞上了。</p>
+            <p><strong>練習 300 局以後呢？</strong>甲在這一列一共選了 143 次跳，其中 71 次跳過、72 次撞上，剛好各一半。障礙物落在 2 到 2.5 公尺的那一半會跳過，落在 2.5 到 3 公尺的那一半會撞上。</p>
+            <p><strong>甲改選繼續跑，會不會比較好？</strong>不會。我們算這一列兩個動作平均各值幾分。假設「1 到 2 公尺」這一列的「跳」已經記著 9 分。</p>
+            <table class="note-table full steps">
+                <thead><tr><th>甲在這一列選什麼？</th><th>障礙物在 2 到 2.5 公尺（一半的局）</th><th>障礙物在 2.5 到 3 公尺（另一半的局）</th><th>平均值幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td>甲選跳</td><td>恐龍跳過，值 9 分</td><td>恐龍太早跳，值 −11 分</td><td><span class="line">0.5 × 9 + 0.5 × (−11) = −1</span></td></tr>
+                    <tr><td>甲選繼續跑</td><td>障礙物進到 1.5 公尺以內，恐龍撞上，值 −10 分</td><td>障礙物靠近到 1.5 到 2 公尺，下一步跳得過，值 0 + 0.9 × 9 = 8.1 分</td><td><span class="line">0.5 × (−10) + 0.5 × 8.1 = −0.95</span></td></tr>
+                </tbody>
+            </table>
+            <p class="key-point">甲在「2 到 3 公尺」不管選跳還是繼續跑，都有一半的局會撞上，兩個動作平均都只值大約 −1 分。問題出在這一列切得太粗，甲換哪個動作都救不回來。</p>
+            <p><strong>這跟第 17 題有什麼關係？</strong>第 17 題的「中2 往右」有時成功、有時滑下懸崖，表上只能記平均。這題的「2 到 3 公尺選跳」也是有時跳過、有時撞上，表上也只能記平均。差別在原因：第 17 題是冰面真的隨機，這題的結果其實由距離決定，只是甲看不清楚距離。</p>
+            <p><strong>測試的結果如何？</strong>練習結束時，甲的表在這一列記著繼續跑 3.75 分、跳 −1.32 分，所以甲測試時選繼續跑。障礙物落在 2 到 2.5 公尺的局，甲都撞上。甲測試 1000 局只跳過 503 局。這一列的分數到練習結束都還在上下晃，3.75 分只是結束時剛好停在那裡。</p>
+            <p><strong>怎麼在畫面上確認？</strong>你在「AI 學習」選甲，按右邊的「看第一次太早跳」，會看到第 4 局。算式下面的框會把第 1 局和第 4 局並排寫出來。右邊小圖下面的文字會統計甲在這一列選跳幾次、跳過幾次、撞上幾次。</p>
+
+            <h2 id="fine">5. 乙每 0.5 公尺切一段，為什麼每一局都跳過？</h2>
+            <p>乙把甲的「2 到 3 公尺」切成兩列。下圖多了第三排，是乙的列。</p>
+            <div class="lanes" role="img" aria-label="2.23 公尺落在乙的 2 到 2.5 公尺這一列，2.94 公尺落在乙的 2.5 到 3 公尺這一列。">
+                <span class="name"></span>
+                <span class="mark" style="grid-column: 6 / 7">2.23<br>↓</span>
+                <span class="mark" style="grid-column: 7 / 8">2.94<br>↓</span>
+                <span class="name">遊戲規則</span>
+                <span class="bad" style="grid-column: 2 / 5">來不及跳</span>
+                <span class="good" style="grid-column: 5 / 7">起跳會跳過</span>
+                <span class="bad" style="grid-column: 7 / 9">起跳太早</span>
+                <span style="grid-column: 9 / 14">還很遠</span>
+                <span class="name">甲的列</span>
+                <span style="grid-column: 4 / 6">1 到 2</span>
+                <span style="grid-column: 6 / 8">2 到 3</span>
+                <span style="grid-column: 8 / 10">3 到 4</span>
+                <span style="grid-column: 10 / 12">4 到 5</span>
+                <span style="grid-column: 12 / 14">5 到 6</span>
+                <span class="name">乙的列</span>
+                <span style="grid-column: 5 / 6">1.5–2</span>
+                <span class="here" style="grid-column: 6 / 7">2–2.5</span>
+                <span class="here" style="grid-column: 7 / 8">2.5–3</span>
+                <span style="grid-column: 8 / 9">3–3.5</span>
+                <span style="grid-column: 9 / 10">3.5–4</span>
+                <span style="grid-column: 10 / 11">4–4.5</span>
+                <span style="grid-column: 11 / 12">4.5–5</span>
+                <span style="grid-column: 12 / 13">5–5.5</span>
+                <span style="grid-column: 13 / 14">5.5–6</span>
+            </div>
+            <p>2.23 公尺落在乙的「2 到 2.5 公尺」，2.94 公尺落在乙的「2.5 到 3 公尺」。兩種結果記在不同的格子，不會互相蓋掉。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>乙的哪一列？</th><th>乙練習時選了幾次跳？</th><th>結果是什麼？</th><th>練習結束時，表上記著幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td>2 到 2.5 公尺</td><td>乙選了 119 次跳</td><td>119 次都跳過</td><td>繼續跑 −7.18 分，<strong>跳 8.96 分</strong></td></tr>
+                    <tr><td>2.5 到 3 公尺</td><td>乙選了 11 次跳</td><td>11 次都撞上</td><td><strong>繼續跑 8.02 分</strong>，跳 −7.55 分</td></tr>
+                </tbody>
+            </table>
+            <p>乙在「2.5 到 3 公尺」選繼續跑，在「2 到 2.5 公尺」選跳，和正確的玩法一樣。乙測試 1000 局全部跳過，平均每局拿 9 分。甲平均每局拿 −0.44 分。</p>
+            <p>「跳」記著 8.96 分而不是 9 分，是因為程式把分數四捨五入到小數第二位，8.96 再修正一成還是 8.96。</p>
+            <p><strong>怎麼在畫面上確認？</strong>你按「AI 展示」，按幾次「下一步」看到測試第 2 局。這一局障礙物從 5.05 公尺出發，靠近到 2.05 公尺。你選甲，會看到甲選繼續跑，撞上。你選乙，會看到乙選跳，跳過。</p>
+
+            <h2 id="tiny">6. 切得越細越好嗎？</h2>
+            <p>乙切 0.5 公尺就學得會，是因為 0.5 公尺的分界剛好對齊答案的 2.5 公尺。這是出題的人先知道答案才辦得到。如果答案是 2.37 公尺，乙的「2 到 2.5 公尺」又會橫跨兩種距離，遇到和甲一樣的問題。</p>
+            <p><strong>那就切到很細？</strong>丙每 1 公分切一段，不管答案是多少都分得開。代價是分數表用到 450 列。下表換了 20 個亂數種子，列出每種切法練習到某一局時，測試 1000 局平均跳過幾成。</p>
+            <table class="note-table full">
+                <thead><tr><th>機器人把距離切多寬？</th><th>練習 30 局</th><th>練習 100 局</th><th>練習 300 局</th><th>練習 1000 局</th><th>練習 3000 局</th></tr></thead>
+                <tbody>
+                    <tr><td>甲每 1 公尺切一段，用到 5 列</td><td>50.5%</td><td>50.2%</td><td>49.7%</td><td>50.5%</td><td>50%</td></tr>
+                    <tr><td>乙每 0.5 公尺切一段，用到 9 列</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+                    <tr class="chosen"><td>丙每 1 公分切一段，用到 450 列</td><td>18.3%</td><td>50.5%</td><td>89.9%</td><td>99.9%</td><td>100%</td></tr>
+                </tbody>
+            </table>
+            <ul>
+                <li><strong>甲練習再久也沒用。</strong>甲練習 3000 局還是只跳過一半，因為問題出在列切得太粗。</li>
+                <li><strong>乙練習 30 局就學會。</strong>乙只有 9 列，每一列很快就累積到夠多的資料。</li>
+                <li><strong>丙學得會，但是要練很久。</strong>丙練習 300 局才跳過九成，練習 1000 局才接近全部跳過。</li>
+            </ul>
+            <p><strong>丙為什麼學得慢？</strong>丙的每一列要各自被走到很多次才學得會。丙在 2.23 公尺學到「這裡該跳」，到了 2.24 公尺用不上，因為那是另一列，要從 0 分重新學。丙練習 300 局以後，450 列裡還有 33 列從來沒去過。1.5 到 2.5 公尺這 100 列裡，丙有 93 列學到「跳比較好」，剩下 7 列還沒學到。</p>
+            <p>第 16A 題把紀錄分成兩間房以後，每一格分到的資料變少，乙因此低估過好機台。丙遇到的是同一個問題，只是分成了 450 列。</p>
+
+            <h2 id="limit">7. Q 表在這一題遇到什麼限制？</h2>
+            <table class="note-table wide steps">
+                <thead><tr><th>我們把距離切多寬？</th><th>機器人學得怎樣？</th><th>問題出在哪裡？</th></tr></thead>
+                <tbody>
+                    <tr><td>切太粗（甲）</td><td>機器人練習再久也只跳過一半</td><td>同一列裡有的距離該跳、有的不該跳，表上分不開</td></tr>
+                    <tr><td>切得剛好（乙）</td><td>機器人練習 30 局就學會</td><td>我們要先知道答案在 2.5 公尺，才知道怎麼切</td></tr>
+                    <tr><td>切很細（丙）</td><td>機器人要練習 1000 局才學會</td><td>每一列各學各的，隔壁列學到的東西用不上</td></tr>
+                </tbody>
+            </table>
+            <p class="key-point">Q 表能用，但是我們要先替它決定怎麼切。切粗了分不開，切細了學得慢。</p>
+            <p><strong>輸入變多會更嚴重。</strong>如果障礙物的速度也會變，機器人還要把速度切成幾段。距離切 450 段、速度切 10 段，分數表就要 450 × 10 = 4500 列。</p>
+            <p>下一題（18B）改用神經網路（neural network）。神經網路直接讀進距離這個數字，不用切段。它在 2.23 公尺學到的東西，2.24 公尺也用得上。</p>
+
+            <h2 id="learn-step">補充：完整虛擬碼怎麼找列、改表？</h2>
+            <p>第 3 節的 <code>rowOf</code> 只找出要查哪一列。下面的完整版把一步串起來：程式先找列，再算出障礙物靠近以後的結果，最後改表。</p>
+            <p><code>table[列][動作]</code> 的動作 0 是繼續跑，動作 1 是跳。以甲的第 4 局第 4 步為例，障礙物在 294 公分，甲選跳。</p>
+            <pre class="note-code java"><code>// 來源：training/26_18a_jump/main.py
+// 第 37–39 行的 row_of 找出要查哪一列。
+// 第 42–56 行的 move 算出障礙物靠近以後的距離、獎勵和結果。
+// 第 59–68 行的 choose 決定動作。
+// 第 71–76 行的 update_value 算出新值。
+// 第 79–95 行的 play 把上面幾件事串起來。
+void learnStep(double[][] table, int distance, int action, int width) {
+    // 甲每 100 公分切一段。294 ÷ 100 去掉小數是 2，甲查第 2 列。
+    int row = distance / width;
+
+    // 恐龍跳一次，障礙物靠近 200 公分。繼續跑一格，障礙物靠近 100 公分。
+    // 例：恐龍在 294 公分起跳，落地時障礙物剩 94 公分。
+    int following = distance - (action == 1 ? 200 : 100);
+    // 恐龍太早跳，撞上扣 10 分，這一跳再扣 1 分，reward 是 -11。
+    int reward = rewardOf(distance, action);
+
+    // 甲先把目標設為這一步的獎勵（-11 分）。
+    double target = reward;
+    // 恐龍撞上，這一局結束，跳過這一段。
+    if (!isEnd(distance, action)) {
+        // 機器人讀「障礙物靠近以後落在的那一列」最高的估計，打九折加進目標。
+        target += 0.9 * max(table[following / width]);
+    }
+
+    // 甲改的是出發時那一列的「跳」，原本記著 0.9 分。
+    double old = table[row][action];
+    // 甲只修正一成：0.9 + 0.1 × (-11 − 0.9) = -0.29。
+    table[row][action] = old + 0.1 * (target - old);
+}</code></pre>
+            <p><strong>乙用的是同一段程式嗎？</strong>是。乙只把 <code>width</code> 從 100 換成 50。294 ÷ 50 去掉小數是 5，乙查第 5 列，也就是「2.5 到 3 公尺」。甲和乙只差這一個數字。</p>
+
+            <h2 id="cheatsheet">結論：速查表（cheat sheet）</h2>
+            <p class="key-point">距離是連續的數字時，Q 表要先把距離切成幾段，每段一列。切太粗，同一列裡該跳和不該跳的距離分不開。切太細，每一列各學各的，要練很久。</p>
+            <p><strong>這題的公式怎麼寫？</strong>第一行是這題新增的，機器人用它把距離換成列。中間兩行是 Q 學習（Q-learning）的更新公式，和第 17 題相同，折扣因子 γ 是 0.9，步長 α 是 0.1。最後兩行是甲在「2 到 3 公尺」選跳的平均。</p>
+            <pre class="note-code aligned"><code><span>列</span><span>=</span><span>距離 ÷ 每一段的寬度，去掉小數</span></code><code class="group"><span>目標</span><span>=</span><span>r + γ × max Q(s′, a′)</span></code><code><span>新的 Q(s, a)</span><span>=</span><span>Q(s, a) + α × (目標 − Q(s, a))</span></code><code class="group"><span>Q(2 到 3 公尺, 跳)</span><span>=</span><span>跳得過的比例 × 9 + 太早跳的比例 × (−11)</span></code><code><span></span><span>=</span><span>0.5 × 9 + 0.5 × (−11) = −1</span></code></pre>
+            <p><strong>這題出現哪些專業名詞？</strong>其他教材和論文會用下面這些名詞。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>專業名詞</th><th>它是什麼意思？</th></tr></thead>
+                <tbody>
+                    <tr><td>連續狀態（continuous state）</td><td>狀態可以取任何數字，有無限多種。這題的狀態是障礙物的距離。</td></tr>
+                    <tr><td>離散化（discretization）</td><td>我們把連續的數字切成幾段，每一段當成一個狀態。甲每 1 公尺切一段，乙每 0.5 公尺切一段。</td></tr>
+                    <tr><td>狀態聚合（state aggregation）</td><td>好幾個不同的狀態共用表上同一列。甲把 2.23 公尺和 2.94 公尺都算成「2 到 3 公尺」。</td></tr>
+                    <tr><td>表格法（tabular method）</td><td>機器人用一張表記下每個狀態、每個動作的估計。第 15 題到這一題都是表格法。</td></tr>
+                    <tr><td>泛化（generalization）</td><td>機器人把在一個狀態學到的東西，用在相近的狀態。Q 表的每一列各學各的，做不到泛化。</td></tr>
+                    <tr><td>維度災難（curse of dimensionality）</td><td>輸入每多一種，表的列數就要相乘。距離切 450 段、速度切 10 段，表就要 4500 列。</td></tr>
+                </tbody>
+            </table>
+            <p><strong>每個問題的標準答案是什麼？</strong>你可以先遮住右邊那一欄，自己回答一次再對答案。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>問題</th><th>標準答案</th></tr></thead>
+                <tbody>
+                    <tr><td>分數表為什麼不能每個距離各開一列？</td><td>距離是連續的數字，有無限多種。機器人只能把距離切成幾段，每一段佔一列。</td></tr>
+                    <tr><td>機器人看到 2.23 公尺，查哪一列？</td><td>機器人把距離除以每一段的寬度，再去掉小數。甲每 1 公尺切一段，查「2 到 3 公尺」。乙每 0.5 公尺切一段，查「2 到 2.5 公尺」。</td></tr>
+                    <tr><td>甲為什麼只跳得過一半？</td><td>甲的「2 到 3 公尺」這一列裡，2 到 2.5 公尺該跳，2.5 到 3 公尺不該跳。甲分不出來，不管選哪個動作都有一半的局撞上。</td></tr>
+                    <tr><td>甲在「2 到 3 公尺」選跳，平均值幾分？</td><td>一半的局跳過拿 9 分，一半的局太早跳扣 11 分。平均是 0.5 × 9 + 0.5 × (−11) = −1 分。</td></tr>
+                    <tr><td>甲多練習幾局，會不會學會？</td><td>不會。甲練習 3000 局還是只跳過一半。問題出在列切得太粗，練習再久也分不開。</td></tr>
+                    <tr><td>乙為什麼每一局都跳過？</td><td>乙每 0.5 公尺切一段，分界剛好對齊答案的 2.5 公尺。該跳和不該跳的距離分在不同列，結果不會互相蓋掉。</td></tr>
+                    <tr><td>丙每 1 公分切一段，為什麼要練很久？</td><td>丙的表用到 450 列，每一列要各自被走到很多次才學得會。丙在 2.23 公尺學到的東西，2.24 公尺用不上。丙練習 1000 局才接近全部跳過。</td></tr>
+                    <tr><td>這題和第 17 題的「同一格有兩種結果」差在哪？</td><td>兩題的表都只能記平均。第 17 題的冰面是真的隨機。這題的結果由距離決定，只是甲看不清楚距離。</td></tr>
+                    <tr><td>Q 表在這一題的限制是什麼？</td><td>我們要先替 Q 表決定怎麼切。切粗了分不開，切細了學得慢。輸入再多一種，列數還要相乘。</td></tr>
+                </tbody>
+            </table>
+            <p><a id="start" class="notes-link" href="../jump.html?mode=learn">我讀完了，開始第 18A 題 ›</a></p>
+            <p class="meta">Python 在 <a target="_top" href="../training/26_18a_jump/main.py">main.py</a> 產生 <a target="_top" href="../training/26_18a_jump/replay.json">逐步紀錄</a>，<a target="_top" href="../training/26_18a_jump/check_results.py">check_results.py</a> 核對每一步，網頁用 <a target="_top" href="../js/bandit/jump.js">jump.js</a> 重播。</p>
+        </main>
+        <script type="module">
+            import { highlight } from "../js/bandit/highlight.js";
+
+            // 沿用練習頁的語法上色，保留原始縮排和可複製的註解。
+            for (const block of document.querySelectorAll(".java code")) {
+                const lines = block.textContent.split("\n");
+                block.replaceChildren();
+                for (const [index, line] of lines.entries()) {
+                    if (index > 0) block.append("\n");
+                    if (line.trimStart().startsWith("//")) {
+                        const comment = document.createElement("span");
+                        comment.className = "comment";
+                        comment.textContent = line;
+                        block.append(comment);
+                    } else {
+                        block.append(highlight(line));
+                    }
+                }
+            }
+        </script>
+    </body>
+</html>
