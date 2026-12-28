@@ -114,7 +114,8 @@
                     <tr class="chosen"><td>丁調整網路</td><td>丁調整網路的 50 個參數，讓平均誤差變小。</td></tr>
                 </tbody>
             </table>
-            <p>丁重複 1000 輪。丁調整參數的方法叫 Adam，<a href="07_other_optimizers.html">第 7 題的補充筆記</a>介紹過，它會自動替每個參數決定這一步調多少。程式用的是第 12 題的 PyTorch：<code>loss.backward()</code> 算出每個參數該往哪邊調，<code>optimizer.step()</code> 再調一小步。</p>
+            <p id="adam">丁重複 1000 輪。每一輪，PyTorch 的 <code>loss.backward()</code> 先算出每個參數的梯度（gradient），<code>optimizer.step()</code> 再用 <a href="18b_adam.html">Adam</a>（Adaptive Moment Estimation，適應性矩估計）調整這 50 個參數。</p>
+            <p>丁把學習率（learning rate）設成 0.01。為什麼第 2 輪有的參數加了 0.00999，有的只加了 0.00744？<a href="18b_adam.html">跟著丁算兩輪，看看 Adam 怎麼決定每個參數要調多少。</a>想比較其他調整方法，可以看<a href="07_other_optimizers.html">第 7 題的圖解</a>。</p>
             <table class="note-table full steps">
                 <thead><tr><th>丁對完幾輪？</th><th>平均誤差剩多少？</th><th>網路在 2.23 公尺估幾分？</th><th>網路在幾公尺改選繼續跑？</th><th>測試 1000 局跳過幾局？</th></tr></thead>
                 <tbody>
@@ -243,7 +244,7 @@
                 <thead><tr><th>比較什麼？</th><th>丁</th><th>戊</th></tr></thead>
                 <tbody>
                     <tr><td>網路長什麼樣？</td><td>12 顆 ReLU，50 個參數</td><td>和丁一模一樣</td></tr>
-                    <tr><td>機器人怎麼調整參數？</td><td>Adam，步長 0.01</td><td>和丁一模一樣</td></tr>
+                    <tr><td>機器人怎麼調整參數？</td><td>丁用 <a href="18b_adam.html">Adam</a> 調整參數，學習率設為 0.01。</td><td>戊和丁用相同的設定。</td></tr>
                     <tr class="chosen"><td>機器人每次調整看幾筆資料？</td><td>丁把 450 個距離一起看</td><td>戊只看剛才那一步</td></tr>
                     <tr class="chosen"><td>答案從哪裡來？</td><td>答案來自乙的表，固定不變</td><td>答案是網路自己對下一個距離的估計，網路一變，答案也跟著變</td></tr>
                     <tr><td>測試成績怎樣？</td><td>丁從第 330 輪起，每次測試都跳過 1000 局</td><td>戊的 30 次測試在 291 到 989 局之間</td></tr>
@@ -450,7 +451,7 @@ if (memory.size() &lt; 40) {
                     <tr><td>泛化（generalization）</td><td>機器人把在一個狀態學到的東西，用在相近的狀態。網路在 2.23 公尺學到的，2.24 公尺也用得上。</td></tr>
                     <tr><td>干擾（interference）</td><td>模型為了一個狀態調整參數，別的狀態的估計也被改掉。戊在 5.23 公尺調整一次，2.23 公尺的分數也變了。</td></tr>
                     <tr><td>自舉（bootstrapping）</td><td>機器人用自己的估計當成目標的一部分。戊的目標用到網路對下一個距離的估計。</td></tr>
-                    <tr><td>Adam</td><td>一種調整參數的方法，會自動替每個參數決定每一步調多少。</td></tr>
+                    <tr><td><a href="18b_adam.html">Adam 怎麼算？</a></td><td>Adam 會替每個參數分別記錄梯度和梯度平方的移動平均，再決定這一步要調多少。</td></tr>
                     <tr><td>經驗回放（experience replay）</td><td>機器人把走過的每一步存起來，調整時抽幾筆出來一起看。己每次抽 5 筆。</td></tr>
                     <tr><td>回放緩衝區（replay buffer）</td><td>機器人存經驗的地方。己練習 300 局，裡面一共存了 1171 筆。</td></tr>
                     <tr><td>暖身（warm-up）</td><td>機器人先存夠一些經驗，才開始調整網路。庚先存 40 筆。存夠以前，庚等於隨機亂按。</td></tr>

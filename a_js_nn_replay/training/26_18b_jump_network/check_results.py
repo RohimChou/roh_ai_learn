@@ -49,6 +49,12 @@ copy = data["copy"]
 epochs = [frame["epoch"] for frame in copy["frames"]]
 assert epochs == [*range(51), *range(60, EPOCHS + 1, 10)] and copy["frames"][0]["weights"] == data["initial"]
 by_epoch = {frame["epoch"]: frame for frame in copy["frames"]}
+# Adam 補充筆記用前兩輪對照「跳」的輸出偏差值、第一顆 ReLU 的斜率和畫面上的估分。
+first_rounds = copy["frames"][:3]
+assert [frame["loss"] for frame in first_rounds] == [44.61, 43.47, 42.33]
+assert [frame["weights"][-1] for frame in first_rounds] == [0, 0.01, 0.01999]
+assert [frame["weights"][0] for frame in first_rounds] == [1, 1, 1.00744]
+assert [round(forward(frame["weights"], 223)[1], 2) for frame in first_rounds] == [0, 0.03, 0.06]
 assert [by_epoch[epoch]["loss"] for epoch in (0, 100, 300, 500, 1000)] == [44.61, 25.43, 13.45, 5.68, 3.31]
 assert [by_epoch[epoch]["clears"] for epoch in (0, 50, 100, 300, 400, 1000)] == [0, 47, 473, 972, 1000, 1000]
 assert [handover(by_epoch[epoch]["weights"]) for epoch in (0, 50, 100, 300, 400, 1000)] == [150, 155, 196, 247, 250, 250]

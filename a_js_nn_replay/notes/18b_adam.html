@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Adam 怎麼決定每個參數要調多少？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page primer">
+            <a id="home" href="../">‹ 首頁</a>　／　<a href="18b_jump_network.html#adam">回第 18B 題第 3 節</a>
+            <p class="meta">第 18B 題補充・最佳化器（optimizer）</p>
+            <h1>Adam 怎麼決定每個參數要調多少？</h1>
+            <p class="key-point">丁把學習率（learning rate）設成 0.01。第 2 輪，「跳」的偏差值加了 0.00999，第一顆神經元的斜率卻只加了 0.00744。Adam 會根據每個參數的梯度（gradient）紀錄算出各自的調整比例，再把這個比例乘上 0.01。</p>
+            <p>先看丁在 <strong>2.23 公尺</strong>時給「跳」幾分。乙的表記著 8.96 分，丁一開始估 0 分。丁每一輪都把 450 個距離的答案一起對完，才調整一次網路。</p>
+            <table class="note-table full steps">
+                <thead><tr><th>丁對了幾輪？</th><th>丁估「跳」幾分？</th><th>畫面顯示多少平均誤差？</th><th>「跳」的偏差值變成多少？</th><th>第一顆的斜率變成多少？</th></tr></thead>
+                <tbody>
+                    <tr><td>丁還沒開始</td><td>丁估 0 分</td><td>顯示 44.61</td><td>從 0 開始</td><td>從 1 開始</td></tr>
+                    <tr><td>丁對完第 1 輪</td><td>丁估 0.03 分</td><td>降到 43.47</td><td>增加到 0.01000</td><td>維持 1</td></tr>
+                    <tr class="chosen"><td>丁對完第 2 輪</td><td>丁估 0.06 分</td><td>降到 42.33</td><td>增加到 0.01999</td><td>增加到 1.00744</td></tr>
+                </tbody>
+            </table>
+            <p>開啟<a href="../jump-net.html?mode=learn">第 18B 題的 AI 學習</a>，選「丁・照抄乙的表」，按「從頭開始」，再按兩次「下一步」。你可以核對「2.23 公尺・跳」那一列和上方的平均誤差。右邊兩欄取自同一份重播紀錄，參數四捨五入到小數第 5 位。</p>
+
+            <h2 id="gradient">1. 丁估 0 分，答案是 8.96 分，Adam 會拿到哪個數字？</h2>
+            <p>先只看「跳」的<strong>偏差值（bias）</strong>。網路算完各條線的貢獻後，最後再加上這個數字。只要把它加 0.01，其他參數保持不變，<strong>每個距離</strong>的「跳」都會多 0.01 分。</p>
+            <p>所以丁不能只看 2.23 公尺這一筆。PyTorch 的 <code>loss.backward()</code> 會算出，如果把這個偏差值稍微加大，整批的平均平方誤差（mean squared error，MSE）會怎麼變。這個變化率就是該參數的梯度（gradient）。第 1 輪算出 <strong>−2.971111</strong>，負號表示把偏差值稍微加大，誤差就會下降。</p>
+            <details>
+                <summary>展開計算，看看 450 個距離怎麼算出 −2.971111。</summary>
+                <p>丁從 1.50 到 5.99 公尺，每隔 0.01 公尺問一次。每個距離有「繼續跑」和「跳」兩個分數，所以共有 900 個平方誤差。只有 450 個「跳」的分數會受到這個偏差值影響。</p>
+                <p>每個平方誤差對偏差值的變化率是 2 ×（估分 − 答案）。例如 2.23 公尺這筆在第 1 輪貢獻 2 × (0 − 8.96) ÷ 900。乙每 50 個距離共用一列，9 列的「跳」依序如下。</p>
+                <pre class="note-code aligned"><code><span>9 列答案的總和</span><span>=</span><span>8.96 + 8.96 − 7.55 − 6.27 + 4.71 + 5.16 + 5.50 + 3.99 + 3.28</span></code><code><span></span><span>=</span><span>26.74</span></code><code><span>第 1 輪的梯度</span><span>=</span><span>2 × (0 − 50 × 26.74) ÷ 900</span></code><code><span></span><span>≈</span><span><b>−2.971111</b></span></code></pre>
+            </details>
+
+            <h2 id="memory">2. Adam 為什麼要替每個參數記兩個數字？</h2>
+            <p>Adam（Adaptive Moment Estimation，適應性矩估計）要回答兩個問題。最近幾輪的梯度大多往哪邊？這些梯度通常有多大？它用兩個移動平均（moving average）分開記。丁有 50 個參數，每個參數都有自己的兩筆紀錄。</p>
+            <table class="note-table full symbols">
+                <thead><tr><th>符號</th><th>它記什麼？</th><th>第 1 輪怎麼用？</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">g</th><td>程式算出本輪的梯度。</td><td>「跳」的偏差值收到 −2.971111。</td></tr>
+                    <tr><th scope="row">m</th><td>一階矩（first moment）保留梯度的正負。方向反覆改變時，正負會互相抵消。</td><td>Adam 保留舊值的 90%，加上本輪梯度的 10%。</td></tr>
+                    <tr><th scope="row">v</th><td>二階原點矩（second raw moment）記錄梯度平方的平均。正負都會算進大小。</td><td>Adam 保留舊值的 99.9%，加上本輪梯度平方的 0.1%。</td></tr>
+                </tbody>
+            </table>
+            <p>兩筆紀錄都從 0 開始。這題沿用 PyTorch 的兩個預設比例 0.9 和 0.999。以下用「跳」的偏差值算一次，程式會保留比畫面更多的小數位。</p>
+            <pre class="note-code aligned"><code><span>本輪的 m</span><span>=</span><span>0.9 × 舊 m + 0.1 × g</span></code><code><span></span><span>≈</span><span>0.9 × 0 + 0.1 × (−2.971111) ≈ −0.297111</span></code><code><span>本輪的 v</span><span>=</span><span>0.999 × 舊 v + 0.001 × g²</span></code><code><span></span><span>≈</span><span>0.999 × 0 + 0.001 × (−2.971111)² ≈ 0.00882750</span></code></pre>
+
+            <h2 id="update">3. Adam 怎麼把偏差值從 0 調到 0.01？</h2>
+            <p>第 1 輪只有一筆梯度，m 卻只留下它的 10%，因為另外 90% 乘到初始值 0。Adam 會把 m 除以 0.1，把 v 除以 0.001，消除初始值造成的偏差。這個步驟叫<strong>偏差修正（bias correction）</strong>，修正的是兩筆平均值。</p>
+            <pre class="note-code aligned"><code><span>修正後的 m</span><span>=</span><span>本輪的 m ÷ (1 − 0.9¹)</span></code><code><span></span><span>≈</span><span>−0.297111 ÷ 0.1 ≈ −2.971111</span></code><code><span>修正後的 v</span><span>=</span><span>本輪的 v ÷ (1 − 0.999¹)</span></code><code><span></span><span>≈</span><span>0.00882750 ÷ 0.001 ≈ 8.827501</span></code></pre>
+            <p>接著程式執行 <code>optimizer.step()</code> 裡的參數更新。Adam 把修正後的 v 開根號，讓分母和梯度用相同的單位。分母加上很小的 ε（epsilon），避免除以 0。</p>
+            <pre class="note-code aligned"><code><span>新參數</span><span>=</span><span>舊參數 − 學習率 × 修正後的 m ÷ (√修正後的 v + ε)</span></code><code><span></span><span>≈</span><span>0 − 0.01 × (−2.971111) ÷ (√8.827501 + 0.00000001)</span></code><code><span></span><span>≈</span><span><b>0.01000</b></span></code></pre>
+            <p>分子約為 −2.97，分母約為 2.97，兩者相除接近 −1。從 0 減掉負的 0.01，偏差值就增加了約 0.01。</p>
+            <details>
+                <summary>偏差值只加 0.01，為什麼畫面上的「跳」增加了 0.03 分？</summary>
+                <p>Adam 同時調整了連到「跳」的權重（weights）。第 1 輪結束時，這 12 個權重都接近 0.01。在 2.23 公尺時，只有前三顆神經元的輸出大於 0，其餘九顆都輸出 0。</p>
+                <pre class="note-code aligned"><code><span>前三顆的輸出合計</span><span>=</span><span>(2.23 − 1.2) + (2.23 − 1.6) + (2.23 − 2.0)</span></code><code><span></span><span>=</span><span>1.03 + 0.63 + 0.23 = 1.89</span></code><code><span>丁估「跳」的分數</span><span>≈</span><span>1.89 × 0.01 + 0.01</span></code><code><span></span><span>=</span><span>0.0289 ≈ <b>0.03 分</b></span></code></pre>
+            </details>
+
+            <h2 id="compare">4. 為什麼第 2 輪的兩個參數調得不一樣？</h2>
+            <p>再看第一顆神經元的斜率。第 1 輪開始前，這顆神經元連到兩個輸出的權重都是 0。就算改變斜率，兩個估分也不會變，所以斜率收到的梯度是 0。第 1 輪結束時，Adam 把這兩個權重都從 0 調到約 0.01。到了第 2 輪，改變斜率就會影響估分。</p>
+            <table class="note-table full steps">
+                <thead><tr><th>Adam 讀取或算出什麼？</th><th>「跳」的偏差值</th><th>第一顆神經元的斜率</th></tr></thead>
+                <tbody>
+                    <tr><td>第 1 輪讀到的梯度</td><td>程式算出 −2.971111</td><td>程式算出 0</td></tr>
+                    <tr><td>第 2 輪讀到的梯度</td><td>程式算出 −2.845999</td><td>程式算出 −0.293669</td></tr>
+                    <tr><td>第 2 輪修正後的 m</td><td>Adam 算出 −2.905263</td><td>Adam 算出 −0.154562</td></tr>
+                    <tr><td>第 2 輪修正後的 v 開根號</td><td>Adam 算出 2.909196</td><td>Adam 算出 0.207707</td></tr>
+                    <tr class="chosen"><td>第 2 輪實際改了多少？</td><td>偏差值增加約 0.00999</td><td>斜率增加約 0.00744</td></tr>
+                </tbody>
+            </table>
+            <p>「跳」的偏差值連兩輪都收到大小相近的負梯度，兩筆紀錄修正後算出的比值接近 −1。斜率第 1 輪的梯度是 0，第 2 輪才變成負數，比值約為 −0.744。兩者乘上同一個學習率，調整量就不同。</p>
+            <pre class="note-code aligned"><code><span>新的偏差值</span><span>≈</span><span>0.01000 − 0.01 × (−2.905263) ÷ (2.909196 + 0.00000001)</span></code><code><span></span><span>≈</span><span><b>0.01999</b></span></code><code><span>新的斜率</span><span>≈</span><span>1.00000 − 0.01 × (−0.154562) ÷ (0.207707 + 0.00000001)</span></code><code><span></span><span>≈</span><span><b>1.00744</b></span></code></pre>
+            <details>
+                <summary>展開計算，看看斜率的 −0.154562 和 0.207707 怎麼來。</summary>
+                <p>第 1 輪斜率的 m 和 v 都是 0。Adam 已經處理到第 2 輪，所以偏差修正用 0.9 的平方和 0.999 的平方。即使第一輪的梯度是 0，這一輪也要算進去。</p>
+                <pre class="note-code aligned"><code><span>第 2 輪的 m</span><span>≈</span><span>0.9 × 0 + 0.1 × (−0.29366865) ≈ −0.02936687</span></code><code><span>修正後的 m</span><span>≈</span><span>−0.02936687 ÷ (1 − 0.9²) ≈ −0.154562</span></code><code><span>第 2 輪的 v</span><span>≈</span><span>0.999 × 0 + 0.001 × (−0.29366865)² ≈ 0.00008624128</span></code><code><span>修正後的 v</span><span>≈</span><span>0.00008624128 ÷ (1 − 0.999²) ≈ 0.04314221</span></code><code><span>開根號後的值</span><span>≈</span><span>√0.04314221 ≈ 0.207707</span></code></pre>
+            </details>
+
+            <h2 id="cheatsheet">速查表（Cheat Sheet）</h2>
+            <p><strong>學習率決定共同的倍率。Adam 用每個參數自己的梯度紀錄，算出這次該加多少或減多少。</strong></p>
+            <p>第 t 次更新時，Adam 先算兩個平均，再修正初始值的影響，最後更新參數。</p>
+            <pre class="note-code aligned"><code><span>本輪的 m</span><span>=</span><span>0.9 × 舊 m + 0.1 × 本輪梯度</span></code><code><span>本輪的 v</span><span>=</span><span>0.999 × 舊 v + 0.001 × 本輪梯度²</span></code><code><span>修正後的 m</span><span>=</span><span>本輪的 m ÷ (1 − 0.9ᵗ)</span></code><code><span>修正後的 v</span><span>=</span><span>本輪的 v ÷ (1 − 0.999ᵗ)</span></code><code><span>新參數</span><span>=</span><span>舊參數 − 0.01 × 修正後的 m ÷ (√修正後的 v + 0.00000001)</span></code></pre>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>名詞</th><th>它在丁的程式裡做什麼？</th></tr></thead>
+                <tbody>
+                    <tr><td>梯度（gradient）</td><td><code>loss.backward()</code> 算出各參數稍微加大時，整批誤差會怎麼變。</td></tr>
+                    <tr><td>最佳化器（optimizer）</td><td>丁用 Adam。呼叫 <code>optimizer.step()</code> 時，Adam 讀取梯度、更新兩筆紀錄，再寫回參數。</td></tr>
+                    <tr><td>學習率（learning rate）</td><td>丁在 <code>torch.optim.Adam</code> 把 <code>lr</code> 設為 0.01，讓每個參數的更新都乘上這個倍率。</td></tr>
+                </tbody>
+            </table>
+            <h3>你能用丁的數字回答嗎？</h3>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>問題</th><th>標準答案</th></tr></thead>
+                <tbody>
+                    <tr><td>看見 2.23 公尺的答案是 8.96 分，Adam 就會收到 −8.96 嗎？</td><td>丁要把整批資料一起算。第 1 輪「跳」的偏差值收到的梯度約為 −2.971111。</td></tr>
+                    <tr><td>學習率設成 0.01，每個參數都會加 0.01 嗎？</td><td>不一定。第 2 輪偏差值從 0.01000 變成 0.01999，第一顆的斜率從 1 變成 1.00744。</td></tr>
+                    <tr><td>如果下一輪梯度正好是 0，參數就不會動嗎？</td><td>仍可能移動。假設舊 m 是 −0.3，新的 m 會保留 90%，得到 −0.27。Adam 仍會用這筆紀錄調整參數。</td></tr>
+                </tbody>
+            </table>
+            <p><a class="notes-link" href="18b_jump_network.html#adam">回第 18B 題，繼續看丁對完 1000 輪的結果 ›</a></p>
+            <p class="meta">第 18B 題的 <a href="../training/26_18b_jump_network/main.py">main.py</a> 讀取<a href="../training/26_18a_jump/replay.json">第 18A 題乙的表</a>，再用 <code>copy_table()</code> 訓練丁。<a href="../training/26_18b_jump_network/replay.json">重播紀錄</a>的 <code>copy.frames</code> 保存各次重播的誤差與參數，<a href="../training/26_18b_jump_network/check_results.py">check_results.py</a> 核對前兩輪的數字，<a href="../js/bandit/jump-net.js">jump-net.js</a> 用參數重算畫面上的估分。</p>
+            <p class="meta"><a href="https://arxiv.org/pdf/1412.6980#page=2">Kingma 與 Ba 的 Adam 論文第 2 頁</a>列出更新公式。<a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.Adam.html">PyTorch 的 Adam 文件</a>說明各項設定。本題把學習率改成 0.01。</p>
+        </main>
+    </body>
+</html>
