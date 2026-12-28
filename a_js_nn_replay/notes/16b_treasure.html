@@ -13,51 +13,238 @@
             <a id="home" href="../">‹ 首頁</a>
             <p class="meta">第 16B 題・強化學習（Reinforcement Learning）</p>
             <h1>第一步沒得分，模型怎麼知道往右走有價值？</h1>
-            <h2>尋寶遊戲怎麼玩？</h2>
-            <p>地圖只有四格。甲、乙兩台機器人都從起點出發，每次只能往右走一格。你不用替它們選方向，按一次「下一步」就能看一次移動。</p>
-            <table class="note-table wide"><thead><tr><th>從哪出發？</th><th>走到哪裡？</th><th>拿幾分？</th></tr></thead>
-            <tbody><tr><td>模型離開起點。</td><td>模型到第二格。</td><td>模型拿 0 分。</td></tr>
-            <tr><td>模型離開第二格。</td><td>模型到第三格。</td><td>模型拿 0 分。</td></tr>
-            <tr><td>模型離開第三格。</td><td>模型到寶藏。</td><td>模型拿 10 分。</td></tr></tbody></table>
-            <p>機器人拿到寶藏就結束一局（episode）。兩台機器人各練習三局。下一局開始時，機器人回到起點，分數歸零，但它們會保留各自學到的估計。</p>
-            <h2>每局都拿 10 分，甲乙在比什麼？</h2>
-            <p>這題沒有輸的方式。假設丙完全不學，每格永遠都估 0 分，只會一直往右走。丙每局照樣拿滿 10 分，所以光看總分，根本分不出誰學到了什麼。</p>
-            <p>甲只估這一步能拿幾分，乙還會把未來的獎勵算進來。這題先固定路線，讓你看清楚兩者怎麼評估同一步。下一題走迷宮時，機器人才需要根據這些估計選路。</p>
-            <p class="key-point">先選「AI 學習」，按「下一步」走完第一局。留意機器人拿到寶藏時，哪一格的估計變了？再切換甲、乙，比較同一步的紀錄。</p>
-            <p>切到「AI 展示」後，機器人會用練習三局後的紀錄再走一局。這次它們只查表，不再改動估計。</p>
-            <h2>為什麼這次要看下一格？</h2>
-            <p>第 16A 題每次都重新抽房間。你在紅房選哪一台，都不會影響下一間房。現在位置就是狀態（state）。你從起點往右走，才會到第二格，接著才能走到第三格、拿到寶藏。前面的行動讓你有機會拿到後面的獎勵，這就是延遲獎勵（delayed reward）。</p>
-            <h2>同樣往右走，甲和乙各自在估什麼？</h2>
-            <p>甲只估這一步能拿幾分。乙還要估從這一步開始，後面能拿的分數折算到現在值多少。每格只有往右一個動作，所以一格只要記一個行動價值（action value，Q）。</p>
-            <p>我們把這一步拿到的獎勵（reward）寫成 r，把下一格原本的估計寫成 Qₙ。折扣因子（discount factor）γ 決定未來的分數要保留幾成。甲取 0，乙取 0.9。九折是我們設定的規則，每晚一步拿到就多打一次折。</p>
-            <pre class="note-code aligned"><code><span>目標</span><span>=</span><span>r + γ × Qₙ</span></code><code><span>甲的目標</span><span>=</span><span>r + 0 × Qₙ</span></code><code><span></span><span>=</span><span>r</span></code><code><span>乙的目標</span><span>=</span><span>r + 0.9 × Qₙ</span></code></pre>
-            <p>模型走進寶藏就結束這一局。兩者都直接用 r 當目標，不能把下一局的起點算進來。</p>
-            <h2>為什麼這次可以直接寫入目標？</h2>
-            <p>沿用第 15+ 題的更新方式。步長（step size）α 決定修正多少誤差。路線和獎勵都固定，我們取 α 為 1，讓模型一次修正全部誤差。每走一步只改剛離開的那格。</p>
-            <pre class="note-code aligned"><code><span>新值</span><span>=</span><span>舊值 + α × (目標 − 舊值)</span></code><code><span></span><span>=</span><span>舊值 + 1 × (目標 − 舊值)</span></code><code><span></span><span>=</span><span>舊值 + 目標 − 舊值</span></code><code><span></span><span>=</span><span>目標</span></code></pre>
-            <h2>乙為什麼要走三局？</h2>
-            <p><strong>第一局。</strong>三格一開始都估 0 分。乙離開第二格時，第三格還記著 0。直到第三步，乙才第一次看到 10 分。</p>
-            <pre class="note-code aligned"><code><span>起點</span><span>=</span><span>0 + 0.9 × 0</span></code><code><span></span><span>=</span><span>0</span></code><code><span>第二格</span><span>=</span><span>0 + 0.9 × 0</span></code><code><span></span><span>=</span><span>0</span></code><code><span>第三格</span><span>=</span><span>10</span></code></pre>
-            <p><strong>第二局。</strong>乙離開起點時，第二格還是 0。等乙離開第二格，才會讀到上一局存在第三格的 10 分。按「看第二局第二步」，切換「更新前」和「更新後」，看第二格從 0 變成 9。</p>
-            <pre class="note-code aligned"><code><span>起點</span><span>=</span><span>0 + 0.9 × 0</span></code><code><span></span><span>=</span><span>0</span></code><code><span>第二格</span><span>=</span><span>0 + 0.9 × 10</span></code><code><span></span><span>=</span><span>9</span></code><code><span>第三格</span><span>=</span><span>10</span></code></pre>
-            <p><strong>第三局。</strong>按「看第三局第一步」。乙現在才讀到第二格的 9 分。那 9 分已經打過一次折，再往前一步就再打一次折。</p>
-            <pre class="note-code aligned"><code><span>起點</span><span>=</span><span>0 + 0.9 × 9</span></code><code><span></span><span>=</span><span>0 + 0.9 × (0.9 × 10)</span></code><code><span></span><span>=</span><span>0.81 × 10</span></code><code><span></span><span>=</span><span>8.1</span></code><code><span>第二格</span><span>=</span><span>0 + 0.9 × 10</span></code><code><span></span><span>=</span><span>9</span></code><code><span>第三格</span><span>=</span><span>10</span></code></pre>
-            <p>如果獎勵要再等 n 步才拿到，乙就乘 n 次 γ。我們用 r₁、r₂、r₃ 分別表示三步實得的獎勵。這條路只有最後一步得分，從起點算，前兩步拿 0，第三步拿 10，所以只打兩次折。</p>
-            <pre class="note-code aligned"><code><span>起點</span><span>=</span><span>r₁ + γ × r₂ + γ² × r₃</span></code><code><span></span><span>=</span><span>0 + 0.9 × 0 + 0.9² × 10</span></code><code><span></span><span>=</span><span>8.1</span></code></pre>
-            <p class="key-point">按「看學完後的第一步」。乙出發前估 8.1 分，第一步實得 0 分，走完整局共拿 10 分。三個數字分別回答「未來折算後值多少」、「現在拿多少」和「全程拿多少」。</p>
-            <h2>如果起點多一條岔路，誰會少拿 6 分？</h2>
-            <p>假設起點多了一條岔路。往上走一步拿 4 分，往右走三步依序拿 0、0、10 分。拿到任一寶藏就結束，目標是讓單局總分最高。</p>
-            <p>假設甲、乙都已充分試過兩條路，現在各自選估計較高的方向。</p>
+            <p class="key-point">乙走第一步時實拿 0 分，學完後卻估這一步值 8.1 分。乙每離開一格，就把下一格記的分數打九折抄回來，寶藏的 10 分因此每局往起點傳一格。</p>
+            <p>這篇照下面的順序講。公式和完整虛擬碼放在最後，你想深入時再看。</p>
+            <ol>
+                <li><a href="#rules">尋寶遊戲怎麼玩？</a></li>
+                <li><a href="#table">機器人把什麼記在表上？</a></li>
+                <li><a href="#three">跟著乙走三局，10 分怎麼傳到起點？</a></li>
+                <li><a href="#first">甲走同樣的三局，表上會記成什麼？</a></li>
+                <li><a href="#numbers">0 分、8.1 分、10 分各回答什麼問題？</a></li>
+                <li><a href="#fork">估得準有什麼用？</a></li>
+            </ol>
+
+            <h2 id="rules">1. 尋寶遊戲怎麼玩？</h2>
+            <div class="treasure-path" role="img" aria-label="機器人從起點出發，走到第二格拿 0 分，走到第三格拿 0 分，走到寶藏拿 10 分。">
+                <div class="cell"><b>🤖</b>起點</div>
+                <div class="hop">拿 0 分</div>
+                <div class="cell"><b>·</b>第二格</div>
+                <div class="hop">拿 0 分</div>
+                <div class="cell"><b>·</b>第三格</div>
+                <div class="hop">拿 10 分</div>
+                <div class="cell"><b>💰</b>寶藏</div>
+            </div>
             <ul>
-                <li>甲只看第一步。往上拿 4 分，往右拿 0 分，所以甲往上走，整局拿 4 分。</li>
-                <li>乙每多等一步就把獎勵打九折。往上值 4 分，往右值 8.1 分，所以乙往右走，整局拿 10 分。</li>
+                <li><strong>機器人從哪裡出發？</strong>甲、乙兩台機器人每局都從起點出發。</li>
+                <li><strong>機器人能做什麼？</strong>機器人每次只能往右走一格。你按一次「下一步」，機器人就走一步。</li>
+                <li><strong>機器人怎麼得分？</strong>機器人走前兩步各拿 0 分，走第三步拿到寶藏才得 10 分。</li>
+                <li><strong>一局何時結束？</strong>機器人拿到寶藏，這一局（episode）就結束。兩台機器人各練習三局。</li>
+                <li><strong>下一局保留什麼？</strong>機器人回到起點，實得分數歸零，表上的估計會留著。</li>
             </ul>
-            <p>甲就算再走一百次，往右的第一步仍然只拿 0 分。甲能準確預測眼前的分數，卻會為此少拿 6 分。</p>
-            <p>這是下一題的假設情境。現在的直線重播只有一個方向，無法測試機器人會不會選路。</p>
+            <p>這題只有一條路，機器人什麼都不學，每局也能拿滿 10 分。所以這題不比總分，要比的是<strong>兩台機器人怎麼估「第一步值幾分」</strong>。</p>
+            <p>機器人先走了前兩步，過兩步才拿到分數。這種晚到的分數叫延遲獎勵（delayed reward）。</p>
+
+            <h2 id="table">2. 機器人把什麼記在表上？</h2>
+            <p>每台機器人都有一張表，練習頁右邊的「乙記住了什麼？」就是乙的表。表上每格只記一個數字，代表機器人估計<strong>「從這格往右走，值幾分」</strong>。這個估計叫行動價值（action value，Q）。練習開始前，三格都記著 0 分。</p>
+            <p>機器人每走一步，只改剛離開的那一格。甲和乙只差在把那一格改成幾分。</p>
+            <table class="note-table wide symbols steps">
+                <thead><tr><th>機器人</th><th>機器人離開一格時，把那一格改記成幾分？</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">甲</th><td>甲只寫下這一步實拿的分數。</td></tr>
+                    <tr><th scope="row">乙</th><td>乙寫下這一步實拿的分數，再加上<strong>下一格記的分數打九折</strong>。</td></tr>
+                </tbody>
+            </table>
+            <p>乙的規則寫成 Java 風格虛擬碼（pseudocode）只有兩種情況。</p>
+            <pre class="note-code java"><code>// 乙離開一格時，要把那一格改記成幾分？
+// reward 是這一步實拿的分數。
+// following 是下一格記的分數。
+double newValue(int reward, Double following) {
+    // 乙走到寶藏，這局結束，沒有下一格可查。
+    if (following == null) return reward;
+    // 乙把下一格記的分數打九折，加上這一步實拿的分數。
+    return reward + 0.9 * following;
+}</code></pre>
+            <p>九折是這題的設定，代表晚一步拿到的分數只算九成。甲用同一段程式，把 0.9 換成 0，所以甲永遠只回傳 <code>reward</code>。</p>
+
+            <h2 id="three">3. 跟著乙走三局，10 分怎麼傳到起點？</h2>
+            <p>下面三張表各記錄乙的一局，淡色列標出這一局改了哪一格。</p>
+            <h3>第一局，乙把 10 分記在第三格</h3>
+            <table class="note-table wide steps">
+                <thead><tr><th>乙走第幾步？</th><th>乙實拿幾分？</th><th>下一格記著幾分？</th><th>乙把離開的那格改成幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="line">第一步</span>乙離開起點</td><td>乙拿 0 分</td><td>第二格記著 0 分</td><td><span class="line">0 + 0.9 × 0 = 0</span>起點維持 0 分</td></tr>
+                    <tr><td><span class="line">第二步</span>乙離開第二格</td><td>乙拿 0 分</td><td>第三格記著 0 分</td><td><span class="line">0 + 0.9 × 0 = 0</span>第二格維持 0 分</td></tr>
+                    <tr class="chosen"><td><span class="line">第三步</span>乙離開第三格</td><td>乙拿 10 分</td><td>乙走到寶藏，沒有下一格</td><td>第三格改成 10 分</td></tr>
+                </tbody>
+            </table>
+            <p><strong>起點和第二格為什麼沒分到？</strong>乙走前兩步時還沒看過寶藏，查到的下一格都記著 0 分。乙拿到 10 分時，只改剛離開的第三格。</p>
+
+            <h3>第二局，乙把 9 分記在第二格</h3>
+            <table class="note-table wide steps">
+                <thead><tr><th>乙走第幾步？</th><th>乙實拿幾分？</th><th>下一格記著幾分？</th><th>乙把離開的那格改成幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="line">第一步</span>乙離開起點</td><td>乙拿 0 分</td><td>第二格記著 0 分</td><td><span class="line">0 + 0.9 × 0 = 0</span>起點維持 0 分</td></tr>
+                    <tr class="chosen"><td><span class="line">第二步</span>乙離開第二格</td><td>乙拿 0 分</td><td>第三格記著 10 分</td><td><span class="line">0 + 0.9 × 10 = 9</span>第二格改成 9 分</td></tr>
+                    <tr><td><span class="line">第三步</span>乙離開第三格</td><td>乙拿 10 分</td><td>乙走到寶藏，沒有下一格</td><td>第三格維持 10 分</td></tr>
+                </tbody>
+            </table>
+            <p>乙在第二步讀到上一局留在第三格的 10 分。乙把這 10 分打九折，加上這一步實拿的 0 分，再寫回第二格。</p>
+            <pre class="note-code aligned"><code><span>第二格</span><span>=</span><span>實拿 + 0.9 × 第三格記的分數</span></code><code><span></span><span>=</span><span>0 + 0.9 × 10</span></code><code><span></span><span>=</span><span>0 + 9</span></code><code><span></span><span>=</span><span>9</span></code></pre>
+            <p><strong>起點為什麼還是 0 分？</strong>乙離開起點時，第二格還記著 0 分。第二格要到這一局的第二步才改成 9 分，那時乙已經離開起點了。</p>
+            <p>你可以在「AI 學習」按「看第二局第二步」，選乙，再切換「更新前」和「更新後」。你會看到第二格從 0 分變成 9 分，第三格仍然記著 10 分。</p>
+
+            <h3>第三局，乙把 8.1 分記在起點</h3>
+            <table class="note-table wide steps">
+                <thead><tr><th>乙走第幾步？</th><th>乙實拿幾分？</th><th>下一格記著幾分？</th><th>乙把離開的那格改成幾分？</th></tr></thead>
+                <tbody>
+                    <tr class="chosen"><td><span class="line">第一步</span>乙離開起點</td><td>乙拿 0 分</td><td>第二格記著 9 分</td><td><span class="line">0 + 0.9 × 9 = 8.1</span>起點改成 8.1 分</td></tr>
+                    <tr><td><span class="line">第二步</span>乙離開第二格</td><td>乙拿 0 分</td><td>第三格記著 10 分</td><td><span class="line">0 + 0.9 × 10 = 9</span>第二格維持 9 分</td></tr>
+                    <tr><td><span class="line">第三步</span>乙離開第三格</td><td>乙拿 10 分</td><td>乙走到寶藏，沒有下一格</td><td>第三格維持 10 分</td></tr>
+                </tbody>
+            </table>
+            <p>乙這次離開起點時，終於讀到第二格的 9 分。那 9 分本來就是 10 分打過一次九折，乙再打一次，所以起點一共打了兩次九折。</p>
+            <pre class="note-code aligned"><code><span>起點</span><span>=</span><span>實拿 + 0.9 × 第二格記的分數</span></code><code><span></span><span>=</span><span>0 + 0.9 × 9</span></code><code><span></span><span>=</span><span>0 + 0.9 × (0.9 × 10)</span></code><code><span></span><span>=</span><span>0.81 × 10</span></code><code><span></span><span>=</span><span>8.1</span></code></pre>
+            <p>你可以按「看第三局第一步」，再切換「更新前」和「更新後」。你會看到起點從 0 分變成 8.1 分。</p>
+
+            <h3>把三局排在一起看</h3>
+            <table class="note-table wide">
+                <thead><tr><th>乙的表何時記錄？</th><th>起點</th><th>第二格</th><th>第三格</th></tr></thead>
+                <tbody>
+                    <tr><td>練習開始前</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>第一局結束後</td><td>0</td><td>0</td><td class="chosen">10</td></tr>
+                    <tr><td>第二局結束後</td><td>0</td><td class="chosen">9</td><td>10</td></tr>
+                    <tr><td>第三局結束後</td><td class="chosen">8.1</td><td>9</td><td>10</td></tr>
+                </tbody>
+            </table>
+            <div class="treasure-path back" role="img" aria-label="寶藏的 10 分先記在第三格，打九折後變成第二格的 9 分，再打九折變成起點的 8.1 分。">
+                <div class="cell"><b>8.1</b>起點</div>
+                <div class="hop">打九折</div>
+                <div class="cell"><b>9</b>第二格</div>
+                <div class="hop">打九折</div>
+                <div class="cell"><b>10</b>第三格</div>
+                <div class="hop">拿 10 分</div>
+                <div class="cell"><b>💰</b>寶藏</div>
+            </div>
+            <p class="key-point">乙每一步只查隔壁的下一格，所以寶藏的 10 分每局只能往起點傳一格。第三格在第一局學到，第二格在第二局學到，起點要等到第三局。</p>
+
+            <h2 id="first">4. 甲走同樣的三局，表上會記成什麼？</h2>
+            <p>甲把 0.9 換成 0，下一格記幾分都會被乘成 0 分。以第二局第二步為例，甲也查到第三格記著 10 分，卻沒有把它算進來。</p>
+            <pre class="note-code aligned"><code><span>甲的第二格</span><span>=</span><span>0 + 0 × 10</span></code><code><span></span><span>=</span><span>0</span></code><code class="group"><span>乙的第二格</span><span>=</span><span>0 + 0.9 × 10</span></code><code><span></span><span>=</span><span>9</span></code></pre>
+            <p>甲的表從第一局結束後就不再改變。三局結束後，兩張表記著下面的分數。</p>
+            <table class="note-table wide">
+                <thead><tr><th>誰的表？</th><th>起點</th><th>第二格</th><th>第三格</th></tr></thead>
+                <tbody>
+                    <tr><td>甲的表</td><td>0</td><td>0</td><td>10</td></tr>
+                    <tr><td>乙的表</td><td>8.1</td><td>9</td><td>10</td></tr>
+                </tbody>
+            </table>
+            <p>兩張表都沒有算錯，它們回答的問題不同。甲回答「走這一步當下拿幾分」，乙回答「走這一步，連後面的分數一起算值幾分」。</p>
+
+            <h2 id="numbers">5. 0 分、8.1 分、10 分各回答什麼問題？</h2>
+            <p>你按「看學完後的第一步」會進入「AI 展示」。這時兩台機器人只查表，停止更新。乙走完這一局，畫面上會出現三個容易混淆的數字。</p>
+            <table class="note-table wide symbols steps">
+                <thead><tr><th>數字</th><th>這個數字回答什麼問題？</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">0 分</th><td>乙走第一步，當下實拿幾分？</td></tr>
+                    <tr><th scope="row">8.1 分</th><td>乙估計從起點往右走，連後面的分數一起算，值幾分？</td></tr>
+                    <tr><th scope="row">10 分</th><td>乙走完整局，總共實拿幾分？</td></tr>
+                </tbody>
+            </table>
+            <p><strong>估計為什麼是 8.1 分，而不是 10 分？</strong>寶藏的 10 分比第一步晚兩步才拿到，乙每晚一步就打一次九折，10 分打兩次九折剩下 8.1 分。</p>
+
+            <h2 id="fork">6. 估得準有什麼用？</h2>
+            <p>假設起點多一條岔路。機器人往上走一步就拿 4 分，往右走則和這題一樣，第三步才拿 10 分。機器人拿到任一寶藏，這一局就結束。兩台機器人都學完兩條路以後，各自選估計較高的方向。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>機器人</th><th>估計往上值幾分？</th><th>估計往右值幾分？</th><th>機器人選哪邊，整局拿幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td>甲</td><td>甲估 4 分</td><td>甲估 0 分</td><td>甲往上走，整局拿 4 分</td></tr>
+                    <tr><td>乙</td><td>乙估 4 分</td><td>乙估 8.1 分</td><td>乙往右走，整局拿 10 分</td></tr>
+                </tbody>
+            </table>
+            <p>甲準確預測了眼前的分數，卻因此少拿 6 分。第 16B 題先用固定路線練習估值，下一題預計讓機器人選路。</p>
+
+            <h2 id="formula">補充一：把乙的規則寫成公式</h2>
+            <p>其他教材會用符號寫同一條規則。下表以第二局第二步為例，對照每個符號代入哪個數字。</p>
+            <table class="note-table wide symbols">
+                <thead><tr><th>符號</th><th>符號代表什麼？第二局第二步代入多少？</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">r</th><td>獎勵（reward）表示這一步實拿幾分。乙走到第三格拿 <strong>0 分</strong>。</td></tr>
+                    <tr><th scope="row">γ</th><td>折扣因子（discount factor）決定晚一步拿到的分數保留幾成。乙設為 <strong>0.9</strong>，甲設為 0。</td></tr>
+                    <tr><th scope="row">Qₙ</th><td>Qₙ 表示下一格記的估計。乙查第三格，讀到 <strong>10 分</strong>。</td></tr>
+                </tbody>
+            </table>
+            <p>乙用這三個數字算出「剛才那一步值幾分」，這個答案叫學習目標（target）。</p>
+            <pre class="note-code aligned"><code><span>目標</span><span>=</span><span>r + γ × Qₙ</span></code><code><span></span><span>=</span><span>0 + 0.9 × 10</span></code><code><span></span><span>=</span><span>9</span></code></pre>
+            <p>乙接著用目標修正舊的估計。步長（step size）α 決定乙修正幾成誤差。這題的路線和獎勵都固定，我們把 α 設為 1，所以乙直接把目標寫回表上。</p>
+            <pre class="note-code aligned"><code><span>新值</span><span>=</span><span>舊值 + α × (目標 − 舊值)</span></code><code><span></span><span>=</span><span>0 + 1 × (9 − 0)</span></code><code><span></span><span>=</span><span>9</span></code></pre>
+            <p>你也可以不看表，直接把三步的獎勵折算到起點來驗算。我們把三步實拿的獎勵寫成 r₁、r₂、r₃。乙第一步的獎勵不用等，第二步晚一步，第三步晚兩步，所以 r₃ 要乘兩次 γ。</p>
+            <pre class="note-code aligned"><code><span>起點估計</span><span>=</span><span>r₁ + γ × r₂ + γ² × r₃</span></code><code><span></span><span>=</span><span>0 + 0.9 × 0 + 0.9² × 10</span></code><code><span></span><span>=</span><span>0 + 0 + 0.81 × 10</span></code><code><span></span><span>=</span><span>8.1</span></code></pre>
+            <p>驗算結果和乙第三局寫在起點的 8.1 分相同。</p>
+
+            <h2 id="learn-step">補充二：完整虛擬碼怎麼讀表和寫表？</h2>
+            <p>第 2 節的 <code>newValue</code> 只算出新估計。下面的完整版多做兩件事：乙從陣列（array）讀出舊值和下一格，再用步長把新值寫回陣列。乙在「AI 學習」每走一步就呼叫一次，下一局沿用同一個陣列。</p>
+            <p>以第二局第二步為例。<code>values</code> 依序記錄起點、第二格和第三格的估計。索引（index）從 0 開始，所以乙從第二格走到第三格時，<strong>讀取 <code>values[2]</code> 的 10 分，更新 <code>values[1]</code></strong>。</p>
+            <pre class="note-code java"><code>// 來源：training/26_16b_treasure/main.py
+// 第 11–15 行的 update_value 算出新值。
+// 第 18–28 行的 walk 讀取下一格，再寫回原格。
+double[] learnStep(
+    double[] values,
+    int position, int reward,
+    double discount,
+    double stepSize
+) {
+    // 乙剛離開第二格，這格原本估 0 分。
+    double old = values[position];
+    // 乙先把目標設為這一步的獎勵 r（0 分）。
+    double target = reward;
+
+    // 乙從索引 1 走到索引 2，表裡還有下一格。
+    int next = position + 1;
+    if (next &lt; values.length) {
+        // 乙讀到第三格的估計 Qₙ（10 分）。
+        double following = values[next];
+        // 乙把目標改成 0 + 0.9 × 10，也就是 9 分。
+        target += discount * following;
+    }
+
+    // 目標和舊值相差 9 分。
+    double error = target - old;
+    // 乙只改第二格，算出 0 + 1 × 9 = 9。
+    values[position] = old
+        + stepSize * error;
+    return values;
+}
+
+// 乙把折扣因子 γ 設為 0.9，步長 α 設為 1。
+double[] values = {0, 0, 10};
+learnStep(values, 1, 0, 0.9, 1);
+// → 乙把第二格改成 9 分，函式回傳 [0, 9, 10]。</code></pre>
+            <p><strong>乙下一步拿到寶藏時，還要查下一格嗎？</strong>乙從第三格出發，<code>position</code> 是 2，<code>next</code> 是 3。陣列只有索引 0、1、2，所以乙跳過 <code>if</code> 裡的計算，直接用實拿的 10 分當目標。</p>
+            <pre class="note-code java"><code>learnStep(values, 2, 10, 0.9, 1);
+// → 第三格原本就記著 10 分，函式仍回傳 [0, 9, 10]。</code></pre>
             <p><a id="start" class="notes-link" href="../treasure.html?mode=learn">我讀完了，開始第 16B 題 ›</a></p>
             <p class="meta">Python 在 <a target="_top" href="../training/26_16b_treasure/main.py">main.py</a> 產生 <a target="_top" href="../training/26_16b_treasure/replay.json">逐步紀錄</a>，網頁用 <a target="_top" href="../js/bandit/treasure.js">treasure.js</a> 重播。</p>
         </main>
         <script type="module">
+            import { highlight } from "../js/bandit/highlight.js";
+
+            // 沿用練習頁的語法上色，保留原始縮排和可複製的註解。
+            for (const block of document.querySelectorAll(".java code")) {
+                const lines = block.textContent.split("\n");
+                block.replaceChildren();
+                for (const [index, line] of lines.entries()) {
+                    if (index > 0) block.append("\n");
+                    if (line.trimStart().startsWith("//")) {
+                        const comment = document.createElement("span");
+                        comment.className = "comment";
+                        comment.textContent = line;
+                        block.append(comment);
+                    } else {
+                        block.append(highlight(line));
+                    }
+                }
+            }
+
             const dialog = window.frameElement?.closest("dialog");
             if (dialog) {
                 document.getElementById("home").hidden = true;
