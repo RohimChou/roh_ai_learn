@@ -108,6 +108,23 @@ def check_rules():
     others = [takeoff_range(width, height, speed) for _, width, height in rules.CACTI[:3] for speed in (6, 20)]
     assert max(low for low, _ in others) < min(high for _, high in others)
 
+    # 投影片「為什麼有巨大的仙人掌」畫的橫條：每一種仙人掌都跳得過的起跳距離
+    def shared_range(kinds, speed):
+        ranges = [takeoff_range(width, height, speed) for _, width, height in kinds]
+        return max(low for low, _ in ranges), min(high for _, high in ranges)
+    assert (shared_range(rules.CACTI[:3], 6), shared_range(rules.CACTI[:3], 20)) == ((30, 122), (100, 640))
+    assert (shared_range(rules.CACTI, 6), shared_range(rules.CACTI, 20)) == ((60, 110), (200, 544))
+    # 同一條規則「不到 130 像素就跳」：拿掉巨大的仙人掌，測試關卡 20 關全過；加上去，一關都過不了
+    def cleared_at_130():
+        return sum(main.play(level, "distance", 130).cleared for level in main.TEST_LEVELS)
+    every_kind = rules.CACTI
+    rules.CACTI = every_kind[:3]
+    try:
+        assert cleared_at_130() == 20
+    finally:
+        rules.CACTI = every_kind
+    assert cleared_at_130() == 0
+
     # 幾種玩法玩 20 關的成績
     def results(policy, value):
         games = [play(level, policy, value) for level in LEVELS]

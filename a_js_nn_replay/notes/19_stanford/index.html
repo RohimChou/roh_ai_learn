@@ -21,6 +21,7 @@
                 <a href="#project" aria-current="step">題目</a>
                 <a href="#play">試玩</a>
                 <a href="#speed">難點</a>
+                <a href="#giant">仙人掌</a>
                 <a href="#methods">方法</a>
                 <a href="#scores">成績</a>
             </div>
@@ -29,7 +30,7 @@
 
     <main>
         <section id="project" aria-labelledby="question">
-            <div class="top"><span>Stanford University　·　2016</span><b>01 / 05</b></div>
+            <div class="top"><span>Stanford University　·　2016</span><b>01 / 06</b></div>
             <div class="cover">
                 <div>
                     <p class="course">CS221 × CS229　聯合專題</p>
@@ -46,7 +47,7 @@
         </section>
 
         <section id="play" aria-labelledby="play-question">
-            <div class="top"><span>親手試玩　/　我們自己寫的遊戲</span><b>02 / 05</b></div>
+            <div class="top"><span>親手試玩　/　我們自己寫的遊戲</span><b>02 / 06</b></div>
             <h2 id="play-question">先自己跳一局，你能跑幾分？</h2>
             <p>恐龍會自動往前跑，而且愈跑愈快。按<kbd>空白鍵</kbd>讓牠跳，撐滿 90 秒沒撞到仙人掌就過關。</p>
             <div class="arcade">
@@ -67,7 +68,7 @@
         </section>
 
         <section id="speed" aria-labelledby="speed-question">
-            <div class="top"><span>起跳時機　/　教學示例</span><b>03 / 05</b></div>
+            <div class="top"><span>起跳時機　/　教學示例</span><b>03 / 06</b></div>
             <h2 id="speed-question">同樣剩 120 像素，還能等多久？</h2>
             <p>恐龍剛落地，離下一棵仙人掌還有 120 像素。遊戲每更新一次畫面，就過了一幀（frame）。試著把速度調快，看看恐龍還能跑幾幀。</p>
             <div class="experiment">
@@ -90,8 +91,40 @@
             <footer><span>這裡假設速度暫時不變，用距離除以速度估算碰撞剩餘時間（Time to Collision，TTC）。</span><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=4">報告 §5.2 ↗</a></footer>
         </section>
 
+        <section id="giant" aria-labelledby="giant-question">
+            <div class="top"><span>遊戲設計　/　為什麼有巨大的仙人掌</span><b>04 / 06</b></div>
+            <h2 id="giant-question">少了巨大的仙人掌，只看距離也能過關</h2>
+            <p>恐龍要在離仙人掌多遠的地方起跳，才跳得過每一種仙人掌？綠色橫條是跳得過的範圍。快和慢的橫條如果有重疊，程式就不用管速度。</p>
+            <div class="ranges">
+                <div class="panel">
+                    <h3>只有矮的、高的、一叢</h3>
+                    <div class="rows">
+                        <span class="who">慢：每幀 6 像素</span>
+                        <div class="track"><i style="--from: 30; --to: 122"></i><b style="--to: 122">30～122</b></div>
+                        <span class="who">快：每幀 20 像素</span>
+                        <div class="track"><i style="--from: 100; --to: 640"></i><b style="--to: 640">100～640</b></div>
+                        <div class="zone" style="--from: 100; --to: 122"><span>100～122 像素：快慢都跳得過</span></div>
+                        <div class="axis" aria-hidden="true"><span style="--at: 0">0</span><span style="--at: 200">200</span><span style="--at: 400">400</span><span style="--at: 600">600</span><span style="--at: 800">800 像素</span></div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>加上巨大的</h3>
+                    <div class="rows">
+                        <span class="who">慢：每幀 6 像素</span>
+                        <div class="track"><i style="--from: 60; --to: 110"></i><b style="--to: 110">60～110</b></div>
+                        <span class="who">快：每幀 20 像素</span>
+                        <div class="track"><i style="--from: 200; --to: 544"></i><b style="--to: 544">200～544</b></div>
+                        <div class="zone" style="--from: 110; --to: 200"><span>110～200 像素：兩邊都跳不過，沒有重疊</span></div>
+                        <div class="axis" aria-hidden="true"><span style="--at: 0">0</span><span style="--at: 200">200</span><span style="--at: 400">400</span><span style="--at: 600">600</span><span style="--at: 800">800 像素</span></div>
+                    </div>
+                </div>
+            </div>
+            <p class="takeaway">同一條規則「不到 130 像素就跳」：只有三種仙人掌時，20 關全部過關。加上巨大的仙人掌後，20 關全部撞上。有了它，程式才一定要知道速度。</p>
+            <footer><span>範圍是把速度固定後逐幀算出來的。20 關是第 101 到 120 關。</span><a class="next" href="#methods">兩個模型怎麼學 ↓</a></footer>
+        </section>
+
         <section id="methods" aria-labelledby="methods-question">
-            <div class="top"><span>模型怎麼學習</span><b>04 / 05</b></div>
+            <div class="top"><span>模型怎麼學習</span><b>05 / 06</b></div>
             <h2 id="methods-question">看到同一棵仙人掌，兩個模型怎麼學？</h2>
             <div class="comparison">
                 <article>
@@ -118,7 +151,7 @@
         </section>
 
         <section id="scores" aria-labelledby="results-question">
-            <div class="top"><span>逐漸加速　/　20 局平均分</span><b>05 / 05</b></div>
+            <div class="top"><span>逐漸加速　/　20 局平均分</span><b>06 / 06</b></div>
             <h2 id="results-question">看畫面的模型比熟練玩家<wbr /><span>平均多拿 <em>306</em> 分</span></h2>
             <p>深度 Q 學習（Deep Q-Learning）模型平均拿到 1,216 分，熟練玩家拿到 910 分。這些成績來自 Stanford 的遊戲版本。</p>
             <figure aria-label="五組在加速模式的二十局平均分">
