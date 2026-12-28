@@ -523,7 +523,48 @@ void learnOnce(double meters, int action, double target) {
     adjustParameters(error);
 }</code></pre>
             <p><strong>丁用的是同一段程式嗎？</strong>丁用同一個 <code>estimate</code>。丁沒有 <code>trainWu</code> 和 <code>playEpisode</code>，因為丁不玩遊戲：丁把 450 個距離各問一次，和乙的表相減、平方、取平均，再呼叫一次 <code>adjustParameters</code>，這樣重複 1000 輪。</p>
-            <p><strong>己的程式差在哪？</strong>己的 <code>trainWu</code> 多準備一個空的 <code>memory</code>。己的 <code>playEpisode</code> 把第 ④、⑤ 步換成 <code>learnFromMemory(memory, step)</code>，其他四步和戊相同。<code>learnFromMemory</code> 算目標的那幾行和戊一樣，只是外面多一個迴圈。例子是己走的第 5 步。</p>
+            <p><strong>己的程式差在哪？</strong>己和戊只有兩個地方不同，其他每一行都一樣。</p>
+            <table class="note-table full steps">
+                <thead><tr><th>哪一層？</th><th>戊怎麼做？</th><th>己怎麼做？</th></tr></thead>
+                <tbody>
+                    <tr><td>最外層</td><td>戊只建立網路。</td><td>己多準備一個空的 <code>memory</code>。300 局共用這一個，己不會每一局清空。</td></tr>
+                    <tr><td>中間層的 ①②③⑥</td><td>戊問網路、選動作、遊戲走一步、換到下一個距離。</td><td>己和戊相同。</td></tr>
+                    <tr class="chosen"><td>中間層的 ④⑤</td><td>戊用剛走的這一步算 1 個目標，呼叫 <code>learnOnce</code>。</td><td>己呼叫 <code>learnFromMemory</code>：己先存下這一步，再抽 5 筆各算一個目標，一起調整一次。</td></tr>
+                </tbody>
+            </table>
+            <pre class="note-code java"><code>// 己的最外層。對應 main.py 的 self_play。
+void trainJi() {
+    createNetwork();
+    Random random = new Random(18);
+    // 己和戊不同的地方（一）：己多準備一個空的 memory，300 局共用。
+    List&lt;Step&gt; memory = new ArrayList&lt;&gt;();
+
+    for (int episode = 1; episode &lt;= 300; episode++) {
+        playEpisode(random, memory);
+    }
+}
+
+// 己玩一局。對應 main.py 的 play。
+void playEpisode(Random random, List&lt;Step&gt; memory) {
+    double meters = 5.00 + random.nextInt(100) / 100.0;
+    String outcome = null;
+
+    while (outcome == null) {
+        // ①②③ 和戊相同：己問網路、選動作、遊戲走一步。
+        double[] scores = estimate(meters);
+        int action = choose(scores, random);
+        Step step = move(meters, action);
+
+        // 己和戊不同的地方（二）：戊在這裡算 1 個目標、呼叫 learnOnce。
+        // 己改成存下這一步，再抽 5 筆一起學。
+        learnFromMemory(memory, step);
+
+        // ⑥ 和戊相同：己從下一個距離繼續走。
+        meters = step.nextMeters;
+        outcome = step.outcome;
+    }
+}</code></pre>
+            <p><strong><code>learnFromMemory</code> 裡面做什麼？</strong>算目標的那幾行和戊一樣，只是外面多一個迴圈，己對抽到的每一筆各算一次。例子是己走的第 5 步。</p>
             <pre class="note-code java"><code>void learnFromMemory(List&lt;Step&gt; memory, Step justPlayed) {
     // 己先把剛走的這一步存起來。己現在存了 5 筆經驗。
     memory.add(justPlayed);
