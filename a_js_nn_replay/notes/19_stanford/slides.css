@@ -6,6 +6,7 @@
     --muted: #526a65;
     --line: #d9e1d8;
     --orange: #ba4b24;
+    --red: #d42a20;         /* 每張投影片少量重點用的紅字，和淺色底的對比有 4.5 以上 */
     --chrome: #e8ede9;
     --nav-height: 66px;
     --width: min(1140px, 170svh, 94vw);
@@ -57,7 +58,8 @@ footer .reference { font-weight: 400; white-space: normal; overflow-wrap: anywhe
 cite { font-style: normal; font-weight: 650; color: var(--ink); }
 h1, h2, h3 { line-height: 1.28; letter-spacing: -.025em; text-wrap: balance; }
 h1 { font-size: clamp(39px, 4.55vw, 58px); font-weight: 850; }
-h1 span, em { color: var(--orange); font-style: normal; }
+h1 span { color: var(--orange); }
+em { color: var(--red); font-style: normal; }
 h2 { font-size: clamp(29px, 3.3vw, 44px); font-weight: 800; }
 #results-question span { display: inline-block; }
 h3 { font-size: clamp(22px, 2vw, 28px); }
@@ -77,8 +79,6 @@ h3 { font-size: clamp(22px, 2vw, 28px); }
 .outline li::before { content: "0" counter(part); font: 700 1.9em ui-monospace, monospace; color: var(--orange); }
 .outline li b { font-size: 1.3em; }
 .outline li span { color: var(--muted); }
-/* 大綱裡要強調的句子用比較亮的紅色，和淺綠底的對比仍有 4.5 以上 */
-.outline em { color: #d42a20; }
 .closing { flex: 1; display: grid; align-content: center; justify-items: center; gap: .5em; text-align: center; }
 .closing h1 { font-size: clamp(64px, 9vw, 120px); line-height: 1.1; }
 /* 封面的題目比較長，字縮小一點，兩行才排得下 */
@@ -224,7 +224,7 @@ figcaption { display: flex; align-items: center; gap: .5em; font-size: .86em; fo
 .ends { font-size: .82em; font-weight: 600; margin: .55em 0 0; }
 .takeaway { padding-left: 1em; border-left: 4px solid #e18642; font-weight: 600; }
 
-#methods, .dark { background: #113e36; color: #fffdf5; --line: #ffffff40; --green: #b6e7cf; --muted: #c2dcd2; --orange: #ffca77; }
+#methods, .dark { background: #113e36; color: #fffdf5; --line: #ffffff40; --green: #b6e7cf; --muted: #c2dcd2; --orange: #ffca77; --red: #ff9d8c; }
 .comparison { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
 article { --highlight: #ffcf81; padding-right: 9%; }
 article + article { --highlight: #a9e8cc; padding: 0 0 0 9%; border-left: 1px solid var(--line); }

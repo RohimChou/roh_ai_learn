@@ -196,9 +196,10 @@ function commonHit(player) {
 const { distance, frames } = players;
 element("scores-lead").textContent = "「" + nameOf(frames) + "」在 " + levelCount + " 關中過關 " + frames.test.cleared
     + " 關。「" + nameOf(distance) + "」是依距離判斷的規則中成績最好的，在 " + levelCount + " 關中過關 " + distance.test.cleared + " 關。";
-element("scores-takeaway").textContent = "這兩種規則都只有一個門檻值，差別只在判斷依據是距離還是時間。平均分數由 "
-    + number(distance.test.average) + " 分提高到 " + number(frames.test.average) + " 分。依距離判斷的規則 "
-    + commonHit(distance) + "。";
+// 這一張的重點是平均分數差多少，用紅字標出來
+element("scores-takeaway").append("這兩種規則都只有一個門檻值，差別只在判斷依據是距離還是時間。",
+    make("em", "平均分數由 " + number(distance.test.average) + " 分提高到 " + number(frames.test.average) + " 分。"),
+    "依距離判斷的規則 " + commonHit(distance) + "。");
 
 // ---------- 門檻 ----------
 

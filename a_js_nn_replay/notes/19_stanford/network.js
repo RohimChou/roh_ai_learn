@@ -63,7 +63,8 @@ function summarize(runs) {
 
 const original = main.runs.filter((run) => run.schedule === "slow");    // 原本的設定：亂選慢慢降、記 5 萬筆
 const base = summarize(original);
-element("faster-question").textContent = "乙組平均訓練 " + number(base.frames) + " 幀達標，甲組需 " + number(base.plain) + " 幀";
+// 標題裡乙組的數字是這一張的重點，用紅字標出來
+element("faster-question").append("乙組平均訓練 ", make("em", number(base.frames) + " 幀"), "達標，甲組需 " + number(base.plain) + " 幀");
 element("faster-lead").textContent = "兩組各從頭訓練 " + base.count + " 次。圖中的折線每上升一格，代表多一次訓練達標。"
     + "乙組的折線較早到達頂端。";
 
@@ -177,8 +178,8 @@ function generalize(runs) {
 }
 const unseen = generalize(speed.runs);
 const pilot = generalize(speedPilot.runs);
-element("unseen-question").textContent = "在未見過的速度下，乙組平均過關 " + levels(unseen.frames.unseen)
-    + " 關，甲組為 " + levels(unseen.plain.unseen) + " 關";
+element("unseen-question").append("在未見過的速度下，乙組平均過關 ", make("em", levels(unseen.frames.unseen) + " 關"),
+    "，甲組為 " + levels(unseen.plain.unseen) + " 關");
 element("unseen-lead").textContent = "訓練時，遊戲最高只加速到每幀 " + speed.slow_cap + " 像素；測試時，速度持續加到每幀 20 像素。"
     + "在訓練時出現過的速度下，兩組幾乎都是 20 關全數過關；到了未見過的速度，兩組才出現差距。";
 stat(element("unseen-stats"), "甲組：" + unseen.plain.count + " 次訓練中 20 關全數過關", unseen.plain.all, "次");
@@ -342,7 +343,7 @@ points(element("limits-list"), [
 
 const rules = await load("rules.json");
 const byId = Object.fromEntries(rules.players.map((player) => [player.id, player]));
-element("conclusion-question").textContent = "結論：預先提供碰撞剩餘時間，模型較快達標，也較能適應未見過的速度";
+element("conclusion-question").append("結論：預先提供碰撞剩餘時間，", make("em", "模型較快達標，也較能適應未見過的速度"));
 points(element("conclusion-list"), [
     ["規則式基準：依剩餘時間判斷的規則過關，依距離判斷的規則無法過關。", "「剩餘時間小於 " + byId.frames.value + " 幀時起跳」在 20 關中過關 " + byId.frames.test.cleared
         + " 關。「距離小於 " + byId.distance.value + " 像素時起跳」在 20 關中過關 " + byId.distance.test.cleared + " 關。"],

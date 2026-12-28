@@ -68,7 +68,7 @@
                 <div><span>規則：200 像素內起跳</span><meter min="0" max="1216" value="196"></meter><b>196</b></div>
                 <div><span>規則：落地後立即起跳</span><meter min="0" max="1216" value="41"></meter><b>41</b></div>
             </figure>
-            <p class="takeaway">作者指出，遊戲加速後，模型仍容易誤判起跳時機。本研究探討：若預先算出碰撞剩餘時間（還有幾幀會撞上）並提供給模型，模型是否能更快學會起跳時機。</p>
+            <p class="takeaway">作者指出，遊戲加速後，模型仍容易誤判起跳時機。本研究探討：若預先算出碰撞剩餘時間（還有幾幀會撞上）並提供給模型，<em>模型是否能更快學會起跳時機</em>。</p>
             <footer>
                 <span>本頁數據取自原報告表 1。讀取數值的模型在海報上列為 232 分，作者未說明差異。</span>
                 <div class="sources"><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=5">報告表 1 ↗</a><a href="https://cs229.stanford.edu/proj2016/poster/KeZhaoWei-AIForChromeOfflineDinosaurGame-poster.pdf">海報 ↗</a><a class="next" href="#methods">下一張 ↓</a></div>
@@ -129,7 +129,7 @@
                 </div>
                 <p class="case-note">每一格代表仙人掌在一幀內移動的距離。格數愈少，代表撞上仙人掌前剩餘的時間愈短。</p>
             </div>
-            <p class="takeaway">Stanford 專題的規則式基準，是在最近的障礙物進入 200 像素內時起跳。本例只剩 120 像素，兩種速度下恐龍都會立即起跳；但速度加倍後，恐龍可用來升高的時間只剩一半。</p>
+            <p class="takeaway">Stanford 專題的規則式基準，是在最近的障礙物進入 200 像素內時起跳。本例只剩 120 像素，兩種速度下恐龍都會立即起跳；但<em>速度加倍後，恐龍可用來升高的時間只剩一半</em>。</p>
             <footer><span>此處假設速度暫時不變，以距離除以速度估算碰撞剩餘時間（Time to Collision，TTC）。</span><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=4">報告 §5.2 ↗</a></footer>
         </section>
 
@@ -182,7 +182,7 @@
                     </div>
                 </div>
             </div>
-            <p class="takeaway">以同一條規則「距離小於 130 像素時起跳」測試：只有三種仙人掌時，20 關全數過關；加入巨大的仙人掌後，20 關全數撞上。因此加入巨大的仙人掌後，起跳時機必須考慮速度。</p>
+            <p class="takeaway">以同一條規則「距離小於 130 像素時起跳」測試：只有三種仙人掌時，20 關全數過關；加入巨大的仙人掌後，20 關全數撞上。因此加入巨大的仙人掌後，<em>起跳時機必須考慮速度</em>。</p>
             <footer><span>範圍是在固定速度下逐幀計算而得。20 關指第 101 至 120 關。</span><a class="next" href="#rule-scores">下一張 ↓</a></footer>
         </section>
 
@@ -297,7 +297,7 @@
                 <li><b>儲存</b><span>程式將這一步的經驗存入回放記憶：輸入、動作、是否撞上。</span></li>
                 <li><b>更新</b><span>程式從回放記憶隨機抽取 64 筆經驗，將估計值朝實際結果修正。</span></li>
             </ol>
-            <p class="takeaway">撞上仙人掌時獎勵為 −1，其餘時候獎勵為 0。模型必須從這個獎勵自行歸納：太早起跳會落在仙人掌上，太晚起跳會直接撞上。</p>
+            <p class="takeaway"><em>撞上仙人掌時獎勵為 −1，其餘時候獎勵為 0。</em>模型必須從這個獎勵自行歸納：太早起跳會落在仙人掌上，太晚起跳會直接撞上。</p>
             <footer><span>網路有兩層隱藏層，每層 32 個 ReLU 神經元。回放記憶最多保存最近 5 萬筆經驗。每次訓練進行 40 萬幀，每 1 萬幀在驗證關卡評估一次。</span><a class="next" href="#faster">下一張 ↓</a></footer>
         </section>
 
