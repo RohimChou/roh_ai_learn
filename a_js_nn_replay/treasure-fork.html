@@ -71,15 +71,16 @@
                     <button class="primary" id="continue"></button>
                 </aside>
             </div>
-            <section class="panel episodes">
-                <h2>兩台機器人每一局走哪條路、拿幾分？</h2>
+            <!-- 預設收合，讀者按「下一步」時才能直接對照下面的虛擬碼。 -->
+            <details class="panel episodes">
+                <summary>兩台機器人每一局走哪條路、拿幾分？</summary>
                 <p>箭頭依序記錄機器人這一局走的方向。按局數可以跳到目前這台機器人那一局的最後一步。</p>
                 <table>
                     <thead><tr><th>練習進度</th><th>甲走哪條路？</th><th>甲拿幾分？</th><th>乙走哪條路？</th><th>乙拿幾分？</th></tr></thead>
                     <tbody id="results"></tbody>
                     <tfoot><tr><th>20 局合計</th><td></td><td id="total-immediate"></td><td></td><td id="total-future"></td></tr></tfoot>
                 </table>
-            </section>
+            </details>
             <details class="panel walkthrough" open>
                 <summary>程式怎麼算出這一步的新估計？</summary>
                 <p>這段 Java 風格虛擬碼（pseudocode）跟著學習進度代入數字。甲把折扣因子（discount factor）設為 0，乙設為 0.9。兩者都用步長（step size）1。</p>
