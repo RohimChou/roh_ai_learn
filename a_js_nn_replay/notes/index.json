@@ -102,6 +102,12 @@
         "summary": "丁把學習率設成 0.01，第 2 輪卻有一個參數只增加 0.00744。跟著丁算前兩輪，就能看出差別從哪裡來。"
     },
     {
+        "file": "19_stanford/index.html",
+        "lesson": "19",
+        "title": "第一章｜Stanford 怎麼讓恐龍學會跳？",
+        "summary": "用四張投影片看 Stanford 團隊怎麼訓練恐龍。你可以調快仙人掌靠近的速度，再比較兩種模型和玩家的成績。"
+    },
+    {
         "file": "19_chrome_dino.html",
         "lesson": "19",
         "title": "我們怎麼跟 Stanford 比成績？",

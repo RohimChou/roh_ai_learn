@@ -2,3 +2,8 @@
 *.pyc
 .venv
 .DS_Store
+
+# 報告人的姓名和學號只留在本機，不放上 GitHub
+a_js_nn_replay/notes/19_stanford/presenter.json
+# 輸出的 PDF 每次重新產生
+a_js_nn_replay/notes/19_stanford/*.pdf
