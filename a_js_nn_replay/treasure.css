@@ -1,5 +1,6 @@
 .rules { margin: 14px 0; padding-block: 14px; }
 .rules p { margin-top: 5px; }
+.rules summary { margin-top: 8px; font-size: 15px; color: var(--accent); cursor: pointer; }
 .rules strong { color: var(--accent); }
 #path { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 #path div { background: var(--page); border-radius: 12px; text-align: center; padding: 12px 0; }
