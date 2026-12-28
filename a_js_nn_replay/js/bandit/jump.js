@@ -159,8 +159,10 @@ function render() {
         }).join("") +
         `<div class="window" style="left:${place(data.too_close)};width:${100 * (data.passed + data.air * data.speed - data.too_close) / (RIGHT - LEFT)}%"></div>`;
     // 落地或靠近以後發生什麼事，以及這一步拿幾分。
+    // 跳一次花 2 格畫面，障礙物靠近 2 公尺。繼續跑只花 1 格畫面。
+    const airborne = `恐龍在空中 ${data.air} 格畫面，障礙物靠近 ${data.air * data.speed / 100} 公尺。`;
     const result = action === "jump"
-        ? (outcome === "clear" ? `恐龍落地時障礙物已經在腳下，跳過障礙。這一步得 ${reward} 分（跳過得 10 分，這一跳扣 1 分）。`
+        ? airborne + (outcome === "clear" ? `恐龍落地時障礙物已經在腳下，跳過障礙。這一步得 ${reward} 分（跳過得 10 分，這一跳扣 1 分）。`
             : outcome === "hit" ? `恐龍太早跳，落地時障礙物只剩 ${meters(following)} 公尺，來不及再跳，撞上障礙。這一步扣 ${-reward} 分（撞上扣 10 分，這一跳扣 1 分）。`
             : `恐龍落地時障礙物還在 ${meters(following)} 公尺外。這一跳扣 1 分。`)
         : (outcome === "hit" ? `障礙物靠近到 ${meters(following)} 公尺，恐龍來不及跳，撞上障礙。這一步扣 10 分。`
