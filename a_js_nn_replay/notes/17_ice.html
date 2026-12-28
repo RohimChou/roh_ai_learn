@@ -24,7 +24,7 @@
                     <tr><td>步長改成 0.1</td><td><a href="#step-size">第 6 節</a></td><td>機器人每次只修正一成，分數才不會被最後一次的結果蓋掉。</td></tr>
                 </tbody>
             </table>
-            <p>全部的小節如下。公式和完整虛擬碼放在最後，你想深入時再看。</p>
+            <p>全部的小節如下。公式和完整虛擬碼放在最後，你想深入時再看。你想快速複習時，直接看文末的<a href="#cheatsheet">速查表</a>。</p>
             <ol>
                 <li><a href="#rules">這次的地圖長怎樣，遊戲怎麼玩？</a></li>
                 <li><a href="#penalty">機器人掉下懸崖，表上記幾分？</a></li>
@@ -232,6 +232,25 @@ void learnStep(Map&lt;String, Double&gt;[][] table, int[] cell, String direction
     table[cell[0]][cell[1]].put(direction, old + 0.1 * (target - old));
 }</code></pre>
             <p><strong>乙滑倒以後，讀的是哪一格的估計？</strong>乙讀的是實際滑到的那一格。乙從上2 往右卻滑到中2 時，目標用的是中2 那一列最高的估計，改的仍然是「上2 往右」。</p>
+            <h2 id="cheatsheet">結論：速查表（cheat sheet）</h2>
+            <p class="key-point">同一步有時成功、有時滑倒時，表上那一格要記「平均值幾分」。機器人每次只修正一成，分數才會慢慢靠近平均。平均裡算進了滑下懸崖的扣分，所以乙繞遠路。</p>
+            <p><strong>機器人每走一步，怎麼改表？</strong>機器人只算下面兩行。0.9 是折扣因子（discount factor），0.1 是步長（step size）。機器人走進懸崖或寶藏時這一局結束，目標只剩「這一步實拿的分數」。</p>
+            <pre class="note-code aligned"><code><span>目標</span><span>=</span><span>這一步實拿的分數 + 0.9 × 實際走到那一格的最高分</span></code><code class="group"><span>新的分數</span><span>=</span><span>原本的分數 + 0.1 × (目標 − 原本的分數)</span></code></pre>
+            <p><strong>每個問題的標準答案是什麼？</strong>你可以先遮住右邊兩欄，自己回答一次再對答案。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>問題</th><th>標準答案</th><th>這題的數字</th></tr></thead>
+                <tbody>
+                    <tr><td>分數表上的一格記什麼？</td><td>這一格記的是「機器人站在這一格、選這個方向，之後平均總共能拿幾分」。</td><td>乙的「中2 往右」記著 3.3 分。</td></tr>
+                    <tr><td>分數表為什麼是 7 列？</td><td>每個要選方向的格子佔一列。懸崖和寶藏會讓這一局結束，機器人不用在那裡選方向。</td><td>地圖有 9 格，扣掉懸崖和寶藏，剩下 9 − 2 = 7 列。</td></tr>
+                    <tr><td>機器人掉下懸崖，表上怎麼記？</td><td>機器人把 −10 分當成這次的目標。這一局已經結束，目標不用再加下一格的分數。</td><td>「起點往右」從 0 分改成 0 + 0.1 × (−10 − 0) = −1 分。</td></tr>
+                    <tr><td>乙滑倒時，改哪一格、讀哪一格？</td><td>乙改的是「自己選的方向」那一格。乙算目標時，讀的是「實際走到的那一格」的最高分。</td><td>乙從上2 往右卻滑到中2。乙改的是「上2 往右」，讀的是「中2」那一列。</td></tr>
+                    <tr><td>同一步有兩種結果，表上記幾分？</td><td>表上記平均，其他教材叫期望值（expected value）。每種結果的分數乘以它的機率，再加起來。</td><td>「中2 往右」值 0.7 × 9 + 0.3 × (−10) = 3.3 分。</td></tr>
+                    <tr><td>步長（step size）為什麼改成 0.1？</td><td>步長 1 會讓最後一次的結果蓋掉整格。步長 0.1 讓機器人每次只修正一成，分數才會靠近平均。代價是機器人學得比較慢。</td><td>步長 1 時「中2 往右」只會記 9 分或 −10 分。步長 0.1 時這一格最後停在 3.3 分。</td></tr>
+                    <tr><td>地面不滑時，甲為什麼走近路？</td><td>兩條路都拿得到 10 分。遠路多走兩步，多打兩次九折，所以分數比較低。</td><td>甲在中1 往右值 8.1 分，往上值 6.56 分。</td></tr>
+                    <tr><td>冰面會滑時，乙為什麼繞遠路？</td><td>近路有 30% 的機率滑下懸崖，遠路只有 9%。扣分算進平均以後，近路的分數輸給遠路。</td><td>乙的表在中1 記著往右 2.81 分、往上 4.23 分。</td></tr>
+                    <tr><td>甲的表是不是錯了？</td><td>甲的表沒有錯。甲在不滑的地面練習，那張表只適用不滑的地面。</td><td>兩張表在冰面上各走 1000 局。甲掉下懸崖 301 局，平均每局拿 3.98 分。乙掉下 98 局，平均每局拿 8.04 分。</td></tr>
+                </tbody>
+            </table>
             <p><a id="start" class="notes-link" href="../ice.html?mode=learn">我讀完了，開始第 17 題 ›</a></p>
             <p class="meta">Python 在 <a target="_top" href="../training/26_17_ice/main.py">main.py</a> 產生 <a target="_top" href="../training/26_17_ice/replay.json">逐步紀錄</a>，<a target="_top" href="../training/26_17_ice/check_results.py">check_results.py</a> 核對每一步，網頁用 <a target="_top" href="../js/bandit/ice.js">ice.js</a> 重播。</p>
         </main>

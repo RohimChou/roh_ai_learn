@@ -126,6 +126,9 @@
 .primer .note-table.steps thead th { white-space: normal; }
 /* 步數和算式各占一行，下一行才接說明，窄螢幕不會把算式拆開。 */
 .note-table.steps .line { display: block; white-space: nowrap; }
+/* 速查表用滿內文寬度，問題那一欄加粗，方便掃讀。 */
+.note-table.cheatsheet { max-width: none; }
+.note-table.cheatsheet td:first-child { width: 28%; font-weight: 600; }
 .note-page > h3 { margin: 28px 0 6px; font-size: 17px; }
 
 /* 第 16B 題的路線圖：四格排成一列，格子中間標出這一步發生什麼事。 */
