@@ -1,6 +1,7 @@
 // 這裡負責畫面和按鍵。遊戲規則全部在 game.js，這裡不改任何規則。
 import { RULES, createGame, step, score, nearestCactus } from "./game.js";
-import { VIEW_HEIGHT, drawScene } from "./draw.js";
+import { PDF_SCALE, VIEW_HEIGHT, drawScene, freeze } from "./draw.js";
+import { wantsJump } from "./players.js";
 
 const STEP_MS = 1000 / RULES.framesPerSecond;
 const CLEAR_SECONDS = RULES.clearFrames / RULES.framesPerSecond;
@@ -20,8 +21,15 @@ const readout = {
     left: document.getElementById("game-left"),
 };
 
+// 網址加上 ?pdf 是要輸出成 PDF：畫面停在恐龍正跳過仙人掌的那一幀，畫布也畫得比較細
+const forPdf = new URLSearchParams(location.search).has("pdf");
 let game = createGame(1);
-let phase = "ready";        // ready 等開始、running 進行中、paused 暫停、over 撞上了
+let phase = "ready";        // ready 等開始、running 進行中、paused 暫停、over 撞上了、still 輸出 PDF 用的靜止畫面
+if (forPdf) {
+    phase = "still";
+    // 先照「剩不到 15 幀就跳」玩 10 秒，再往下找恐龍跳到半空中的那一幀
+    while (game.frame < 600 || game.height < 80) step(game, wantsJump(game, "frames", 15));
+}
 let wantJump = false;       // 玩家按了跳，下一幀交給規則處理
 let best = 0;
 let slideVisible = false;
@@ -146,7 +154,17 @@ function tick(time) {
     requestAnimationFrame(tick);
 }
 
-new ResizeObserver(resize).observe(canvas);
-resize();
 showMessage();
-requestAnimationFrame(tick);
+if (forPdf) {
+    // 輸出 PDF：用固定的大小畫一次，換成圖片，之後不再更新
+    scale = PDF_SCALE;
+    canvas.width = RULES.worldWidth * scale;
+    canvas.height = VIEW_HEIGHT * scale;
+    showReadout();
+    draw();
+    freeze(canvas);
+} else {
+    new ResizeObserver(resize).observe(canvas);
+    resize();
+    requestAnimationFrame(tick);
+}

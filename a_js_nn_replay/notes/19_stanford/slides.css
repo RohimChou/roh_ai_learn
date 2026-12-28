@@ -53,6 +53,7 @@ section {
 footer { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 footer a { font-weight: 650; white-space: nowrap; }
 footer a:hover { color: var(--orange); }
+footer .reference { font-weight: 400; white-space: normal; overflow-wrap: anywhere; }
 cite { font-style: normal; font-weight: 650; color: var(--ink); }
 h1, h2, h3 { line-height: 1.28; letter-spacing: -.025em; text-wrap: balance; }
 h1 { font-size: clamp(39px, 4.55vw, 58px); font-weight: 850; }
@@ -67,6 +68,19 @@ h3 { font-size: clamp(22px, 2vw, 28px); }
 .next { background: var(--ink); color: white; padding: .7em 1.15em; border-radius: 10px; }
 .next:hover { background: var(--green); color: white; }
 
+/* 封面、大綱、結尾 */
+.people { display: flex; flex-wrap: wrap; gap: .8em 2.4em; margin-top: 1.6em; }
+.people dt { font-size: .66em; letter-spacing: .08em; }
+.people dd { font-size: 1.15em; }
+.outline { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-content: center; margin: 0; padding: 0; list-style: none; counter-reset: part; }
+.outline li { display: grid; align-content: start; gap: .5em; padding: 1.2em 1.2em 1.4em; background: #f0f4ea; border-radius: 12px; font-size: .9em; counter-increment: part; }
+.outline li::before { content: "0" counter(part); font: 700 1.9em ui-monospace, monospace; color: var(--orange); }
+.outline li b { font-size: 1.3em; }
+.outline li span { color: var(--muted); }
+.closing { flex: 1; display: grid; align-content: center; justify-items: center; gap: .5em; text-align: center; }
+.closing h1 { font-size: clamp(64px, 9vw, 120px); line-height: 1.1; }
+.closing .people { justify-content: center; text-align: left; }
+
 /* 試玩：上面一排數字，下面是遊戲畫面 */
 kbd { font: inherit; font-weight: 650; margin: 0 .2em; padding: .05em .45em; background: var(--paper); border: 1px solid #b9cdc0; border-bottom-width: 3px; border-radius: 6px; }
 .arcade { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: .7em; background: #f0f4ea; padding: .9em 1.1em 1.1em; border-radius: 14px; }
@@ -75,7 +89,7 @@ kbd { font: inherit; font-weight: 650; margin: 0 .2em; padding: .05em .45em; bac
 .readout dt { font-size: 1em; white-space: nowrap; }
 .readout dd { font-size: 1.5em; line-height: 1.15; }
 .stage { position: relative; cursor: pointer; user-select: none; }
-.stage canvas { display: block; width: 100%; aspect-ratio: 800 / 220; border-radius: 10px; box-shadow: 0 0 0 1px #183c3220; touch-action: manipulation; }
+.stage canvas, .stage img { display: block; width: 100%; aspect-ratio: 800 / 220; border-radius: 10px; box-shadow: 0 0 0 1px #183c3220; touch-action: manipulation; }
 #game-message { position: absolute; inset: 16% 0 auto; text-align: center; font-size: .9em; font-weight: 700; pointer-events: none; }
 #game-message span { display: inline-block; padding: .35em 1.1em; background: #fffdf7ee; border-radius: 999px; box-shadow: 0 0 0 1px #183c3226; }
 
@@ -95,7 +109,7 @@ button:disabled { opacity: .45; cursor: default; }
 .lane { display: grid; gap: .35em; width: min(100%, 720px); margin-inline: auto; }
 .lane p { display: flex; align-items: center; gap: .6em; font-size: .74em; min-height: 2.2em; }
 .lane p span { color: var(--muted); }
-.lane canvas { display: block; width: 100%; aspect-ratio: 800 / 185; border-radius: 10px; box-shadow: 0 0 0 1px #183c3220; }
+.lane canvas, .lane img { display: block; width: 100%; aspect-ratio: 800 / 185; border-radius: 10px; box-shadow: 0 0 0 1px #183c3220; }
 
 /* 第二章 · 成績 */
 table { border-collapse: collapse; width: 100%; font-size: .86em; }
@@ -268,7 +282,7 @@ meter::-moz-meter-bar { background: var(--bar); border-radius: 3px; }
     .cover p { max-width: none; }
     .experiment { padding: 18px 14px; gap: 28px; }
     .readout { grid-template-columns: repeat(3, auto); }
-    .charts, .tables, .split, .loop { grid-template-columns: 1fr; gap: 18px; }
+    .charts, .tables, .split, .loop, .outline { grid-template-columns: 1fr; gap: 18px; }
     .loop li + li::before { content: "↓"; left: 1em; top: -21px; }
     .features, .film { margin: 12px 0; }
     .features div, .film span { height: 65px; }
@@ -285,7 +299,12 @@ meter::-moz-meter-bar { background: var(--bar); border-radius: 3px; }
 @media print {
     @page { size: 13.333in 7.5in; margin: 0; }
     :root { --width: 100vw; print-color-adjust: exact; }
-    header, .next { display: none; }
+    /* 紙上按不了的東西都不印：按鈕、下拉選單、收起來的表格、叫人動滑鼠的句子 */
+    header, .next, .table-view, .screen-only, .transport > :not(output) { display: none; }
+    /* 一頁高 720 像素。比較高的圖和重播畫面在紙上縮小一點，每張投影片才剛好一頁 */
+    .lane { width: min(100%, 600px); }
+    .chart.wide svg { max-height: 300px; }
+    .cover img { max-height: 430px; }
     main { display: block; padding: 0; }
     section { break-after: page; border-radius: 0; box-shadow: none; min-height: 99vh; }
     section:last-child { break-after: auto; }

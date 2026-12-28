@@ -2,6 +2,7 @@
 import { RULES } from "./game.js";
 
 export const VIEW_HEIGHT = 220;    // 畫面高 220 像素
+export const PDF_SCALE = 3;        // 輸出 PDF 時，畫布每一像素畫成 3 × 3 像素，印出來才不會糊
 const GROUND_Y = 190;              // 地面在畫面第 190 像素的高度
 
 // 下面的畫圖函式都畫在這三個變數指到的畫布和遊戲上，由 drawScene 設定
@@ -187,4 +188,15 @@ export function drawScene(targetContext, targetGame, isRunning, skyCrop = 0) {
     for (const cactus of game.cacti) drawCactus(cactus);
     drawDino();
     context.restore();
+}
+
+/**
+ * 輸出 PDF 用：把畫布上現在的畫面換成一張圖片。
+ * Chrome 列印時不一定會把畫布縮放到版面上的大小，圖片才會照版面縮放。
+ */
+export function freeze(canvas) {
+    const picture = new Image();
+    picture.src = canvas.toDataURL("image/png");
+    picture.alt = canvas.getAttribute("aria-label") ?? "";
+    canvas.replaceWith(picture);
 }

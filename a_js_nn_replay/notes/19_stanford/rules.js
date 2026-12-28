@@ -1,10 +1,12 @@
 // 第二章的畫面：重播兩條規則、列出成績、畫出門檻怎麼挑。
 // 成績和門檻都來自 rules.json（training/26_19_dino/main.py 算的），這裡不重算，只有重播是即時照規則玩。
 import { RULES, createGame, step } from "./game.js";
-import { VIEW_HEIGHT, drawScene } from "./draw.js";
+import { PDF_SCALE, VIEW_HEIGHT, drawScene, freeze } from "./draw.js";
 import { wantsJump, ruleName, explain } from "./players.js";
 
 const SKY_CROP = 35;                            // 兩個畫面上下排，各切掉上緣 35 像素的天空
+// 網址加上 ?pdf 是要輸出成 PDF：重播停在上面那條規則撞上的那一幀，畫布也畫得比較細
+const forPdf = new URLSearchParams(location.search).has("pdf");
 const LANE_HEIGHT = VIEW_HEIGHT - SKY_CROP;
 const data = await (await fetch("rules.json")).json();
 const players = Object.fromEntries(data.players.map((player) => [player.id, player]));
@@ -134,6 +136,8 @@ controls.upperRule.addEventListener("change", () => {
     show();
 });
 for (const lane of lanes) {
+    lane.scale = 1;
+    if (forPdf) continue;
     // 畫布的實際像素跟著螢幕解析度和版面寬度調整，線條才不會糊
     new ResizeObserver(() => {
         const width = lane.canvas.clientWidth * devicePixelRatio;
@@ -142,11 +146,21 @@ for (const lane of lanes) {
         lane.canvas.height = Math.round(LANE_HEIGHT * lane.scale);
         show();
     }).observe(lane.canvas);
-    lane.scale = 1;
 }
 restart();
-show();
-requestAnimationFrame(tick);
+if (forPdf) {
+    // 輸出 PDF：停在上面那條規則撞上的那一幀，用固定的大小畫一次，換成圖片
+    for (const lane of lanes) {
+        lane.scale = PDF_SCALE;
+        lane.canvas.width = RULES.worldWidth * PDF_SCALE;
+        lane.canvas.height = LANE_HEIGHT * PDF_SCALE;
+    }
+    seekTo(lanes[0].player.test.end_frames[levelIndex]);
+    for (const lane of lanes) freeze(lane.canvas);
+} else {
+    show();
+    requestAnimationFrame(tick);
+}
 
 // ---------- 成績 ----------
 

@@ -3,72 +3,110 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>第一章 · Stanford 怎麼讓恐龍學會跳？</title>
+    <title>先幫模型算好「還剩幾幀」，牠學跳會更快嗎？</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="slides.css" />
     <script src="slides.js" defer></script>
     <script type="module" src="play.js"></script>
+    <script type="module" src="rules.js"></script>
+    <script type="module" src="network.js"></script>
 </head>
 <body>
     <header>
-        <nav aria-label="第一章投影片">
-            <a class="brand" href="#project">
+        <nav aria-label="投影片">
+            <a class="brand" href="#cover">
                 <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#144f43"/><path d="M6 22h5v-6h5v-6h5" fill="none" stroke="#fffcec" stroke-width="3"/><circle cx="24" cy="20" r="3" fill="#ffb251"/></svg>
                 恐龍實驗室
             </a>
-            <span class="chapter">第一章 · Stanford 專題</span>
+            <span class="chapter">期末報告</span>
             <div class="tabs">
-                <a href="#project" aria-current="step">題目</a>
-                <a href="#play">試玩</a>
-                <a href="#speed">難點</a>
-                <a href="#giant">仙人掌</a>
-                <a href="#methods">方法</a>
-                <a href="#scores">成績</a>
+                <a href="#cover" aria-current="step">開頭</a>
+                <a href="#scores">背景</a>
+                <a href="#play">遊戲</a>
+                <a href="#rule-scores">規則</a>
+                <a href="#design">神經網路</a>
+                <a href="#limits">收尾</a>
             </div>
         </nav>
     </header>
 
     <main>
-        <section id="project" aria-labelledby="question">
-            <div class="top"><span>Stanford University　·　2016</span><b>01 / 06</b></div>
+        <section id="cover" aria-labelledby="title">
+            <div class="top"><span>人工智慧在資通訊技術應用實務　·　期末書面報告</span></div>
             <div class="cover">
                 <div>
-                    <p class="course">CS221 × CS229　聯合專題</p>
-                    <h1 id="question">只看遊戲畫面，<br />模型能<span>贏過人</span>嗎？</h1>
-                    <p>Stanford 的三位同學用 Pygame 做了一版 Chrome 恐龍。他們讓模型反覆試跳，再找曾拿過 1,000 分的玩家來比賽。</p>
-                    <p>恐龍會自動往前跑，撞到障礙物就出局。<br /><strong>模型該讓牠現在跳，還是再跑一步？</strong></p>
+                    <p class="course" lang="en">Time-to-Collision as an Input Feature for Deep Q-Learning in a Runner Game</p>
+                    <h1 id="title">先幫模型算好<span>「還剩幾幀」</span>，<br />牠學跳會更快嗎？</h1>
+                    <p>碰撞剩餘時間特徵對深度 Q 學習的影響：以自製跑酷遊戲為例</p>
+                    <dl class="people">
+                        <div data-presenter="advisor" hidden><dt>ADVISOR / 指導教授</dt><dd></dd></div>
+                        <div data-presenter="name"><dt>PRESENTER / 博士研究生</dt><dd>—</dd></div>
+                        <div data-presenter="student_id"><dt>STUDENT ID / 學號</dt><dd>—</dd></div>
+                    </dl>
                 </div>
                 <img src="desert.svg" alt="一隻正往右跑的小恐龍即將遇到仙人掌，虛線示意牠可以跳過去的路徑。" />
             </div>
+            <footer><span>本報告參考的專題：Junjie Ke, Yiwei Zhao, Honghao Wei. <cite lang="en">AI for Chrome Offline Dinosaur Game</cite>. Stanford CS221 × CS229 Project, 2016.<br /><a class="reference" href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf">https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf</a></span><a class="next" href="#outline">下一張 ↓</a></footer>
+        </section>
+
+        <section id="outline" aria-labelledby="outline-title">
+            <div class="top"><span>OUTLINE　/　報告大綱</span></div>
+            <h2 id="outline-title">這份報告分三段</h2>
+            <ol class="outline">
+                <li><b>背景與遊戲</b><span>Stanford 的專題讓模型玩 Chrome 恐龍，發現速度一變模型就容易跳錯。我們自己寫了一個跑酷遊戲，讓「該在多遠起跳」跟著速度變。</span></li>
+                <li><b>不用訓練的規則</b><span>先看簡單的規則能跑多遠，當成比較的基準：只看距離的規則過不了關，看「還剩幾幀」的規則 20 關全過。</span></li>
+                <li><b>神經網路的實驗</b><span>讓神經網路自己從得失分學。比較有沒有先幫牠算好「還剩幾幀」，看誰學得快、誰撐得住沒看過的速度。</span></li>
+            </ol>
+            <footer><span>第 1 到 5 張是背景與遊戲，第 6 到 8 張是規則，第 9 到 15 張是神經網路。</span><a class="next" href="#scores">下一張 ↓</a></footer>
+        </section>
+
+        <section id="scores" aria-labelledby="results-question">
+            <div class="top"><span>Stanford University　·　2016　/　20 局平均分</span><b>01 / 15</b></div>
+            <h2 id="results-question">看畫面的模型比熟練玩家<wbr /><span>平均多拿 <em>306</em> 分</span></h2>
+            <p>Stanford 的三位同學在 2016 年用 Pygame 做了一版 Chrome 恐龍，讓模型反覆試跳。看畫面的深度 Q 學習（Deep Q-Learning）模型平均拿到 1,216 分，熟練玩家拿到 910 分。</p>
+            <figure aria-label="五組在加速模式的二十局平均分">
+                <div class="winner"><span>模型直接看畫面</span><meter min="0" max="1216" value="1216"></meter><b>1,216</b></div>
+                <div class="human"><span>熟練玩家操作</span><meter min="0" max="1216" value="910"></meter><b>910</b></div>
+                <div><span>模型讀取數字</span><meter min="0" max="1216" value="469"></meter><b>469</b></div>
+                <div><span>不到 200 像素就跳</span><meter min="0" max="1216" value="196"></meter><b>196</b></div>
+                <div><span>恐龍一落地就跳</span><meter min="0" max="1216" value="41"></meter><b>41</b></div>
+            </figure>
+            <p class="takeaway">團隊發現，遊戲加速時，模型還是容易跳錯。我們想試試，先幫模型算好「還有幾幀會撞到」，它會不會更快學會何時跳？</p>
             <footer>
-                <div><cite lang="en">AI for Chrome Offline Dinosaur Game</cite><br />Junjie Ke · Yiwei Zhao · Honghao Wei</div>
-                <a class="next" href="#play">先試玩一局 ↓</a>
+                <span>本頁採用報告表 1。讀取數字的模型在海報上列為 232 分，作者未說明差異。</span>
+                <div class="sources"><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=5">報告表 1 ↗</a><a href="https://cs229.stanford.edu/proj2016/poster/KeZhaoWei-AIForChromeOfflineDinosaurGame-poster.pdf">海報 ↗</a><a class="next" href="#methods">下一張 ↓</a></div>
             </footer>
         </section>
 
-        <section id="play" aria-labelledby="play-question">
-            <div class="top"><span>親手試玩　/　我們自己寫的遊戲</span><b>02 / 06</b></div>
-            <h2 id="play-question">先自己跳一局，你能跑幾分？</h2>
-            <p>恐龍會自動往前跑，而且愈跑愈快。按<kbd>空白鍵</kbd>讓牠跳，撐滿 90 秒沒撞到仙人掌就過關。</p>
-            <div class="arcade">
-                <dl class="readout">
-                    <div><dt>第幾局</dt><dd id="game-level">1</dd></div>
-                    <div><dt>分數</dt><dd id="game-score">0</dd></div>
-                    <div><dt>最高分</dt><dd id="game-best">0</dd></div>
-                    <div><dt>仙人掌每幀靠近幾像素</dt><dd id="game-speed">6.0</dd></div>
-                    <div><dt>離下一棵還有幾像素</dt><dd id="game-distance">—</dd></div>
-                    <div><dt>過關還要幾秒</dt><dd id="game-left">90</dd></div>
-                </dl>
-                <div class="stage">
-                    <canvas id="game" role="img" aria-label="小恐龍在沙漠裡往右跑，仙人掌從右邊靠近。"></canvas>
-                    <p id="game-message" aria-live="polite"></p>
-                </div>
+        <section id="methods" aria-labelledby="methods-question">
+            <div class="top"><span>模型怎麼學習</span><b>02 / 15</b></div>
+            <h2 id="methods-question">看到同一棵仙人掌，兩個模型怎麼學？</h2>
+            <div class="comparison">
+                <article>
+                    <h3>先量出數字，再教它修正</h3>
+                    <p class="term">多層感知器（Multilayer Perceptron，MLP）</p>
+                    <dl class="features" aria-label="教學示例的四個數值">
+                        <div><dt>距離</dt><dd>120</dd></div>
+                        <div><dt>高度</dt><dd>40</dd></div>
+                        <div><dt>寬度</dt><dd>20</dd></div>
+                        <div><dt>速度</dt><dd id="feature-speed">6</dd></div>
+                    </dl>
+                    <p>程式先量出距離、高度、寬度和速度，再交給模型決定要不要跳。如果恐龍還在上升就撞到，程式就教模型下次早一點跳。</p>
+                </article>
+                <article>
+                    <h3>直接看畫面，從得失分學習</h3>
+                    <p class="term">深度 Q 學習（Deep Q-Learning）</p>
+                    <div class="film" aria-label="四張連續畫面示意，障礙物逐漸靠近恐龍。">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                    <p>模型一次看最近 4 張灰階畫面，每張縮成 80 × 80 像素。它估計「跳」和「繼續跑」各值幾分，撞到時再用 −100 的獎勵修正估計。</p>
+                </article>
             </div>
-            <footer><span>恐龍起跳後要等落地才能再跳。每跑 50 像素得 1 分。這一版的規則和 Stanford、Chrome 的遊戲都不同，分數不能直接比較。</span><a class="next" href="#speed">往下看難點 ↓</a></footer>
+            <footer><span>示例用像素表示距離和大小，用每幀移動的像素數表示速度。訓練時的 −100 不影響遊戲成績。</span><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=2">報告 §4 ↗</a></footer>
         </section>
 
         <section id="speed" aria-labelledby="speed-question">
-            <div class="top"><span>起跳時機　/　教學示例</span><b>03 / 06</b></div>
+            <div class="top"><span>起跳時機　/　教學示例</span><b>03 / 15</b></div>
             <h2 id="speed-question">同樣剩 120 像素，還能等多久？</h2>
             <p>恐龍剛落地，離下一棵仙人掌還有 120 像素。遊戲每更新一次畫面，就過了一幀（frame）。試著把速度調快，看看恐龍還能跑幾幀。</p>
             <div class="experiment">
@@ -91,8 +129,29 @@
             <footer><span>這裡假設速度暫時不變，用距離除以速度估算碰撞剩餘時間（Time to Collision，TTC）。</span><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=4">報告 §5.2 ↗</a></footer>
         </section>
 
+        <section id="play" aria-labelledby="play-question">
+            <div class="top"><span>親手試玩　/　我們自己寫的遊戲</span><b>04 / 15</b></div>
+            <h2 id="play-question">先自己跳一局，你能跑幾分？</h2>
+            <p>恐龍會自動往前跑，而且愈跑愈快。按<kbd>空白鍵</kbd>讓牠跳，撐滿 90 秒沒撞到仙人掌就過關。</p>
+            <div class="arcade">
+                <dl class="readout">
+                    <div><dt>第幾局</dt><dd id="game-level">1</dd></div>
+                    <div><dt>分數</dt><dd id="game-score">0</dd></div>
+                    <div><dt>最高分</dt><dd id="game-best">0</dd></div>
+                    <div><dt>仙人掌每幀靠近幾像素</dt><dd id="game-speed">6.0</dd></div>
+                    <div><dt>離下一棵還有幾像素</dt><dd id="game-distance">—</dd></div>
+                    <div><dt>過關還要幾秒</dt><dd id="game-left">90</dd></div>
+                </dl>
+                <div class="stage">
+                    <canvas id="game" role="img" aria-label="小恐龍在沙漠裡往右跑，仙人掌從右邊靠近。"></canvas>
+                    <p id="game-message" aria-live="polite"></p>
+                </div>
+            </div>
+            <footer><span>恐龍起跳後要等落地才能再跳。每跑 50 像素得 1 分。這一版的規則和 Stanford、Chrome 的遊戲都不同，分數不能直接比較。</span><a class="next" href="#giant">下一張 ↓</a></footer>
+        </section>
+
         <section id="giant" aria-labelledby="giant-question">
-            <div class="top"><span>遊戲設計　/　為什麼有巨大的仙人掌</span><b>04 / 06</b></div>
+            <div class="top"><span>遊戲設計　/　為什麼有巨大的仙人掌</span><b>05 / 15</b></div>
             <h2 id="giant-question">少了巨大的仙人掌，只看距離也能過關</h2>
             <p>恐龍要在離仙人掌多遠的地方起跳，才跳得過每一種仙人掌？綠色橫條是跳得過的範圍。快和慢的橫條如果有重疊，程式就不用管速度。</p>
             <div class="ranges">
@@ -120,52 +179,198 @@
                 </div>
             </div>
             <p class="takeaway">同一條規則「不到 130 像素就跳」：只有三種仙人掌時，20 關全部過關。加上巨大的仙人掌後，20 關全部撞上。有了它，程式才一定要知道速度。</p>
-            <footer><span>範圍是把速度固定後逐幀算出來的。20 關是第 101 到 120 關。</span><a class="next" href="#methods">兩個模型怎麼學 ↓</a></footer>
+            <footer><span>範圍是把速度固定後逐幀算出來的。20 關是第 101 到 120 關。</span><a class="next" href="#rule-scores">下一張 ↓</a></footer>
         </section>
 
-        <section id="methods" aria-labelledby="methods-question">
-            <div class="top"><span>模型怎麼學習</span><b>05 / 06</b></div>
-            <h2 id="methods-question">看到同一棵仙人掌，兩個模型怎麼學？</h2>
+        <section id="rule-scores" aria-labelledby="scores-question">
+            <div class="top"><span>測試關卡　/　第 101 到 120 關</span><b>06 / 15</b></div>
+            <h2 id="scores-question">四條規則各玩 20 關，誰過關？</h2>
+            <p id="scores-lead"></p>
+            <table class="results">
+                <thead>
+                    <tr><th scope="col">規則</th><th scope="col">門檻怎麼來</th><th scope="col">20 關平均</th><th scope="col">最高</th><th scope="col">標準差</th><th scope="col">過關</th></tr>
+                </thead>
+                <tbody id="scores-body"></tbody>
+            </table>
+            <p class="takeaway" id="scores-takeaway"></p>
+            <footer><span>撐滿 90 秒就過關，過關的分數每一關都相同。這 20 關只用來算成績，挑門檻和設計遊戲規則時都沒有看過。</span><a class="next" href="#replay">下一張 ↓</a></footer>
+        </section>
+
+        <section id="replay" aria-labelledby="replay-question">
+            <div class="top"><span>同一關　/　兩條規則各玩一次</span><b>07 / 15</b></div>
+            <h2 id="replay-question">只看距離的規則，會在哪裡撞上？</h2>
+            <div class="arcade">
+                <div class="transport">
+                    <label>關卡 <select id="level"></select></label>
+                    <button type="button" id="toggle">▶ 播放</button>
+                    <button type="button" id="back">◀ 前一幀</button>
+                    <button type="button" id="forward">下一幀 ▶</button>
+                    <label>速度
+                        <select id="rate">
+                            <option value="6">每秒 6 幀（慢動作）</option>
+                            <option value="60" selected>每秒 60 幀（正常）</option>
+                            <option value="240">每秒 240 幀（快轉）</option>
+                        </select>
+                    </label>
+                    <button type="button" id="before-crash">跳到上面撞上前 1 秒</button>
+                    <input type="range" id="seek" min="0" max="5400" value="0" aria-label="目前在第幾幀" />
+                    <output id="clock" for="seek">第 0 幀</output>
+                </div>
+                <div class="lane">
+                    <p><i class="key distance"></i><select id="upper-rule" aria-label="上面的畫面用哪一條規則"></select><span id="upper-status" aria-live="off"></span></p>
+                    <canvas id="upper-canvas" role="img" aria-label="照上面選的規則玩這一關的畫面。"></canvas>
+                </div>
+                <div class="lane">
+                    <p><i class="key frames"></i><b id="lower-rule"></b><span id="lower-status" aria-live="off"></span></p>
+                    <canvas id="lower-canvas" role="img" aria-label="照「看剩幾幀」的規則玩同一關的畫面。"></canvas>
+                </div>
+            </div>
+            <footer><span>兩個畫面是同一關，仙人掌出現的位置和時間完全一樣，只有起跳的規則不同。恐龍撞上後，那個畫面會停住。</span><a class="next" href="#thresholds">下一張 ↓</a></footer>
+        </section>
+
+        <section id="thresholds" aria-labelledby="thresholds-question">
+            <div class="top"><span>驗證關卡　/　第 1 到 20 關</span><b>08 / 15</b></div>
+            <h2 id="thresholds-question">門檻設多少？兩條規則各試 40 個</h2>
+            <p>每個門檻都在驗證關卡玩 20 關，平均分最高的那個才拿去測試關卡算成績。<span class="screen-only">把滑鼠移到圖上可以看每個門檻的成績。</span></p>
+            <div class="charts">
+                <figure class="chart" id="chart-distance">
+                    <figcaption><i class="key distance"></i>看距離：不到幾像素就跳？</figcaption>
+                </figure>
+                <figure class="chart" id="chart-frames">
+                    <figcaption><i class="key frames"></i>看剩幾幀：剩不到幾幀就跳？</figcaption>
+                </figure>
+            </div>
+            <details class="table-view">
+                <summary>用表格看 80 個門檻的成績</summary>
+                <div class="tables">
+                    <table><thead><tr><th scope="col">不到幾像素就跳</th><th scope="col">平均分</th><th scope="col">過關</th></tr></thead><tbody id="table-distance"></tbody></table>
+                    <table><thead><tr><th scope="col">剩不到幾幀就跳</th><th scope="col">平均分</th><th scope="col">過關</th></tr></thead><tbody id="table-frames"></tbody></table>
+                </div>
+            </details>
+            <p class="takeaway" id="thresholds-takeaway"></p>
+            <footer><span>好幾個門檻並列最高時，取中間那個。兩條規則試的門檻一樣多，調整的機會才相同。</span><a class="next" href="#design">下一張 ↓</a></footer>
+        </section>
+
+        <section id="design" class="dark" aria-labelledby="design-question">
+            <div class="top"><span>實驗設計　/　只改一個地方</span><b>09 / 15</b></div>
+            <h2 id="design-question">甲和乙只差一格：有沒有先幫牠算好「還剩幾幀」</h2>
             <div class="comparison">
                 <article>
-                    <h3>先量出數字，再教它修正</h3>
-                    <p class="term">多層感知器（Multilayer Perceptron，MLP）</p>
-                    <dl class="features" aria-label="教學示例的四個數值">
+                    <h3>甲：讀 4 個數字</h3>
+                    <p class="term">原版。第 5 格永遠填 0</p>
+                    <dl class="features five" aria-label="甲讀到的五格輸入">
                         <div><dt>距離</dt><dd>120</dd></div>
-                        <div><dt>高度</dt><dd>40</dd></div>
-                        <div><dt>寬度</dt><dd>20</dd></div>
-                        <div><dt>速度</dt><dd id="feature-speed">6</dd></div>
+                        <div><dt>高度</dt><dd>80</dd></div>
+                        <div><dt>寬度</dt><dd>36</dd></div>
+                        <div><dt>速度</dt><dd>6</dd></div>
+                        <div class="blank"><dt>第 5 格</dt><dd>0</dd></div>
                     </dl>
-                    <p>程式先量出距離、高度、寬度和速度，再交給模型決定要不要跳。如果恐龍還在上升就撞到，程式就教模型下次早一點跳。</p>
+                    <p>甲要自己從距離和速度想出「還有多久會撞到」。</p>
                 </article>
                 <article>
-                    <h3>直接看畫面，從得失分學習</h3>
-                    <p class="term">深度 Q 學習（Deep Q-Learning）</p>
-                    <div class="film" aria-label="四張連續畫面示意，障礙物逐漸靠近恐龍。">
-                        <span></span><span></span><span></span><span></span>
-                    </div>
-                    <p>模型一次看最近 4 張灰階畫面，每張縮成 80 × 80 像素。它估計「跳」和「繼續跑」各值幾分，撞到時再用 −100 的獎勵修正估計。</p>
+                    <h3>乙：多讀「還剩幾幀」</h3>
+                    <p class="term">改版。第 5 格填 距離 ÷ 速度</p>
+                    <dl class="features five" aria-label="乙讀到的五格輸入">
+                        <div><dt>距離</dt><dd>120</dd></div>
+                        <div><dt>高度</dt><dd>80</dd></div>
+                        <div><dt>寬度</dt><dd>36</dd></div>
+                        <div><dt>速度</dt><dd>6</dd></div>
+                        <div class="extra"><dt>剩幾幀</dt><dd>20</dd></div>
+                    </dl>
+                    <p>我們先替乙算好 120 ÷ 6 = 20 幀，直接放進第 5 格。</p>
                 </article>
             </div>
-            <footer><span>示例用像素表示距離和大小，用每幀移動的像素數表示速度。訓練時的 −100 不影響遊戲成績。</span><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=2">報告 §4 ↗</a></footer>
+            <footer><span>兩組的網路大小、練習的關卡、練習的幀數、其他設定都相同。甲的第 5 格填 0，是為了讓兩個網路一樣大。</span><a class="next" href="#learning">下一張 ↓</a></footer>
         </section>
 
-        <section id="scores" aria-labelledby="results-question">
-            <div class="top"><span>逐漸加速　/　20 局平均分</span><b>06 / 06</b></div>
-            <h2 id="results-question">看畫面的模型比熟練玩家<wbr /><span>平均多拿 <em>306</em> 分</span></h2>
-            <p>深度 Q 學習（Deep Q-Learning）模型平均拿到 1,216 分，熟練玩家拿到 910 分。這些成績來自 Stanford 的遊戲版本。</p>
-            <figure aria-label="五組在加速模式的二十局平均分">
-                <div class="winner"><span>模型直接看畫面</span><meter min="0" max="1216" value="1216"></meter><b>1,216</b></div>
-                <div class="human"><span>熟練玩家操作</span><meter min="0" max="1216" value="910"></meter><b>910</b></div>
-                <div><span>模型讀取數字</span><meter min="0" max="1216" value="469"></meter><b>469</b></div>
-                <div><span>不到 200 像素就跳</span><meter min="0" max="1216" value="196"></meter><b>196</b></div>
-                <div><span>恐龍一落地就跳</span><meter min="0" max="1216" value="41"></meter><b>41</b></div>
+        <section id="learning" aria-labelledby="learning-question">
+            <div class="top"><span>深度 Q 學習　/　Deep Q-Learning</span><b>10 / 15</b></div>
+            <h2 id="learning-question">沒有人教牠什麼時候跳，牠只知道撞上會扣分</h2>
+            <ol class="loop">
+                <li><b>看</b><span>恐龍在地面時，讀進 5 個數字。</span></li>
+                <li><b>估</b><span>網路算出「跳」和「繼續跑」各值幾分。</span></li>
+                <li><b>做</b><span>選分數高的。偶爾亂選一次，才會試到沒試過的時機。</span></li>
+                <li><b>記</b><span>把這一步存起來：看到什麼、做了什麼、有沒有撞上。</span></li>
+                <li><b>學</b><span>從存下來的經驗抽 64 筆，把估的分數往實際結果修正。</span></li>
+            </ol>
+            <p class="takeaway">撞上扣 1 分，其他時候都是 0 分。牠要自己從這個分數推出：太早跳會落在仙人掌上，太晚跳會直接撞上。</p>
+            <footer><span>網路有兩層，每層 32 顆 ReLU。最多記住最近 5 萬筆經驗。一次訓練玩 40 萬幀，每玩 1 萬幀在驗證關卡考一次。</span><a class="next" href="#faster">下一張 ↓</a></footer>
+        </section>
+
+        <section id="faster" aria-labelledby="faster-question">
+            <div class="top"><span>驗證關卡　/　每組訓練 20 次</span><b>11 / 15</b></div>
+            <h2 id="faster-question"></h2>
+            <p id="faster-lead"></p>
+            <div class="split">
+                <figure class="chart wide" id="chart-faster">
+                    <figcaption><span class="legend"><i class="key distance"></i>甲：讀 4 個數字</span><span class="legend"><i class="key frames"></i>乙：多讀剩幾幀</span></figcaption>
+                </figure>
+                <dl class="stats" id="faster-stats"></dl>
+            </div>
+            <details class="table-view">
+                <summary>用表格看每一次訓練玩了幾幀才學會</summary>
+                <table><thead><tr><th scope="col">第幾次訓練</th><th scope="col">甲玩幾幀學會</th><th scope="col">乙玩幾幀學會</th><th scope="col">乙早幾幀</th></tr></thead><tbody id="table-faster"></tbody></table>
+            </details>
+            <footer><span>「學會」是指在驗證關卡 20 關裡第一次過 18 關。同一次訓練的甲和乙用同一個亂數起點、玩同一批關卡。</span><a class="next" href="#unseen">下一張 ↓</a></footer>
+        </section>
+
+        <section id="unseen" aria-labelledby="unseen-question">
+            <div class="top"><span>測試關卡　/　練習時最快只到每幀 12 像素</span><b>12 / 15</b></div>
+            <h2 id="unseen-question"></h2>
+            <p id="unseen-lead"></p>
+            <div class="split">
+                <figure class="chart wide" id="chart-unseen">
+                    <figcaption><span class="legend"><i class="key distance"></i>甲：讀 4 個數字</span><span class="legend"><i class="key frames"></i>乙：多讀剩幾幀</span></figcaption>
+                </figure>
+                <dl class="stats" id="unseen-stats"></dl>
+            </div>
+            <details class="table-view">
+                <summary>用表格看訓練出來的模型在沒看過的速度下過幾關</summary>
+                <table><thead><tr><th scope="col">考試結果</th><th scope="col">甲有幾次</th><th scope="col">乙有幾次</th></tr></thead><tbody id="table-unseen"></tbody></table>
+            </details>
+            <footer><span id="unseen-note"></span><a class="next" href="#settings">下一張 ↓</a></footer>
+        </section>
+
+        <section id="settings" aria-labelledby="settings-question">
+            <div class="top"><span>換設定再做一次　/　每格訓練 20 次</span><b>13 / 15</b></div>
+            <h2 id="settings-question"></h2>
+            <p id="settings-lead"></p>
+            <figure class="chart" id="chart-settings">
+                <figcaption><span class="legend"><i class="key distance"></i>甲：讀 4 個數字</span><span class="legend"><i class="key frames"></i>乙：多讀剩幾幀</span></figcaption>
             </figure>
-            <p class="takeaway">團隊發現，遊戲加速時，模型還是容易跳錯。我們想試試，先幫模型算好「還有幾幀會撞到」，它會不會更快學會何時跳？</p>
-            <footer>
-                <span>本頁採用報告表 1。讀取數字的模型在海報上列為 232 分，作者未說明差異。</span>
-                <div class="sources"><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=5">報告表 1 ↗</a><a href="https://cs229.stanford.edu/proj2016/poster/KeZhaoWei-AIForChromeOfflineDinosaurGame-poster.pdf">海報 ↗</a><a class="next" href="rules.html">第二章：先比兩條規則 →</a></div>
-            </footer>
+            <details class="table-view">
+                <summary>用表格看每一種設定的數字</summary>
+                <table><thead><tr><th scope="col">設定</th><th scope="col">甲平均玩幾幀學會</th><th scope="col">乙平均玩幾幀學會</th><th scope="col">20 次裡乙比較早</th><th scope="col">甲學會後還穩的比例</th><th scope="col">乙學會後還穩的比例</th></tr></thead><tbody id="table-settings"></tbody></table>
+            </details>
+            <footer><span>「亂選」是指牠有一部分的決定不看分數、隨機選，比例從 10% 降到 1%。「還穩」是指學會以後的每次考試仍過 18 關以上。</span><a class="next" href="#limits">下一張 ↓</a></footer>
+        </section>
+
+        <section id="limits" aria-labelledby="limits-question">
+            <div class="top"><span>限制</span><b>14 / 15</b></div>
+            <h2 id="limits-question">這個結果，哪些地方還不能說太滿？</h2>
+            <ul class="points" id="limits-list"></ul>
+            <footer><span>這些都是之後可以再補實驗的方向。</span><a class="next" href="#conclusion">下一張 ↓</a></footer>
+        </section>
+
+        <section id="conclusion" aria-labelledby="conclusion-question">
+            <div class="top"><span>結論</span><b>15 / 15</b></div>
+            <h2 id="conclusion-question"></h2>
+            <ul class="points" id="conclusion-list"></ul>
+            <footer><span>遊戲、訓練程式和所有數字都可以重跑一次得到相同結果。</span><a class="next" href="#questions">下一張 ↓</a></footer>
+        </section>
+
+        <section id="questions" class="dark" aria-labelledby="questions-title">
+            <div class="top"><span>人工智慧在資通訊技術應用實務　·　期末書面報告</span></div>
+            <div class="closing">
+                <h1 id="questions-title">Q <span>&amp;</span> A</h1>
+                <p>敬請指教</p>
+                <p class="term">先幫模型算好「還剩幾幀」，牠學跳會更快嗎？</p>
+                <dl class="people">
+                    <div data-presenter="advisor" hidden><dt>指導教授</dt><dd></dd></div>
+                    <div data-presenter="name"><dt>研究生</dt><dd>—</dd></div>
+                    <div data-presenter="student_id"><dt>學號</dt><dd>—</dd></div>
+                </dl>
+            </div>
         </section>
     </main>
 </body>

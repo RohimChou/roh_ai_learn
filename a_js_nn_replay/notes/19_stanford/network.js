@@ -234,9 +234,8 @@ for (const [label, key] of [["20 關全過", "all"], ["過了 1 到 19 關", "so
     row.append(make("td", label), make("td", unseen.plain[key] + " 次"), make("td", unseen.frames[key] + " 次"));
     element("table-unseen").append(row);
 }
-element("unseen-note").textContent = "先用 " + pilot.plain.count + " 個亂數起點試跑（甲平均 " + levels(pilot.plain.unseen) + " 關、乙 "
-    + levels(pilot.frames.unseen) + " 關），差距不夠明確，所以換 " + unseen.plain.count + " 個沒用過的亂數起點再做一次。圖上是後面這 "
-    + unseen.plain.count + " 次。每次考 20 關。";
+element("unseen-note").textContent = "圖上是 " + unseen.plain.count + " 個亂數起點的結果。之前先用 " + pilot.plain.count
+    + " 個試跑（甲 " + levels(pilot.plain.unseen) + " 關、乙 " + levels(pilot.frames.unseen) + " 關），差距不夠明確，才換一批新的重做。";
 
 // ---------- 第 5 張：換別的設定 ----------
 
