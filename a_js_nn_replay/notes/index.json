@@ -90,6 +90,12 @@
         "summary": "距離是連續的數字時，Q 表要先把距離切成幾段。切太粗分不開該跳和不該跳的距離，切太細要練很久。"
     },
     {
+        "file": "19_stanford/index.html",
+        "lesson": "19",
+        "title": "第一章｜Stanford 怎麼讓恐龍學會跳？",
+        "summary": "用四張投影片看 Stanford 團隊怎麼訓練恐龍。你可以調快仙人掌靠近的速度，再比較兩種模型和玩家的成績。"
+    },
+    {
         "file": "19_chrome_dino.html",
         "lesson": "19",
         "title": "我們怎麼跟 Stanford 比成績？",

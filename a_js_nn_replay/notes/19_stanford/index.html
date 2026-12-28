@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>第一章 · Stanford 怎麼讓恐龍學會跳？</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="slides.css" />
+    <script src="slides.js" defer></script>
+</head>
+<body>
+    <header>
+        <nav aria-label="第一章投影片">
+            <a class="brand" href="#project">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#144f43"/><path d="M6 22h5v-6h5v-6h5" fill="none" stroke="#fffcec" stroke-width="3"/><circle cx="24" cy="20" r="3" fill="#ffb251"/></svg>
+                恐龍實驗室
+            </a>
+            <span class="chapter">第一章 · Stanford 專題</span>
+            <div class="tabs">
+                <a href="#project" aria-current="step">題目</a>
+                <a href="#speed">難點</a>
+                <a href="#methods">方法</a>
+                <a href="#scores">成績</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="project" aria-labelledby="question">
+            <div class="top"><span>Stanford University　·　2016</span><b>01 / 04</b></div>
+            <div class="cover">
+                <div>
+                    <p class="course">CS221 × CS229　聯合專題</p>
+                    <h1 id="question">只看遊戲畫面，<br />模型能<span>贏過人</span>嗎？</h1>
+                    <p>Stanford 的三位同學用 Pygame 做了一版 Chrome 恐龍。他們讓模型反覆試跳，再找曾拿過 1,000 分的玩家來比賽。</p>
+                    <p>恐龍會自動往前跑，撞到障礙物就出局。<br /><strong>模型該讓牠現在跳，還是再跑一步？</strong></p>
+                </div>
+                <img src="desert.svg" alt="一隻正往右跑的小恐龍即將遇到仙人掌，虛線示意牠可以跳過去的路徑。" />
+            </div>
+            <footer>
+                <div><cite lang="en">AI for Chrome Offline Dinosaur Game</cite><br />Junjie Ke · Yiwei Zhao · Honghao Wei</div>
+                <a class="next" href="#speed">往下看難點 ↓</a>
+            </footer>
+        </section>
+
+        <section id="speed" aria-labelledby="speed-question">
+            <div class="top"><span>起跳時機　/　教學示例</span><b>02 / 04</b></div>
+            <h2 id="speed-question">同樣剩 120 像素，還能等多久？</h2>
+            <p>遊戲每更新一次畫面，就過了一幀（frame）。試著把速度調快，看看仙人掌還要幾幀才會碰到地上的恐龍。</p>
+            <div class="experiment">
+                <div class="controls">
+                    <fieldset>
+                        <legend>仙人掌每幀靠近多少像素（pixels）？</legend>
+                        <label><input type="radio" name="speed" value="6" checked /><span>6 像素</span></label>
+                        <label><input type="radio" name="speed" value="12" /><span>12 像素</span></label>
+                    </fieldset>
+                    <p class="equation" aria-live="polite">120 ÷ <span id="velocity">6</span> = <strong id="frames">20</strong> 幀</p>
+                </div>
+                <div class="timeline">
+                    <div class="measure"><span>兩者相距 120 像素</span></div>
+                    <div id="ticks" aria-hidden="true"></div>
+                    <div class="ends"><span>恐龍站在這裡</span><span>仙人掌往左靠近</span></div>
+                    <p>每一格代表仙人掌在一幀內移動的距離。</p>
+                </div>
+            </div>
+            <p class="takeaway">速度加倍，碰到仙人掌前只剩一半時間。恐龍起跳後還要花時間升高，所以得在碰到之前就跳。</p>
+            <footer><span>這裡假設速度暫時不變。原遊戲會逐漸加速。</span><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=4">報告 §5.3 ↗</a></footer>
+        </section>
+
+        <section id="methods" aria-labelledby="methods-question">
+            <div class="top"><span>模型怎麼學習</span><b>03 / 04</b></div>
+            <h2 id="methods-question">看到同一棵仙人掌，兩個模型怎麼學？</h2>
+            <div class="comparison">
+                <article>
+                    <h3>先量出數字，再教它修正</h3>
+                    <p class="term">多層感知器（Multilayer Perceptron，MLP）</p>
+                    <dl class="features" aria-label="教學示例的四個數值">
+                        <div><dt>距離</dt><dd>120</dd></div>
+                        <div><dt>高度</dt><dd>40</dd></div>
+                        <div><dt>寬度</dt><dd>20</dd></div>
+                        <div><dt>速度</dt><dd id="feature-speed">6</dd></div>
+                    </dl>
+                    <p>程式先量出距離、高度、寬度和速度，再交給模型決定要不要跳。如果恐龍還在上升就撞到，程式就教模型下次早一點跳。</p>
+                </article>
+                <article>
+                    <h3>直接看畫面，從得失分學習</h3>
+                    <p class="term">深度 Q 學習（Deep Q-Learning）</p>
+                    <div class="film" aria-label="四張連續畫面示意，障礙物逐漸靠近恐龍。">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                    <p>模型一次看最近 4 張灰階畫面，每張縮成 80 × 80 像素。它估計「跳」和「繼續跑」各值幾分，撞到時再用 −100 的獎勵修正估計。</p>
+                </article>
+            </div>
+            <footer><span>示例用像素表示距離和大小，用每幀移動的像素數表示速度。訓練時的 −100 不影響遊戲成績。</span><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=2">報告 §4 ↗</a></footer>
+        </section>
+
+        <section id="scores" aria-labelledby="results-question">
+            <div class="top"><span>逐漸加速　/　20 局平均分</span><b>04 / 04</b></div>
+            <h2 id="results-question">看畫面的模型比熟練玩家<wbr /><span>平均多拿 <em>306</em> 分</span></h2>
+            <p>深度 Q 學習（Deep Q-Learning）模型平均拿到 1,216 分，熟練玩家拿到 910 分。這些成績來自 Stanford 的遊戲版本。</p>
+            <figure aria-label="五組在加速模式的二十局平均分">
+                <div class="winner"><span>模型直接看畫面</span><meter min="0" max="1216" value="1216"></meter><b>1,216</b></div>
+                <div class="human"><span>熟練玩家操作</span><meter min="0" max="1216" value="910"></meter><b>910</b></div>
+                <div><span>模型讀取數字</span><meter min="0" max="1216" value="469"></meter><b>469</b></div>
+                <div><span>距離夠近就跳</span><meter min="0" max="1216" value="196"></meter><b>196</b></div>
+                <div><span>恐龍一落地就跳</span><meter min="0" max="1216" value="41"></meter><b>41</b></div>
+            </figure>
+            <p class="takeaway">團隊發現，遊戲加速時，模型還是容易跳錯。我們想試試，先幫模型算好「還有幾幀會撞到」，它會不會更快學會何時跳？</p>
+            <footer>
+                <span>本頁採用報告表 1。讀取數字的模型在海報上列為 232 分，作者未說明差異。</span>
+                <div class="sources"><a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf#page=5">報告表 1 ↗</a><a href="https://cs229.stanford.edu/proj2016/poster/KeZhaoWei-AIForChromeOfflineDinosaurGame-poster.pdf">海報 ↗</a></div>
+            </footer>
+        </section>
+    </main>
+</body>
+</html>
