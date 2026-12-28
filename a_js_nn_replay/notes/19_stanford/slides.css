@@ -70,10 +70,10 @@ h3 { font-size: clamp(22px, 2vw, 28px); }
 /* 試玩：上面一排數字，下面是遊戲畫面 */
 kbd { font: inherit; font-weight: 650; margin: 0 .2em; padding: .05em .45em; background: var(--paper); border: 1px solid #b9cdc0; border-bottom-width: 3px; border-radius: 6px; }
 .arcade { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: .7em; background: #f0f4ea; padding: .9em 1.1em 1.1em; border-radius: 14px; }
-.readout { display: flex; flex-wrap: wrap; gap: .2em 1.1em; font-size: .76em; }
-.readout div { display: flex; align-items: baseline; gap: .5em; }
-.readout dt { font-size: 1em; }
-.readout dd { font-size: 1.4em; min-width: 2.6ch; }
+/* 名稱在上、數字在下。每一欄的寬度由名稱決定，數字變長（例如速度從 9.9 變 10.0）也不會把後面的欄位擠到下一排 */
+.readout { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: .4em 1em; font-size: .76em; }
+.readout dt { font-size: 1em; white-space: nowrap; }
+.readout dd { font-size: 1.5em; line-height: 1.15; }
 .stage { position: relative; cursor: pointer; user-select: none; }
 .stage canvas { display: block; width: 100%; aspect-ratio: 800 / 220; border-radius: 10px; box-shadow: 0 0 0 1px #183c3220; touch-action: manipulation; }
 #game-message { position: absolute; inset: 16% 0 auto; text-align: center; font-size: .9em; font-weight: 700; pointer-events: none; }
@@ -163,6 +163,7 @@ meter::-moz-meter-bar { background: var(--bar); border-radius: 3px; }
     .cover img { width: min(85%, 305px); margin: -10px auto; }
     .cover p { max-width: none; }
     .experiment { padding: 18px 14px; gap: 28px; }
+    .readout { grid-template-columns: repeat(3, auto); }
     .features, .film { margin: 12px 0; }
     .features div, .film span { height: 65px; }
     article { padding: 0; }
