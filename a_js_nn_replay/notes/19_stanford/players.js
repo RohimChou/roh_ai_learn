@@ -13,30 +13,30 @@ export function wantsJump(game, policy, value) {
     return nearest.distance / game.speed < value;
 }
 
-/** 規則的名字。例：「不到 130 像素就跳」 */
+/** 規則的名字。例：「距離小於 130 像素時起跳」 */
 export function ruleName(policy, value) {
-    if (policy === "always") return "一落地就跳";
-    if (policy === "distance") return "不到 " + value + " 像素就跳";
-    return "剩不到 " + value + " 幀就跳";
+    if (policy === "always") return "落地後立即起跳";
+    if (policy === "distance") return "距離小於 " + value + " 像素時起跳";
+    return "剩餘時間小於 " + value + " 幀時起跳";
 }
 
 /** 用一句話說明這條規則在目前這一幀看到什麼、決定做什麼 */
 export function explain(game, policy, value) {
-    if (game.cleared) return "過關，拿到 " + score(game) + " 分";
+    if (game.cleared) return "過關，得 " + score(game) + " 分";
     if (game.over) {
-        return "第 " + game.frame + " 幀撞到" + nearestCactus(game).name + "仙人掌，拿到 " + score(game) + " 分";
+        return "第 " + game.frame + " 幀撞上" + nearestCactus(game).name + "仙人掌，得 " + score(game) + " 分";
     }
-    if (game.inAir) return "恐龍在空中，要等落地才能再跳";
-    if (policy === "always") return "恐龍在地面上 → 跳";
+    if (game.inAir) return "恐龍在空中，須落地才能再次起跳";
+    if (policy === "always") return "恐龍在地面 → 起跳";
     const nearest = nearestCactus(game);
-    if (nearest === null) return "前面沒有仙人掌 → 繼續跑";
+    if (nearest === null) return "前方沒有仙人掌 → 繼續跑";
     const jump = wantsJump(game, policy, value);
-    const action = jump ? " → 跳" : " → 繼續跑";
+    const action = jump ? " → 起跳" : " → 繼續跑";
     if (policy === "distance") {
-        return "離仙人掌 " + nearest.distance.toFixed(1) + " 像素，"
-            + (jump ? "小於" : "還沒小於") + " " + value + " 像素" + action;
+        return "與仙人掌相距 " + nearest.distance.toFixed(1) + " 像素，"
+            + (jump ? "小於" : "尚未小於") + " " + value + " 像素" + action;
     }
     return nearest.distance.toFixed(1) + " 像素 ÷ 每幀 " + game.speed.toFixed(2) + " 像素 = "
         + (nearest.distance / game.speed).toFixed(1) + " 幀，"
-        + (jump ? "小於" : "還沒小於") + " " + value + " 幀" + action;
+        + (jump ? "小於" : "尚未小於") + " " + value + " 幀" + action;
 }

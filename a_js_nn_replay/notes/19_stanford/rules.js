@@ -157,6 +157,8 @@ if (forPdf) {
     }
     seekTo(lanes[0].player.test.end_frames[levelIndex]);
     for (const lane of lanes) freeze(lane.canvas);
+    // 紙本選不了規則，下拉選單換成規則的名字
+    controls.upperRule.replaceWith(make("b", nameOf(lanes[0].player)));
 } else {
     show();
     requestAnimationFrame(tick);
@@ -165,10 +167,10 @@ if (forPdf) {
 // ---------- 成績 ----------
 
 const sources = {
-    always: "不用門檻",
-    stanford: "直接沿用 Stanford 報告的 200 像素",
-    distance: "在驗證關卡從 40 個門檻挑出來",
-    frames: "在驗證關卡從 40 個門檻挑出來",
+    always: "沒有門檻值",
+    stanford: "沿用 Stanford 報告的 200 像素",
+    distance: "在驗證關卡從 40 個候選值選出",
+    frames: "在驗證關卡從 40 個候選值選出",
 };
 for (const player of data.players) {
     const row = make("tr");
@@ -181,21 +183,21 @@ for (const player of data.players) {
     element("scores-body").append(row);
 }
 
-/** 這條規則最常撞到哪一種仙人掌。例：「20 關都撞到巨大的仙人掌」 */
+/** 這條規則最常撞上哪一種仙人掌。例：「20 關都撞上巨大的仙人掌」 */
 function commonHit(player) {
     const counts = {};
     for (const hit of player.test.hits) {
         if (hit !== null) counts[hit] = (counts[hit] ?? 0) + 1;
     }
     const [name, count] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-    return count === levelCount ? levelCount + " 關都撞到" + name + "仙人掌" : "最常撞到" + name + "仙人掌（" + count + " 關）";
+    return count === levelCount ? levelCount + " 關都撞上" + name + "仙人掌" : "最常撞上" + name + "仙人掌（" + count + " 關）";
 }
 
 const { distance, frames } = players;
-element("scores-lead").textContent = "「" + nameOf(frames) + "」" + levelCount + " 關過了 " + frames.test.cleared
-    + " 關。「" + nameOf(distance) + "」是看距離的規則裡最好的，" + levelCount + " 關過了 " + distance.test.cleared + " 關。";
-element("scores-takeaway").textContent = "這兩條規則都只有一個門檻，差別只在程式看的是距離還是時間。平均分從 "
-    + number(distance.test.average) + " 分變成 " + number(frames.test.average) + " 分。看距離的規則 "
+element("scores-lead").textContent = "「" + nameOf(frames) + "」在 " + levelCount + " 關中過關 " + frames.test.cleared
+    + " 關。「" + nameOf(distance) + "」是依距離判斷的規則中成績最好的，在 " + levelCount + " 關中過關 " + distance.test.cleared + " 關。";
+element("scores-takeaway").textContent = "這兩種規則都只有一個門檻值，差別只在判斷依據是距離還是時間。平均分數由 "
+    + number(distance.test.average) + " 分提高到 " + number(frames.test.average) + " 分。依距離判斷的規則 "
     + commonHit(distance) + "。";
 
 // ---------- 門檻 ----------
@@ -219,25 +221,25 @@ function drawChart(figure, rows, chosen, unit, tableBody) {
     const chosenRow = rows.find((row) => row.value === chosen);
 
     const chart = svg("svg", { viewBox: "0 0 " + width + " " + height, tabindex: 0, role: "img" });
-    chart.setAttribute("aria-label", "折線圖：" + rows.length + " 個門檻在驗證關卡的平均分。平均分最高的門檻是 "
-        + chosen + " " + unit + "，平均 " + number(chosenRow.average) + " 分。用左右方向鍵可以逐個門檻看。");
+    chart.setAttribute("aria-label", "折線圖：" + rows.length + " 個候選值在驗證關卡的平均分數。平均分數最高的門檻值是 "
+        + chosen + " " + unit + "，平均 " + number(chosenRow.average) + " 分。用左右方向鍵可以逐個候選值檢視。");
 
     // 格線和縱軸刻度
     for (const value of [0, 500, 1000, 1500]) {
         chart.append(svg("line", { x1: left, x2: width - right, y1: y(value), y2: y(value), class: "grid" }));
         chart.append(svg("text", { x: left - 8, y: y(value) + 4, "text-anchor": "end", class: "tick" }, number(value)));
     }
-    chart.append(svg("text", { x: left - 8, y: top - 7, "text-anchor": "end", class: "tick" }, "平均分"));
+    chart.append(svg("text", { x: left - 8, y: top - 7, "text-anchor": "end", class: "tick" }, "平均分數"));
     // 橫軸刻度：每 10 個門檻標一個
     for (const row of rows.filter((_, index) => index % 10 === 9)) {
         chart.append(svg("text", { x: x(row.value), y: height - bottom + 18, "text-anchor": "middle", class: "tick" }, row.value));
     }
-    chart.append(svg("text", { x: left + plotWidth / 2, y: height - 4, "text-anchor": "middle", class: "tick" }, "門檻（" + unit + "）"));
+    chart.append(svg("text", { x: left + plotWidth / 2, y: height - 4, "text-anchor": "middle", class: "tick" }, "門檻值（" + unit + "）"));
 
     // 參考線：過關的分數
     chart.append(svg("line", { x1: left, x2: width - right, y1: y(data.clear_score), y2: y(data.clear_score), class: "reference" }));
     chart.append(svg("text", { x: width - right, y: y(data.clear_score) - 6, "text-anchor": "end", class: "tick" },
-        "20 關都過關：" + number(data.clear_score) + " 分"));
+        "20 關全數過關：" + number(data.clear_score) + " 分"));
 
     chart.append(svg("path", { d: rows.map((row, index) => (index ? "L" : "M") + x(row.value) + " " + y(row.average)).join(""), class: "series" }));
 
@@ -245,7 +247,8 @@ function drawChart(figure, rows, chosen, unit, tableBody) {
     chart.append(svg("circle", { cx: x(chosen), cy: y(chosenRow.average), r: 5, class: "marker" }));
     const high = chosenRow.average > yMax * 0.6;
     chart.append(svg("text", { x: x(chosen) + (high ? -9 : 9), y: y(chosenRow.average) - 10, "text-anchor": high ? "end" : "start", class: "label" },
-        "挑中 " + chosen + " " + unit + "：平均 " + number(chosenRow.average) + " 分"));
+        // 選定的點在最上面時只標門檻值，分數看旁邊的虛線，免得和縱軸的「平均分數」擠在一起
+        "選定 " + chosen + " " + unit + (high ? "" : "：平均 " + number(chosenRow.average) + " 分")));
 
     // 滑鼠或方向鍵指到哪個門檻，就顯示那個門檻的成績
     const hairline = svg("line", { y1: top, y2: top + plotHeight, class: "hairline" });
@@ -265,7 +268,7 @@ function drawChart(figure, rows, chosen, unit, tableBody) {
         dot.setAttribute("cy", y(row.average));
         hover.setAttribute("visibility", "visible");
         tooltip.replaceChildren(make("strong", "平均 " + number(row.average) + " 分"),
-            make("span", "門檻 " + row.value + " " + unit), make("span", "20 關過了 " + row.cleared + " 關"));
+            make("span", "門檻值 " + row.value + " " + unit), make("span", "20 關中過關 " + row.cleared + " 關"));
         tooltip.hidden = false;
         // 說明框跟著指到的位置移動，靠右邊時改放在左側，才不會超出圖
         const ratio = x(row.value) / width;
@@ -312,9 +315,9 @@ const distanceRange = allClear(data.tuning.distance);
 const distanceBest = data.tuning.distance.find((row) => row.value === distance.value);
 const mostCleared = Math.max(...data.tuning.distance.map((row) => row.cleared));
 element("thresholds-takeaway").textContent
-    = (framesRange === null ? "看剩幾幀的規則沒有一個門檻能 20 關全過。"
-        : "看剩幾幀的規則，門檻設在 " + framesRange[0] + " 到 " + framesRange[1] + " 幀都能 20 關全過，取中間的 " + frames.value + " 幀。")
-    + (distanceRange === null ? "看距離的規則試了 " + data.tuning.distance.length + " 個門檻，"
-        + (mostCleared === 0 ? "沒有一個門檻過得了任何一關" : "最多只過 " + mostCleared + " 關")
-        + "，平均分最高的是 " + distance.value + " 像素，平均 " + number(distanceBest.average) + " 分。"
-        : "看距離的規則，門檻設在 " + distanceRange[0] + " 到 " + distanceRange[1] + " 像素都能 20 關全過。");
+    = (framesRange === null ? "依剩餘時間判斷的規則，沒有任何候選值能 20 關全數過關。"
+        : "依剩餘時間判斷的規則，門檻值在 " + framesRange[0] + " 至 " + framesRange[1] + " 幀之間都能 20 關全數過關，取中間值 " + frames.value + " 幀。")
+    + (distanceRange === null ? "依距離判斷的規則測試了 " + data.tuning.distance.length + " 個候選值，"
+        + (mostCleared === 0 ? "沒有任何候選值能通過任何一關" : "最多只通過 " + mostCleared + " 關")
+        + "；平均分數最高的是 " + distance.value + " 像素，平均 " + number(distanceBest.average) + " 分。"
+        : "依距離判斷的規則，門檻值在 " + distanceRange[0] + " 至 " + distanceRange[1] + " 像素之間都能 20 關全數過關。");

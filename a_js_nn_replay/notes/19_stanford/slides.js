@@ -1,24 +1,18 @@
 const tabs = Array.from(document.querySelectorAll(".tabs a"));
 const firstSlides = tabs.map((tab) => document.querySelector(tab.hash));   // 每個分頁連到那一段的第一張投影片
-const speeds = document.querySelectorAll('input[name="speed"]');
+const DISTANCE = 120;   // 示例裡恐龍和仙人掌相距 120 像素
+const SLOW_SPEED = 6;   // 示例的慢速：仙人掌每幀靠近 6 像素
 
-function showSpeed() {
-    const speed = Number(document.querySelector('input[name="speed"]:checked').value);
-    const distance = 120;
-    const frames = distance / speed;
-    document.getElementById("velocity").textContent = speed;
-    document.getElementById("frames").textContent = frames;
-    document.getElementById("ticks").replaceChildren(
-        ...Array.from({ length: frames }, () => document.createElement("i"))
-    );
+// 第 2 張的四張連續畫面：最後一張的間距固定為 120 像素，往前每一張多 6 像素
+const pictures = document.querySelectorAll(".film span");
+pictures.forEach((picture, index) => {
+    const gap = DISTANCE + (pictures.length - 1 - index) * SLOW_SPEED;
+    picture.style.setProperty("--position", (29 + gap / 280 * 100) + "%");
+});
 
-    // 跟上一張用同一次接近。最後一幀的間距固定為 120 像素，向前推回三幀。
-    document.getElementById("feature-speed").textContent = speed;
-    const pictures = document.querySelectorAll(".film span");
-    pictures.forEach((picture, index) => {
-        const gap = distance + (pictures.length - 1 - index) * speed;
-        picture.style.setProperty("--position", (29 + gap / 280 * 100) + "%");
-    });
+// 第 3 張：慢速和快速各畫一排格子，一格代表一幀。例：120 ÷ 6 = 20 格，120 ÷ 12 = 10 格
+for (const ticks of document.querySelectorAll(".ticks")) {
+    ticks.replaceChildren(...Array.from({ length: Number(ticks.dataset.frames) }, () => document.createElement("i")));
 }
 
 // 使用原生錨點，捲動時只更新提示，讓讀者也能停在兩張投影片之間。
@@ -32,11 +26,8 @@ function markCurrent() {
     });
 }
 
-for (const input of speeds) input.addEventListener("change", showSpeed);
 window.addEventListener("scroll", markCurrent, { passive: true });
 window.addEventListener("resize", markCurrent);
-window.addEventListener("pageshow", showSpeed);
-showSpeed();
 markCurrent();
 
 // 報告人的姓名和學號放在 presenter.json，這個檔不進版本控制。沒有這個檔時，封面和結尾顯示破折號

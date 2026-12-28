@@ -89,10 +89,10 @@ function showMessage() {
     if (phase === "ready") text = "按空白鍵或點一下畫面，開始第 " + game.level + " 局";
     if (phase === "paused") text = "暫停中，按空白鍵繼續";
     if (phase === "over" && game.cleared) {
-        text = "過關！撐滿 " + CLEAR_SECONDS + " 秒，拿到 " + score(game) + " 分。按空白鍵再玩一局";
+        text = "過關：持續 " + CLEAR_SECONDS + " 秒沒有撞上仙人掌，得 " + score(game) + " 分。按空白鍵再玩一局";
     } else if (phase === "over") {
         const hit = nearestCactus(game);
-        text = "撞到" + hit.name + "仙人掌，這一局拿到 " + score(game) + " 分。按空白鍵再玩一局";
+        text = "撞上" + hit.name + "仙人掌，本局得 " + score(game) + " 分。按空白鍵再玩一局";
     }
     message.replaceChildren();
     if (text !== "") {
