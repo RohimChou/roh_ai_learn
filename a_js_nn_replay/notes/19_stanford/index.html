@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>先幫模型算好「還剩幾幀」，牠學跳會更快嗎？</title>
+    <title>碰撞剩餘時間特徵對深度 Q 學習的影響：以自製橫向跳躍遊戲為例</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="slides.css" />
     <script src="slides.js" defer></script>
@@ -32,9 +32,9 @@
             <div class="top"><span>國立臺北科技大學　·　人工智慧在資通訊技術應用實務　·　期末書面報告</span></div>
             <div class="cover">
                 <div>
-                    <p class="course" lang="en">Time-to-Collision as an Input Feature for Deep Q-Learning in a Runner Game</p>
-                    <h1 id="title">先幫模型算好<span>「還剩幾幀」</span>，<br />牠學跳會更快嗎？</h1>
-                    <p>碰撞剩餘時間特徵對深度 Q 學習的影響：以自製跑酷遊戲為例</p>
+                    <p class="course" lang="en">Time-to-Collision as an Input Feature for Deep Q-Learning in a Side-Scrolling Jumping Game</p>
+                    <h1 id="title"><span>碰撞剩餘時間</span>特徵<br />對深度 Q 學習的影響</h1>
+                    <p>以自製橫向跳躍遊戲為例</p>
                     <dl class="people">
                         <div data-presenter="advisor" hidden><dt>ADVISOR / 指導教授</dt><dd></dd></div>
                         <div data-presenter="name"><dt>PRESENTER / 研究生</dt><dd>—</dd></div>
@@ -50,7 +50,7 @@
             <div class="top"><span>OUTLINE　/　報告大綱</span></div>
             <h2 id="outline-title">這份報告分三段</h2>
             <ol class="outline">
-                <li><b>背景與遊戲</b><span>Stanford 的專題讓模型玩 Chrome 恐龍，發現速度一變模型就容易跳錯。我們自己寫了一個跑酷遊戲，讓「該在多遠起跳」跟著速度變。</span></li>
+                <li><b>背景與遊戲</b><span>Stanford 的專題讓模型玩 Chrome 恐龍，發現速度一變模型就容易跳錯。我們自己寫了一個橫向跳躍遊戲，讓「該在多遠起跳」跟著速度變。</span></li>
                 <li><b>不用訓練的規則</b><span>先看簡單的規則能跑多遠，當成比較的基準：只看距離的規則過不了關，看「還剩幾幀」的規則 20 關全過。</span></li>
                 <li><b>神經網路的實驗</b><span>讓神經網路自己從得失分學。比較有沒有先幫牠算好「還剩幾幀」，看誰學得快、誰撐得住沒看過的速度。</span></li>
             </ol>
@@ -127,8 +127,8 @@
         </section>
 
         <section id="play" aria-labelledby="play-question">
-            <div class="top"><span>遊戲設計　/　自製的跑酷遊戲</span><b>04 / 15</b></div>
-            <h2 id="play-question">我們自己寫了一個跑酷遊戲來做實驗</h2>
+            <div class="top"><span>遊戲設計　/　自製的橫向跳躍遊戲</span><b>04 / 15</b></div>
+            <h2 id="play-question">我們自己寫了一個橫向跳躍遊戲來做實驗</h2>
             <p>恐龍會自動往前跑，而且愈跑愈快。按<kbd>空白鍵</kbd>讓牠跳，撐滿 90 秒沒撞到仙人掌就過關。</p>
             <div class="arcade">
                 <dl class="readout">
@@ -361,7 +361,7 @@
             <div class="closing">
                 <h1 id="questions-title">Q <span>&amp;</span> A</h1>
                 <p>敬請指教</p>
-                <p class="term">先幫模型算好「還剩幾幀」，牠學跳會更快嗎？</p>
+                <p class="term">碰撞剩餘時間特徵對深度 Q 學習的影響：以自製橫向跳躍遊戲為例</p>
                 <dl class="people">
                     <div data-presenter="advisor" hidden><dt>指導教授</dt><dd></dd></div>
                     <div data-presenter="name"><dt>研究生</dt><dd>—</dd></div>

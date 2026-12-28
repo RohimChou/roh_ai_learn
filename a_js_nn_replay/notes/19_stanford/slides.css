@@ -79,6 +79,9 @@ h3 { font-size: clamp(22px, 2vw, 28px); }
 .outline li span { color: var(--muted); }
 .closing { flex: 1; display: grid; align-content: center; justify-items: center; gap: .5em; text-align: center; }
 .closing h1 { font-size: clamp(64px, 9vw, 120px); line-height: 1.1; }
+/* 封面的題目比較長，字縮小一點，兩行才排得下 */
+#cover h1 { font-size: clamp(31px, 3.9vw, 50px); }
+#cover h1 + p { font-size: 1.25em; font-weight: 650; }
 .closing .people { justify-content: center; text-align: left; }
 
 /* 試玩：上面一排數字，下面是遊戲畫面 */
