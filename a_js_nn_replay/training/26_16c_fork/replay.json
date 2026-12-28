@@ -45,8 +45,8 @@
     "position": 0,
     "direction": "right",
     "reason": "explore",
-    "reward": 0,
-    "score": 0,
+    "reward": 1,
+    "score": 1,
     "following": 1,
     "next_best": 0,
     "before": [
@@ -66,7 +66,7 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
@@ -83,14 +83,14 @@
     "position": 1,
     "direction": "right",
     "reason": "tie",
-    "reward": 0,
-    "score": 0,
+    "reward": 2,
+    "score": 3,
     "following": 2,
     "next_best": 0,
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
@@ -104,11 +104,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -122,17 +122,17 @@
     "direction": "right",
     "reason": "explore",
     "reward": 10,
-    "score": 10,
+    "score": 13,
     "following": null,
     "next_best": null,
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -142,11 +142,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -166,11 +166,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -180,11 +180,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -204,11 +204,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -218,11 +218,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -242,11 +242,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -256,11 +256,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -280,11 +280,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -294,11 +294,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -318,11 +318,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -332,11 +332,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -356,11 +356,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -370,11 +370,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -387,18 +387,18 @@
     "position": 0,
     "direction": "right",
     "reason": "explore",
-    "reward": 0,
-    "score": 0,
+    "reward": 1,
+    "score": 1,
     "following": 1,
-    "next_best": 0,
+    "next_best": 2,
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -408,11 +408,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -425,18 +425,18 @@
     "position": 1,
     "direction": "right",
     "reason": "explore",
-    "reward": 0,
-    "score": 0,
+    "reward": 2,
+    "score": 3,
     "following": 2,
     "next_best": 10,
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -446,11 +446,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -464,17 +464,17 @@
     "direction": "right",
     "reason": "best",
     "reward": 10,
-    "score": 10,
+    "score": 13,
     "following": null,
     "next_best": null,
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -484,11 +484,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -508,11 +508,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -522,11 +522,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -546,11 +546,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -560,11 +560,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -584,11 +584,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -598,11 +598,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -622,11 +622,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -636,11 +636,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -660,11 +660,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -674,11 +674,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -698,11 +698,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -712,11 +712,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -729,18 +729,18 @@
     "position": 0,
     "direction": "right",
     "reason": "explore",
-    "reward": 0,
-    "score": 0,
+    "reward": 1,
+    "score": 1,
     "following": 1,
-    "next_best": 0,
+    "next_best": 2,
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -750,11 +750,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -765,20 +765,20 @@
    {
     "episode": 16,
     "position": 1,
-    "direction": "left",
-    "reason": "tie",
-    "reward": 0,
-    "score": 0,
-    "following": 0,
-    "next_best": 4,
+    "direction": "right",
+    "reason": "best",
+    "reward": 2,
+    "score": 3,
+    "following": 2,
+    "next_best": 10,
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -788,11 +788,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -802,21 +802,21 @@
    },
    {
     "episode": 16,
-    "position": 0,
-    "direction": "up",
+    "position": 2,
+    "direction": "right",
     "reason": "best",
-    "reward": 4,
-    "score": 4,
+    "reward": 10,
+    "score": 13,
     "following": null,
     "next_best": null,
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -826,11 +826,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -850,11 +850,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -864,11 +864,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -888,11 +888,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -902,11 +902,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -926,11 +926,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -940,11 +940,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -964,11 +964,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -978,11 +978,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -1004,11 +1004,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -1018,11 +1018,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0
+      "right": 1
      },
      {
       "left": 0,
-      "right": 0
+      "right": 2
      },
      {
       "left": 0,
@@ -1078,8 +1078,8 @@
     "position": 0,
     "direction": "right",
     "reason": "explore",
-    "reward": 0,
-    "score": 0,
+    "reward": 1,
+    "score": 1,
     "following": 1,
     "next_best": 0,
     "before": [
@@ -1099,7 +1099,7 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
@@ -1116,14 +1116,14 @@
     "position": 1,
     "direction": "right",
     "reason": "tie",
-    "reward": 0,
-    "score": 0,
+    "reward": 2,
+    "score": 3,
     "following": 2,
     "next_best": 0,
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
@@ -1137,11 +1137,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1155,17 +1155,17 @@
     "direction": "right",
     "reason": "explore",
     "reward": 10,
-    "score": 10,
+    "score": 13,
     "following": null,
     "next_best": null,
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1175,11 +1175,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1199,11 +1199,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1213,11 +1213,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1237,11 +1237,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1251,11 +1251,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1275,11 +1275,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1289,11 +1289,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1313,11 +1313,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1327,11 +1327,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1351,11 +1351,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1365,11 +1365,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1389,11 +1389,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1403,11 +1403,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1420,18 +1420,18 @@
     "position": 0,
     "direction": "right",
     "reason": "explore",
-    "reward": 0,
-    "score": 0,
+    "reward": 1,
+    "score": 1,
     "following": 1,
-    "next_best": 0,
+    "next_best": 2.0,
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 1.0
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1441,11 +1441,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1458,18 +1458,18 @@
     "position": 1,
     "direction": "right",
     "reason": "explore",
-    "reward": 0,
-    "score": 0,
+    "reward": 2,
+    "score": 3,
     "following": 2,
     "next_best": 10,
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 0.0
+      "right": 2.0
      },
      {
       "left": 0,
@@ -1479,11 +1479,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1497,17 +1497,17 @@
     "direction": "right",
     "reason": "best",
     "reward": 10,
-    "score": 10,
+    "score": 13,
     "following": null,
     "next_best": null,
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1517,11 +1517,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1541,11 +1541,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1555,11 +1555,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1579,11 +1579,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1593,11 +1593,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1617,11 +1617,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1631,11 +1631,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1655,11 +1655,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1669,11 +1669,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1693,11 +1693,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1707,11 +1707,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1731,11 +1731,11 @@
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1745,11 +1745,11 @@
     "after": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1762,18 +1762,18 @@
     "position": 0,
     "direction": "right",
     "reason": "explore",
-    "reward": 0,
-    "score": 0,
+    "reward": 1,
+    "score": 1,
     "following": 1,
-    "next_best": 9.0,
+    "next_best": 11.0,
     "before": [
      {
       "up": 4,
-      "right": 0.0
+      "right": 2.8
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1783,11 +1783,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1800,18 +1800,18 @@
     "position": 1,
     "direction": "right",
     "reason": "best",
-    "reward": 0,
-    "score": 0,
+    "reward": 2,
+    "score": 3,
     "following": 2,
     "next_best": 10,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1821,11 +1821,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1839,17 +1839,17 @@
     "direction": "right",
     "reason": "best",
     "reward": 10,
-    "score": 10,
+    "score": 13,
     "following": null,
     "next_best": null,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1859,11 +1859,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1876,18 +1876,18 @@
     "position": 0,
     "direction": "right",
     "reason": "best",
-    "reward": 0,
-    "score": 0,
+    "reward": 1,
+    "score": 1,
     "following": 1,
-    "next_best": 9.0,
+    "next_best": 11.0,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1897,11 +1897,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1914,18 +1914,18 @@
     "position": 1,
     "direction": "right",
     "reason": "best",
-    "reward": 0,
-    "score": 0,
+    "reward": 2,
+    "score": 3,
     "following": 2,
     "next_best": 10,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1935,11 +1935,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1953,17 +1953,17 @@
     "direction": "right",
     "reason": "best",
     "reward": 10,
-    "score": 10,
+    "score": 13,
     "following": null,
     "next_best": null,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1973,11 +1973,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -1990,18 +1990,18 @@
     "position": 0,
     "direction": "right",
     "reason": "best",
-    "reward": 0,
-    "score": 0,
+    "reward": 1,
+    "score": 1,
     "following": 1,
-    "next_best": 9.0,
+    "next_best": 11.0,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2011,11 +2011,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2028,18 +2028,18 @@
     "position": 1,
     "direction": "right",
     "reason": "best",
-    "reward": 0,
-    "score": 0,
+    "reward": 2,
+    "score": 3,
     "following": 2,
     "next_best": 10,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2049,11 +2049,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2067,17 +2067,17 @@
     "direction": "right",
     "reason": "best",
     "reward": 10,
-    "score": 10,
+    "score": 13,
     "following": null,
     "next_best": null,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2087,11 +2087,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2104,18 +2104,18 @@
     "position": 0,
     "direction": "right",
     "reason": "best",
-    "reward": 0,
-    "score": 0,
+    "reward": 1,
+    "score": 1,
     "following": 1,
-    "next_best": 9.0,
+    "next_best": 11.0,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2125,11 +2125,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2142,18 +2142,18 @@
     "position": 1,
     "direction": "right",
     "reason": "best",
-    "reward": 0,
-    "score": 0,
+    "reward": 2,
+    "score": 3,
     "following": 2,
     "next_best": 10,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2163,11 +2163,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2181,17 +2181,17 @@
     "direction": "right",
     "reason": "best",
     "reward": 10,
-    "score": 10,
+    "score": 13,
     "following": null,
     "next_best": null,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2201,11 +2201,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2218,18 +2218,18 @@
     "position": 0,
     "direction": "right",
     "reason": "best",
-    "reward": 0,
-    "score": 0,
+    "reward": 1,
+    "score": 1,
     "following": 1,
-    "next_best": 9.0,
+    "next_best": 11.0,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2239,11 +2239,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2256,18 +2256,18 @@
     "position": 1,
     "direction": "right",
     "reason": "best",
-    "reward": 0,
-    "score": 0,
+    "reward": 2,
+    "score": 3,
     "following": 2,
     "next_best": 10,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2277,11 +2277,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2295,17 +2295,17 @@
     "direction": "right",
     "reason": "best",
     "reward": 10,
-    "score": 10,
+    "score": 13,
     "following": null,
     "next_best": null,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2315,11 +2315,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2334,18 +2334,18 @@
     "position": 0,
     "direction": "right",
     "reason": "best",
-    "reward": 0,
-    "score": 0,
+    "reward": 1,
+    "score": 1,
     "following": 1,
-    "next_best": 9.0,
+    "next_best": 11.0,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2355,11 +2355,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2372,18 +2372,18 @@
     "position": 1,
     "direction": "right",
     "reason": "best",
-    "reward": 0,
-    "score": 0,
+    "reward": 2,
+    "score": 3,
     "following": 2,
     "next_best": 10,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2393,11 +2393,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2411,17 +2411,17 @@
     "direction": "right",
     "reason": "best",
     "reward": 10,
-    "score": 10,
+    "score": 13,
     "following": null,
     "next_best": null,
     "before": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,
@@ -2431,11 +2431,11 @@
     "after": [
      {
       "up": 4,
-      "right": 8.1
+      "right": 10.9
      },
      {
       "left": 0,
-      "right": 9.0
+      "right": 11.0
      },
      {
       "left": 0,

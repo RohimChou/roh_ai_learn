@@ -6,10 +6,10 @@ from pathlib import Path
 # 地圖：MOVES[位置][方向] 記著 (下一個位置, 這一步的獎勵)。
 # 位置 0 是起點，1 是第二格，2 是第三格。
 # 下一個位置是 None 代表拿到寶藏，這一局結束。
-# 例：從起點往上走，一步就拿到 4 分的小寶藏。
+# 例：往右三步依序拿 1、2、10 分，往左走拿 0 分。
 MOVES = (
-    {"up": (None, 4), "right": (1, 0)},
-    {"left": (0, 0), "right": (2, 0)},
+    {"up": (None, 4), "right": (1, 1)},
+    {"left": (0, 0), "right": (2, 2)},
     {"left": (1, 0), "right": (None, 10)},
 )
 DISCOUNT = 0.9
@@ -41,7 +41,7 @@ def update_value(old, reward, next_best, discount, step_size):
     target = reward
     if next_best is not None:
         target += discount * next_best
-    # 四捨五入到小數第六位，避免 8.1 變成 8.100000000000001。
+    # 四捨五入到小數第六位，避免 2.8 變成 2.8000000000000003。
     return round(old + step_size * (target - old), 6)
 
 

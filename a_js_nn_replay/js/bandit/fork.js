@@ -79,12 +79,14 @@ function render() {
     get("step").innerHTML = `第 <b>${episode}</b> / ${learning ? episodes : 1} 局　本局已走 <b>${step ? walked(frames, step) : 0}</b> 步`;
     get("score").textContent = step ? frame.score : 0;
     get("progress").style.width = 100 * step / frames.length + "%";
-    const tiles = [["up", "小寶藏・4 分", "💰"], ["", "", ""], ["", "", ""], ["", "", ""],
-        [0, "起點", "·"], [1, "第二格", "·"], [2, "第三格", "·"], ["right", "大寶藏・10 分", "💰"]];
-    get("map").innerHTML = tiles.map(([key, name, icon]) =>
-        `<div class="${name ? key === spot ? "here" : "" : "blank"}"><span>${key === spot ? "🤖" : icon}</span>${name}</div>`
+    // 每格下面的小字寫著機器人怎麼走到這格、這一步拿幾分。
+    const tiles = [["up", "小寶藏", "💰", "往上走到這裡拿 4 分"], ["", "", "", ""], ["", "", "", ""], ["", "", "", ""],
+        [0, "起點", "·", "每局從這裡出發"], [1, "第二格", "·", "往右走到這裡拿 1 分"],
+        [2, "第三格", "·", "往右走到這裡拿 2 分"], ["right", "大寶藏", "💰", "往右走到這裡拿 10 分"]];
+    get("map").innerHTML = tiles.map(([key, name, icon, gain]) =>
+        `<div class="${name ? key === spot ? "here" : "" : "blank"}"><span>${key === spot ? "🤖" : icon}</span>${name}<small>${gain}</small></div>`
     ).join("");
-    get("caption").textContent = !step ? `${model}站在起點。往上走一步拿 4 分，往右要走三步才拿 10 分。`
+    get("caption").textContent = !step ? `${model}站在起點。往上走一步拿 4 分，往右走三步依序拿 1 分、2 分、10 分。`
         : `${model}從${places[position]}${directions[direction]}走${ended ? "，拿到" : "到"}${destination}，這一步實拿 ${reward} 分。` +
             (ended && step < frames.length ? "下一局會從起點出發。" : "");
     get("title").textContent = `${model}的表記著什麼？`;
@@ -114,9 +116,9 @@ function render() {
         : !step ? "按右邊的按鈕可以直接跳到表格改變的那一步。"
         : ended ? `${model}拿到寶藏，這一局結束，沒有下一格可查。${model}把實拿的 ${reward} 分寫進「${cell}」。`
         : `下一格（${destination}）這一列記著${describe(before[following])}，最高是 ${nextBest} 分。` +
-            (method === "immediate" ? "甲把這個分數乘以 0，沒有算進來。"
-                : nextBest === 0 ? "乙把 0 分打九折，還是 0 分。"
-                : `乙把 ${nextBest} 分打九折，寫進「${cell}」。`);
+            (method === "immediate" ? `甲把這個分數乘以 0，只把這一步實拿的 ${reward} 分寫進「${cell}」。`
+                : (nextBest === 0 ? "乙把 0 分打九折，還是 0 分。" : `乙把 ${nextBest} 分打九折。`) +
+                    `乙再加上這一步實拿的 ${reward} 分，寫進「${cell}」。`);
     // 跳轉按鈕依序帶讀者看表格改變的每一步，最後進入展示。
     const jump = get("continue");
     const changes = moments(data[method].learn);
