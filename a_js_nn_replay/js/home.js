@@ -11,16 +11,17 @@ const stages = [
     { title: "分類：從猜數字變成猜機率", first: 13, last: 14, upcoming: { 14: "把 XOR 的兩種點分開" } },
     {
         title: "強化學習：AI 怎麼從獎勵學會做決定？", first: 15, last: 19, upcoming: {
-            "18A": "用神經網路重走迷宮",
-            "18B": "寶藏換了位置，還找得到嗎？",
-            "19A": "回到拉霸機，直接學選台機率",
-            "19B": "移動小車，讓桿子保持平衡",
-            "19C": "訓練神經網路玩 Chrome 恐龍",
+            "18A": "用 Q 表玩跳過障礙",
+            "18B": "讓神經網路取代 Q 表",
+            "18C": "障礙物變快，還跳得過嗎？",
+            19: "訓練神經網路玩 Chrome 恐龍",
         },
     },
     {
         title: "語言模型：一次猜一個字", first: 20, last: 25, upcoming: {
             20: "把平面上的點分成三群",
+            "20A": "（選修）回到拉霸機，直接學選台機率",
+            "20B": "（選修）移動小車，讓桿子保持平衡",
             21: "認出手寫數字 0～9",
             22: "看一個字，猜下一個字",
             23: "看前面好幾個字，再猜下一個",
@@ -111,11 +112,12 @@ function createBanditRow(notes, { number, page, title, anchor = "" }) {
 }
 
 const lessonQuestions = {
-    "18A": "神經網路能學會估計每個方向的價值嗎？",
-    "18B": "模型遇到訓練時沒看過的位置，會怎麼走？",
-    "19A": "中獎以後，模型怎麼調整下次選這台的機率？",
-    "19B": "桿子突然受到推力，模型能把它扶正嗎？",
-    "19C": "遊戲加速後，模型能學會提早起跳嗎？",
+    "18A": "距離是連續的數字，Q 表要切成幾格才夠用？",
+    "18B": "神經網路能學會估計「跳」和「繼續跑」各值幾分嗎？",
+    "18C": "模型遇到訓練時沒看過的速度，會提早起跳嗎？",
+    19: "遊戲加速後，模型能學會提早起跳嗎？",
+    "20A": "中獎以後，模型怎麼調整下次選這台的機率？",
+    "20B": "桿子突然受到推力，模型能把它扶正嗎？",
 };
 
 function createUpcomingRow(number, name, notes) {
@@ -170,8 +172,10 @@ async function start() {
     const sections = stages.map(({ title, first, last, upcoming }) => {
         // parseInt 讓選看的 07+ 也歸在 07 的階段
         const done = lessons.filter(({ number }) => parseInt(number) >= first && parseInt(number) <= last);
+        // 物件會把純數字的編號排到最前面，所以照題號重新排序。例：18C 排在 19 前面，20A 排在 20 後面。
         const waiting = Object.entries(upcoming)
             .filter(([number]) => !done.some((lesson) => lesson.number === number))
+            .sort(([left], [right]) => parseInt(left) - parseInt(right) || left.localeCompare(right))
             .sort(([left], [right]) => left.localeCompare(right));
         const range = `${String(first).padStart(2, "0")}～${last}`;
         return createElement("section", "",

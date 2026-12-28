@@ -84,8 +84,8 @@
         "summary": "冰面會滑時，同一步有兩種結果。模型用步長 0.1 慢慢記出平均，學會繞開懸崖旁的近路。"
     },
     {
-        "file": "19c_chrome_dino.html",
-        "lesson": "19C",
+        "file": "19_chrome_dino.html",
+        "lesson": "19",
         "title": "我們怎麼跟 Stanford 比成績？",
         "summary": "模型先讀障礙物的距離、大小和速度來決定何時跳，再用 20 局平均分比較表現。"
     },
