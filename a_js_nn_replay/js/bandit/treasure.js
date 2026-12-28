@@ -50,7 +50,7 @@ function render() {
     segment("method", method, value => { method = value; });
     segment("when", when, value => { when = value; });
     get("intro").textContent = learning
-        ? "兩個模型都只能往右走。每局走三步，回到起點時保留估計。按「下一步」看模型每次改哪一格。"
+        ? "按「播放」連續看三局，或按「下一步」慢慢看。切換甲、乙時，畫面會停在同一步。"
         : "兩個模型都已走完三局。這次只查表，整局都不更新。請比較第一步的估計與實得分數。";
     get("step").innerHTML = `第 <b>${episode}</b> / ${frames.length / length} 局　已走 <b>${current}</b> / 3 步`;
     get("score").textContent = current === length ? reward : 0;
