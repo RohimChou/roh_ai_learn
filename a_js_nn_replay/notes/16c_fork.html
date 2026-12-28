@@ -14,7 +14,7 @@
             <p class="meta">第 16C 題・強化學習（Reinforcement Learning）</p>
             <h1>兩個寶藏都拿過，模型怎麼決定走哪條路？</h1>
             <p class="key-point">甲和乙都拿過 4 分的小寶藏和 10 分的大寶藏。練習完以後，甲仍然往上拿 4 分，乙改往右，一路拿 1 分、2 分、10 分。乙把往右三步的分數一格一格加回起點，起點往右的估計變成 10.9 分，超過往上的 4 分。</p>
-            <p>這篇照下面的順序講。公式和完整虛擬碼放在最後，你想深入時再看。</p>
+            <p>這篇照下面的順序講。公式和完整虛擬碼放在最後，你想深入時再看。你想快速複習時，直接看文末的<a href="#cheatsheet">速查表</a>。</p>
             <ol>
                 <li><a href="#rules">這次的尋寶遊戲怎麼玩？</a></li>
                 <li><a href="#table">一格為什麼要記兩個數字？</a></li>
@@ -301,6 +301,35 @@ learnStep(table, 0, 1, 1, 1, 0.9, 1);
 // → 乙把「起點往右」改成 10.9 分，
 //   函式回傳 {{4, 10.9}, {0, 11}, {0, 10}}。</code></pre>
             <p><strong>乙拿到寶藏的那一步，還要查下一格嗎？</strong>乙拿到寶藏時沒有下一格，程式把 <code>following</code> 設為 <code>null</code>。乙跳過 <code>if</code> 裡的計算，直接用實拿的分數當目標。</p>
+            <h2 id="cheatsheet">結論：速查表（cheat sheet）</h2>
+            <p class="key-point">每一格的每個方向各記一個分數。乙改表時讀下一格最高的分數，這個做法叫 Q 學習（Q-learning）。乙往右探索三趟以後，「起點往右」算進後面全部的分數，變成 10.9 分，超過往上的 4 分。</p>
+            <p><strong>這題的公式怎麼寫？</strong>s 是機器人站的格子，a 是選的方向，s′ 是下一格，r 是這一步實拿的分數。乙把折扣因子 γ 設為 0.9，步長 α 設為 1。前兩行合起來就是 Q 學習的更新公式。機器人走到寶藏時這一局結束，目標只剩 r。</p>
+            <pre class="note-code aligned"><code><span>目標</span><span>=</span><span>r + γ × max Q(s′, a′)</span></code><code><span>新的 Q(s, a)</span><span>=</span><span>Q(s, a) + α × (目標 − Q(s, a))</span></code><code class="group"><span>起點往右</span><span>=</span><span>r₁ + γ × r₂ + γ² × r₃</span></code><code><span></span><span>=</span><span>1 + 0.9 × 2 + 0.81 × 10 = 10.9</span></code></pre>
+            <p><strong>這題出現哪些專業名詞？</strong>其他教材和論文會用下面這些名詞。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>專業名詞</th><th>它是什麼意思？</th></tr></thead>
+                <tbody>
+                    <tr><td>行動價值表（Q-table，也叫 Q 表）</td><td>機器人用這張表記下每個 Q(s, a)。每一格（狀態）佔一列，每個方向（行動）佔一欄。這題的表有 3 列，每列記 2 個方向。</td></tr>
+                    <tr><td>Q 學習（Q-learning）</td><td>機器人每走一步，就用「這一步的獎勵 + γ × 下一格最高的估計」來改 Q 表。乙用的就是 Q 學習。</td></tr>
+                    <tr><td>貝爾曼方程（Bellman equation）</td><td>它描述「這一步的價值 = 這一步的獎勵 + γ × 下一步的價值」這個關係。Q 學習的目標就是照它寫的。</td></tr>
+                    <tr><td>折扣因子（discount factor，γ）</td><td>折扣因子決定機器人多看重晚拿到的分數。甲的 γ 是 0，只看眼前這一步。乙的 γ 是 0.9，會算進後面的分數。</td></tr>
+                    <tr><td>ε 貪婪策略（Epsilon-Greedy）</td><td>機器人練習時有 20% 的機率隨機選方向（探索），其餘時候選分數最高的方向（利用）。</td></tr>
+                    <tr><td>報酬（return，G）</td><td>從這一步開始，機器人把之後每一步的獎勵打折後加起來。表上的 Q 估計的就是報酬。</td></tr>
+                </tbody>
+            </table>
+            <p><strong>每個問題的標準答案是什麼？</strong>你可以先遮住右邊那一欄，自己回答一次再對答案。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>問題</th><th>標準答案</th></tr></thead>
+                <tbody>
+                    <tr><td>表上的分數代表什麼？</td><td>它是機器人的預估：「我從這一格往這個方向走，一路走到這局結束，總共還能拿幾分？」</td></tr>
+                    <tr><td>機器人怎麼選方向？</td><td>機器人看自己站的那一列，選分數最高的方向。練習時，機器人有 20% 的機率改成隨機選一個方向。</td></tr>
+                    <tr><td>乙改表時，為什麼讀下一格「最高」的分數？</td><td>乙假設自己走到下一格以後會選最好的方向，所以用最高的分數代表下一格值幾分。</td></tr>
+                    <tr><td>乙第 2 局就拿過 10 分，為什麼第 16 局才改走右邊？</td><td>乙每一趟只把分數往起點多算進一步。「起點往右」三趟依序記著 1、2.8、10.9 分，第三趟才超過往上的 4 分。乙要靠探索才會再往右走。</td></tr>
+                    <tr><td>「第二格往右」的 11 分，為什麼比「第三格往右」的 10 分高？</td><td>「第二格往右」算進兩步的分數。乙把這一步的 2 分，加上後面 10 分打九折的 9 分，算出 11 分。</td></tr>
+                    <tr><td>甲也拿過大寶藏，為什麼還是往上走？</td><td>甲的折扣因子是 0。「起點往右」只記這一步實拿的 1 分，比往上的 4 分低。</td></tr>
+                    <tr><td>折扣因子改小會怎樣？</td><td>機器人會更不看重晚拿到的分數。每步改打三折時，「起點往右」只剩 2.5 分，機器人會改走往上的 4 分。</td></tr>
+                </tbody>
+            </table>
             <p><a id="start" class="notes-link" href="../treasure-fork.html?mode=learn">我讀完了，開始第 16C 題 ›</a></p>
             <p class="meta">Python 在 <a target="_top" href="../training/26_16c_fork/main.py">main.py</a> 產生 <a target="_top" href="../training/26_16c_fork/replay.json">逐步紀錄</a>，<a target="_top" href="../training/26_16c_fork/check_results.py">check_results.py</a> 核對每一步，網頁用 <a target="_top" href="../js/bandit/fork.js">fork.js</a> 重播。</p>
         </main>

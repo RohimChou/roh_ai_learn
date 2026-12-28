@@ -103,6 +103,36 @@ Q(B) = 4 ÷ 13 ≈ 30.8%</code></pre>
                 <li>最後勾選「第 51 次交換機率」，看 AI 需要多久才會改變選擇。「AI 展示」則會固定使用訓練後選出的機台，讓你觀察它停止學習後的表現。</li>
             </ol>
             <p>如果機台偷偷交換中獎率，之前的紀錄還能信多少？下一題會讓兩種方法看到同一串結果，比較它們多久才跟上變化。</p>
+            <h2 id="cheatsheet">結論：速查表（cheat sheet）</h2>
+            <p class="key-point">強化學習沒有標準答案可以對，AI 只看得到自己選的那一台給了幾分。AI 用每台的平均得分估計 Q 值，大多數時候選 Q 值最高的機台，偶爾隨機試別台。</p>
+            <p><strong>這題的公式怎麼寫？</strong>第一行是樣本平均法（sample average），AI 用它估計每台的 Q 值。後兩行是 ε 貪婪策略（Epsilon-Greedy），AI 用它選台，這題的 ε 是 20%。</p>
+            <pre class="note-code aligned"><code><span>Q(a)</span><span>=</span><span>a 台拿到的總獎勵 ÷ a 台拉的次數</span></code><code class="group"><span>機率 ε</span><span>：</span><span>AI 從三台隨機抽一台（探索）</span></code><code><span>機率 1 − ε</span><span>：</span><span>AI 選 Q(a) 最高的機台（利用）</span></code></pre>
+            <p><strong>這題出現哪些專業名詞？</strong>其他教材和論文會用下面這些名詞。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>專業名詞</th><th>它是什麼意思？</th></tr></thead>
+                <tbody>
+                    <tr><td>強化學習（Reinforcement Learning，RL）</td><td>AI 沒有標準答案可以對，只能靠每次行動拿到的獎勵調整選法。</td></tr>
+                    <tr><td>監督式學習（supervised learning）</td><td>資料已經附上標準答案，模型每次預測後都能對答案。第 14 題的 XOR 就是這一種。</td></tr>
+                    <tr><td>智能體（agent）、環境（environment）</td><td>智能體負責做決定，這題是 AI。環境負責決定結果，這題是三台機器和抽獎規則。</td></tr>
+                    <tr><td>行動（action，a）、獎勵（reward，R）</td><td>行動是 AI 這次選哪一台。獎勵是環境回傳的分數，中獎給 1 分，沒中給 0 分。</td></tr>
+                    <tr><td>行動價值（action value，Q）</td><td>Q(a) 是 AI 估計「選 a 這台平均能拿幾分」。真實的平均寫成 q<sub>∗</sub>(a)，AI 看不到它。</td></tr>
+                    <tr><td>多臂拉霸機問題（Multi-Armed Bandit，MAB）</td><td>這是這題的題型。AI 不知道各台的中獎率，要決定每次拉哪一台。</td></tr>
+                    <tr><td>策略（policy）</td><td>策略是 AI 選台的規則。這題預設用 ε 貪婪策略。</td></tr>
+                    <tr><td>探索（exploration）、利用（exploitation）</td><td>探索是 AI 試試別台。利用是 AI 選目前 Q 值最高的機台。</td></tr>
+                </tbody>
+            </table>
+            <p><strong>每個問題的標準答案是什麼？</strong>你可以先遮住右邊那一欄，自己回答一次再對答案。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>問題</th><th>標準答案</th></tr></thead>
+                <tbody>
+                    <tr><td>強化學習和監督式學習差在哪？</td><td>監督式學習的資料附有標準答案。強化學習只給 AI 這次行動的獎勵，不會告訴 AI 選別台會拿幾分。</td></tr>
+                    <tr><td>一次沒中獎，代表 AI 選錯了嗎？</td><td>不代表。中獎率 80% 的機台也有 20% 的機會沒中。AI 要看很多次的平均，才能判斷哪一台好。</td></tr>
+                    <tr><td>AI 的目標是什麼？</td><td>AI 要讓 100 次的預期累計獎勵（expected cumulative reward）盡量高。AI 最後猜對哪台最好，不會額外加分。</td></tr>
+                    <tr><td>AI 為什麼要探索？</td><td>AI 只會更新自己拉過的機台。AI 不探索，就可能一直低估一台前幾次運氣差的好機台。</td></tr>
+                    <tr><td>ε 設成 0% 會怎樣？</td><td>AI 會變成貪婪策略（Greedy）。AI 把三台各試一次以後，只選實測最高的機台。</td></tr>
+                    <tr><td>這題用到 Q 學習（Q-learning）或神經網路了嗎？</td><td>都沒有用到。AI 只記每台拉了幾次、中了幾次。這題的 Q 值只估計「拉一次能拿幾分」，沒有算進之後的獎勵。</td></tr>
+                </tbody>
+            </table>
             <p><a id="start" class="notes-link" href="../bandit.html">我讀完了，開始第 15 題 ›</a></p>
             <p class="meta">Python 在 <a target="_top" href="../training/26_15_bandit/main.py">main.py</a> 實作選台規則。前導課和練習都使用 <a target="_top" href="../js/bandit/model.js">model.js</a> 計算結果。</p>
         </main>

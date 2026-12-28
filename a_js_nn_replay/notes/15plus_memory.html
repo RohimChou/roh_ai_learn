@@ -107,6 +107,34 @@
             <p>把 α 設為 1，模型就只記得最後一次的結果。即使一台有 80% 的中獎率，偶爾沒中也會讓估計值立刻掉到 0%。機率穩定時，多參考一些舊紀錄能減少這種波動。</p>
             <p>還有一個限制。模型若一直沒拉 B 台，就算 B 台變得很好中，它也拿不到新資料來更新 B 台的估計。這就是模型還需要探索（exploration）的原因。</p>
             <p>進入練習後，先在上方算例按「回到起點」，再按「再拉一次」。接著看下方三台機器的比賽，切換第 51 次是否交換機率，比較後半場的平均得分。算例和比賽各有自己的紀錄。</p>
+            <h2 id="cheatsheet">結論：速查表（cheat sheet）</h2>
+            <p class="key-point">機台的中獎率會變時，AI 改用固定步長：每次只往新結果修正一成。舊紀錄的影響每次乘以 0.9，AI 才能跟上變化。</p>
+            <p><strong>這題的公式怎麼寫？</strong>前兩行是同一條更新規則的兩種寫法。Qₙ₋₁ 是舊估計，Rₙ 是這次的獎勵，α 是步長，這題設為 0.1。最後一行是 AI 更新 k 次以後，最初那份估計還剩下多少權重。</p>
+            <pre class="note-code aligned"><code><span>Qₙ</span><span>=</span><span>Qₙ₋₁ + α × (Rₙ − Qₙ₋₁)</span></code><code><span></span><span>=</span><span>(1 − α) × Qₙ₋₁ + α × Rₙ</span></code><code class="group"><span>預測誤差</span><span>=</span><span>Rₙ − Qₙ₋₁</span></code><code class="group"><span>舊估計剩下的權重</span><span>=</span><span>(1 − α)ᵏ</span></code></pre>
+            <p><strong>這題出現哪些專業名詞？</strong>其他教材和論文會用下面這些名詞。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>專業名詞</th><th>它是什麼意思？</th></tr></thead>
+                <tbody>
+                    <tr><td>非穩態問題（nonstationary problem）</td><td>環境的規則會隨時間改變。這題的老闆會偷偷調整機台的中獎率。</td></tr>
+                    <tr><td>樣本平均法（sample average）</td><td>AI 給每筆結果相同的權重。第 n 筆結果只占 1 ÷ n。</td></tr>
+                    <tr><td>固定步長法（constant step size）</td><td>AI 每次都用同一個步長 α 修正估計。最新一筆結果的權重固定是 α。</td></tr>
+                    <tr><td>步長（step size，α）</td><td>步長決定 AI 這次修正幾成的預測誤差，其他教材也叫學習率（learning rate）。</td></tr>
+                    <tr><td>預測誤差（prediction error）</td><td>預測誤差是這次的獎勵減掉舊估計。AI 預期拿 0.8 分、實際拿 0 分時，預測誤差是 −0.8。</td></tr>
+                    <tr><td>指數近期加權平均（exponential recency-weighted average）</td><td>這是固定步長法算出來的平均。越舊的結果權重越小，每更新一次就再乘以 (1 − α)。</td></tr>
+                </tbody>
+            </table>
+            <p><strong>每個問題的標準答案是什麼？</strong>你可以先遮住右邊那一欄，自己回答一次再對答案。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>問題</th><th>標準答案</th></tr></thead>
+                <tbody>
+                    <tr><td>樣本平均法為什麼跟不上變化？</td><td>樣本平均法給每筆結果相同的權重。機台拉過 100 次以後，新的一筆只占 1/101。機台連續 10 次沒中，估計只從 80% 降到約 72.7%。</td></tr>
+                    <tr><td>固定步長法怎麼更新？</td><td>AI 把舊估計往這次的獎勵修正一成。第 101 次沒中時，AI 算出 0.8 + 0.1 × (0 − 0.8) = 0.72。</td></tr>
+                    <tr><td>為什麼說模型會「忘記」？</td><td>舊估計每更新一次就乘以 0.9。更新 10 次後，最初那份估計的權重只剩 0.9¹⁰，大約是 34.9%。機台連續 10 次沒中，估計會降到約 27.9%。</td></tr>
+                    <tr><td>樣本平均法和固定步長法是兩條不同的公式嗎？</td><td>兩者是同一條公式，只差在步長。樣本平均法的步長是 1 ÷ n，機台拉越多次，步長越小。固定步長法的步長一直是 α。</td></tr>
+                    <tr><td>α 越大越好嗎？</td><td>不是。α 設為 1 時，AI 只記得最後一次的結果。α 越小，估計越穩，但是 AI 越慢才跟上變化。</td></tr>
+                    <tr><td>AI 用了固定步長，還需要探索嗎？</td><td>需要。AI 一直沒拉的機台不會有新資料。那一台變好了，AI 也不會知道。</td></tr>
+                </tbody>
+            </table>
             <p><a id="start" class="notes-link" href="../bandit-memory.html">我讀完了，開始第 15+ 題 ›</a></p>
             <p class="meta">Python 在 <a target="_top" href="../training/26_15plus_memory/main.py">main.py</a> 實作更新。網頁用 <a target="_top" href="../js/bandit/model.js">model.js</a> 計算，並用 <a target="_top" href="../js/bandit/memory.js">memory.js</a> 重播。</p>
         </main>

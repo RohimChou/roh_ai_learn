@@ -84,6 +84,33 @@
             <h2>乙明明有分房，為什麼還會選錯？</h2>
             <p>切到「AI 展示」看第 16 場。乙在藍房拉 B 台 39 次中 22 次，估計約 56.4%。C 台只拉了 3 次中 1 次，估計約 33.3%。乙會選 B。勾選「顯示真實機率」後，在藍房可以看到 C 台其實有 80% 的機會中獎。</p>
             <p>按「換一場」看第 17 場。這次乙在藍房拉 C 台 36 次中 27 次，估計為 75%，所以改選 C。分房讓模型能學到兩種選法，但資料太少時，它仍可能低估好機台。</p>
+            <h2 id="cheatsheet">結論：速查表（cheat sheet）</h2>
+            <p class="key-point">乙把房間也記進表裡，每間房的每一台各有一個 Q 值。乙先看自己在哪間房，再選那一列 Q 值最高的機台。</p>
+            <p><strong>這題的公式怎麼寫？</strong>s 代表房間，a 代表機台。第一行是乙估計 Q 值的方法，後兩行是知道真實機率時，甲和乙每次最多能拿的期望值（expected value）。</p>
+            <pre class="note-code aligned"><code><span>Q(s, a)</span><span>=</span><span>在 s 房拉 a 台拿到的總獎勵 ÷ 在 s 房拉 a 台的次數</span></code><code class="group"><span>甲每次的期望值</span><span>=</span><span>0.5 × 0.8 + 0.5 × 0.2 = 0.5</span></code><code><span>乙每次的期望值</span><span>=</span><span>0.5 × 0.8 + 0.5 × 0.8 = 0.8</span></code></pre>
+            <p><strong>這題出現哪些專業名詞？</strong>其他教材和論文會用下面這些名詞。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>專業名詞</th><th>它是什麼意思？</th></tr></thead>
+                <tbody>
+                    <tr><td>情境式拉霸機（contextual bandit）</td><td>這是這題的題型。AI 選台前能先看到房間，但是 AI 選哪一台都不會影響下一次進哪間房。</td></tr>
+                    <tr><td>狀態（state，s）</td><td>狀態是 AI 行動前看到的情況。這題的狀態是房間，也叫情境（context）。</td></tr>
+                    <tr><td>行動價值表（Q-table，也叫 Q 表）</td><td>AI 用一張表記下每個 Q(s, a)。每個狀態佔一列，每個行動佔一欄。這題的表有 2 列 3 欄，共 6 格。</td></tr>
+                    <tr><td>策略（policy）</td><td>策略是 AI 在每個狀態選哪個行動的規則。乙學到的策略是「在紅房選 A 台，在藍房選 C 台」。</td></tr>
+                    <tr><td>期望值（expected value）</td><td>每種結果的分數乘以它的機率，再加起來。期望值代表重複很多次以後的平均。</td></tr>
+                </tbody>
+            </table>
+            <p><strong>每個問題的標準答案是什麼？</strong>你可以先遮住右邊那一欄，自己回答一次再對答案。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>問題</th><th>標準答案</th></tr></thead>
+                <tbody>
+                    <tr><td>甲和乙的紀錄差在哪？</td><td>甲只記 Q(a)，每一台只有一個數字。乙記 Q(s, a)，每間房的每一台各有一個數字。</td></tr>
+                    <tr><td>甲把兩間房的紀錄混在一起，會漏掉什麼？</td><td>A 台在紅房有 80% 的中獎率，在藍房只有 20%。甲混在一起只看到約 50%，看不出 A 台在紅房特別好。</td></tr>
+                    <tr><td>乙在紅房拉 A 台，會改到藍房的紀錄嗎？</td><td>不會。乙只改「紅房、A 台」那一格。</td></tr>
+                    <tr><td>乙知道房間，理論上能多拿幾分？</td><td>甲最好的選法平均每次拿 0.5 分，乙平均每次拿 0.8 分。兩者拉 100 次相差 30 分。</td></tr>
+                    <tr><td>乙分了房，為什麼還會選錯？</td><td>表從 3 格變成 6 格，每一格分到的資料變少。乙在某一格只拉過幾次時，可能低估那一台好機台。</td></tr>
+                    <tr><td>這題用到 Q 學習（Q-learning）了嗎？</td><td>還沒有用到。AI 現在選哪一台都不會影響下一次的房間，所以 Q 值只要估計「這一次能拿幾分」。</td></tr>
+                </tbody>
+            </table>
             <p><a id="start" class="notes-link" href="../bandit-rooms.html?mode=learn">我讀完了，開始第 16A 題 ›</a></p>
             <p class="meta">Python 在 <a target="_top" href="../training/26_16a_rooms/main.py">main.py</a> 跑實驗，網頁用 <a target="_top" href="../js/bandit/rooms-model.js">rooms-model.js</a> 計算，並用 <a target="_top" href="../js/bandit/rooms.js">rooms.js</a> 重播。</p>
         </main>

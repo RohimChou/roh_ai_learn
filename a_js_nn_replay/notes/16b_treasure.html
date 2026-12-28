@@ -14,7 +14,7 @@
             <p class="meta">第 16B 題・強化學習（Reinforcement Learning）</p>
             <h1>第一步沒得分，模型怎麼知道往右走有價值？</h1>
             <p class="key-point">乙走第一步時實拿 0 分，學完後卻估這一步值 8.1 分。乙每離開一格，就把下一格記的分數打九折抄回來，寶藏的 10 分因此每局往起點傳一格。</p>
-            <p>這篇照下面的順序講。公式和完整虛擬碼放在最後，你想深入時再看。</p>
+            <p>這篇照下面的順序講。公式和完整虛擬碼放在最後，你想深入時再看。你想快速複習時，直接看文末的<a href="#cheatsheet">速查表</a>。</p>
             <ol>
                 <li><a href="#rules">尋寶遊戲怎麼玩？</a></li>
                 <li><a href="#table">機器人把什麼記在表上？</a></li>
@@ -222,6 +222,36 @@ learnStep(values, 1, 0, 0.9, 1);
             <p><strong>乙下一步拿到寶藏時，還要查下一格嗎？</strong>乙從第三格出發，<code>position</code> 是 2，<code>next</code> 是 3。陣列只有索引 0、1、2，所以乙跳過 <code>if</code> 裡的計算，直接用實拿的 10 分當目標。</p>
             <pre class="note-code java"><code>learnStep(values, 2, 10, 0.9, 1);
 // → 第三格原本就記著 10 分，函式仍回傳 [0, 9, 10]。</code></pre>
+            <h2 id="cheatsheet">結論：速查表（cheat sheet）</h2>
+            <p class="key-point">乙每離開一格，就把「這一步實拿的分數，加上下一格的估計打九折」寫回那一格。寶藏的 10 分因此每局往起點傳一格，第三局才傳到起點。</p>
+            <p><strong>這題的公式怎麼寫？</strong>r 是這一步實拿的分數，γ 是折扣因子，Qₙ 是下一格記的估計，α 是步長。乙把 γ 設為 0.9，α 設為 1。乙走到寶藏時這一局結束，目標只剩 r。</p>
+            <pre class="note-code aligned"><code><span>目標</span><span>=</span><span>r + γ × Qₙ</span></code><code><span>新值</span><span>=</span><span>舊值 + α × (目標 − 舊值)</span></code><code class="group"><span>起點的估計</span><span>=</span><span>r₁ + γ × r₂ + γ² × r₃</span></code><code><span></span><span>=</span><span>0 + 0.9 × 0 + 0.81 × 10 = 8.1</span></code></pre>
+            <p><strong>這題出現哪些專業名詞？</strong>其他教材和論文會用下面這些名詞。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>專業名詞</th><th>它是什麼意思？</th></tr></thead>
+                <tbody>
+                    <tr><td>局（episode）</td><td>機器人從起點走到寶藏算一局。下一局機器人回到起點，表上的估計會留著。</td></tr>
+                    <tr><td>延遲獎勵（delayed reward）</td><td>機器人先走了幾步，之後才拿到的分數。這題的 10 分要到第三步才拿到。</td></tr>
+                    <tr><td>折扣因子（discount factor，γ）</td><td>折扣因子決定晚一步拿到的分數保留幾成。乙設為 0.9，甲設為 0。</td></tr>
+                    <tr><td>報酬（return，G）</td><td>從這一步開始，機器人把之後每一步的獎勵打折後加起來。表上的 Q 估計的就是報酬。</td></tr>
+                    <tr><td>學習目標（target）</td><td>乙用「這一步的獎勵 + γ × 下一格的估計」算出剛才那一步值幾分。其他教材也叫 TD 目標（TD target）。</td></tr>
+                    <tr><td>時序差分學習（Temporal-Difference learning，TD）</td><td>機器人不等整局走完，每走一步就用下一格的估計改這一格。乙用的就是這種方法。</td></tr>
+                    <tr><td>自舉（bootstrapping）</td><td>機器人用一個估計去更新另一個估計。乙用第三格的估計改第二格，就是自舉。</td></tr>
+                </tbody>
+            </table>
+            <p><strong>每個問題的標準答案是什麼？</strong>你可以先遮住右邊那一欄，自己回答一次再對答案。</p>
+            <table class="note-table steps cheatsheet">
+                <thead><tr><th>問題</th><th>標準答案</th></tr></thead>
+                <tbody>
+                    <tr><td>表上的一格記什麼？</td><td>機器人估計「從這一格往右走，連後面的分數一起算，值幾分」。這個估計叫行動價值（Q）。</td></tr>
+                    <tr><td>乙離開一格時，把那一格改成幾分？</td><td>乙寫下這一步實拿的分數，再加上下一格記的分數打九折。第二局第二步，乙算出 0 + 0.9 × 10 = 9。</td></tr>
+                    <tr><td>乙走到寶藏時，目標怎麼算？</td><td>這一局結束，沒有下一格可查。目標只有這一步實拿的 10 分。</td></tr>
+                    <tr><td>10 分為什麼要三局才傳到起點？</td><td>乙每一步只讀隔壁的下一格，所以分數每局只往起點傳一格。第一局第三格記 10 分，第二局第二格記 9 分，第三局起點記 8.1 分。</td></tr>
+                    <tr><td>起點為什麼記 8.1 分，不是 10 分？</td><td>寶藏的 10 分比第一步晚兩步才拿到。乙把 10 分打兩次九折，算出 0.9 × 0.9 × 10 = 8.1。</td></tr>
+                    <tr><td>甲的表為什麼停在 0、0、10？</td><td>甲的折扣因子是 0，下一格記幾分都會被乘成 0 分。甲只記這一步當下拿幾分。</td></tr>
+                    <tr><td>0 分、8.1 分、10 分各回答什麼？</td><td>0 分是乙走第一步當下實拿的分數。8.1 分是乙估計第一步連後面一起算值幾分。10 分是乙整局實拿的總分。</td></tr>
+                </tbody>
+            </table>
             <p><a id="start" class="notes-link" href="../treasure.html?mode=learn">我讀完了，開始第 16B 題 ›</a></p>
             <p class="meta">Python 在 <a target="_top" href="../training/26_16b_treasure/main.py">main.py</a> 產生 <a target="_top" href="../training/26_16b_treasure/replay.json">逐步紀錄</a>，網頁用 <a target="_top" href="../js/bandit/treasure.js">treasure.js</a> 重播。</p>
         </main>
