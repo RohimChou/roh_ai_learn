@@ -78,8 +78,16 @@
                     <tr><td>網路要貼近什麼？</td><td>題目給的曲線，例如 y = −|x|</td><td>每個距離、每個動作真正值幾分</td></tr>
                 </tbody>
             </table>
-            <p><strong>網路要記幾個數字？</strong>網路的每個數字叫參數（parameter）。圖上每一條線有 1 個數字：左邊 12 條線是 12 個斜率，右邊 24 條線是 24 個權重。另外，12 顆 ReLU 和 2 個輸出各有 1 個偏差值，圖上沒有畫出來。</p>
-            <pre class="note-code aligned"><code><span>參數的數量</span><span>=</span><span>12 個斜率 + 12 個偏差值</span></code><code><span></span><span></span><span>+ 2 × 12 個權重 + 2 個偏差值</span></code><code><span></span><span>=</span><span>12 + 12 + 24 + 2</span></code><code><span></span><span>=</span><span>50</span></code></pre>
+            <p><strong>網路要記幾個數字？</strong>網路的每個數字叫參數（parameter）。我們分兩種零件來數：一顆 ReLU 要記幾個數字，一個輸出要記幾個數字。</p>
+            <table class="note-table full steps">
+                <thead><tr><th>哪一種零件？</th><th>它怎麼算？</th><th>一個零件要記幾個數字？</th><th>網路裡一共幾個？</th></tr></thead>
+                <tbody>
+                    <tr><td>一顆 ReLU</td><td><span class="line">max(0, 斜率 × 距離 + 偏差值)</span></td><td>2 個：1 個斜率、1 個偏差值</td><td><span class="line">12 顆 × 2 = 24 個</span></td></tr>
+                    <tr><td>一個輸出</td><td>它把 12 顆 ReLU 的結果各乘 1 個權重，加起來，再加 1 個偏差值</td><td>13 個：12 個權重、1 個偏差值</td><td><span class="line">2 個 × 13 = 26 個</span></td></tr>
+                </tbody>
+            </table>
+            <pre class="note-code aligned"><code><span>參數的數量</span><span>=</span><span>12 顆 ReLU × 2 + 2 個輸出 × 13</span></code><code><span></span><span>=</span><span>24 + 26</span></code><code><span></span><span>=</span><span>50</span></code></pre>
+            <p><strong>只數圖上的線，為什麼數不到 50？</strong>圖上一共有 12 + 24 = 36 條線，每條線是 1 個斜率或 1 個權重。另外還有 14 個偏差值沒有畫成線：12 顆 ReLU 各 1 個，2 個輸出各 1 個。36 + 14 = 50。</p>
             <p><strong>網路一開始估幾分？</strong>我們把 24 個輸出權重都設成 0，所以網路一開始對每個距離都吐出 0 分、0 分。這和第 18A 題「表上每一格都從 0 分開始」一樣。</p>
             <p><strong>網路有沒有先拿到提示？</strong>沒有。12 顆 ReLU 的折點從 1.2 公尺開始，每 0.4 公尺放一顆，沒有一顆剛好放在 2.5 公尺。乙的表學得會，是因為我們先把分界切在 2.5 公尺。網路沒有這個提示。</p>
 
@@ -282,8 +290,8 @@ void learnStep(double meters, int action) {
 
             <h2 id="cheatsheet">結論：速查表（cheat sheet）</h2>
             <p class="key-point">神經網路可以取代 Q 表：機器人把距離丟進網路，網路吐出每個動作值幾分。機器人不用先把距離切段，相近的距離會共用學到的東西。代價是網路每調整一次，別的距離的分數也跟著變。機器人一次只看一步經驗時，成績會上上下下。</p>
-            <p><strong>這題的公式怎麼寫？</strong>第一行是這題新增的：Q 值改由網路算出來。第二行是丁對答案用的平均誤差。第三、四行是戊用的，目標和第 18A 題相同，折扣因子 γ 是 0.9。最後一行是網路的參數數量。</p>
-            <pre class="note-code aligned"><code><span>Q(s, a)</span><span>=</span><span>網路讀進狀態 s，吐出的第 a 個數字</span></code><code class="group"><span>丁的平均誤差</span><span>=</span><span>（網路的估計 − 表上的分數）²</span></code><code><span></span><span></span><span>對所有距離和動作取平均</span></code><code class="group"><span>戊的目標</span><span>=</span><span>r + γ × max Q(s′, a′)</span></code><code><span>戊的誤差</span><span>=</span><span>Q(s, a) − 目標</span></code><code class="group"><span>參數的數量</span><span>=</span><span>12 + 12 + 24 + 2 = 50</span></code></pre>
+            <p><strong>這題的公式怎麼寫？</strong>第一行是這題新增的：Q 值改由網路算出來。第二行是丁對答案用的平均誤差。第三、四行是戊用的，目標和第 18A 題相同，折扣因子 γ 是 0.9。最後一行是網路的參數數量：12 顆 ReLU 各 2 個，2 個輸出各 13 個。</p>
+            <pre class="note-code aligned"><code><span>Q(s, a)</span><span>=</span><span>網路讀進狀態 s，吐出的第 a 個數字</span></code><code class="group"><span>丁的平均誤差</span><span>=</span><span>（網路的估計 − 表上的分數）²</span></code><code><span></span><span></span><span>對所有距離和動作取平均</span></code><code class="group"><span>戊的目標</span><span>=</span><span>r + γ × max Q(s′, a′)</span></code><code><span>戊的誤差</span><span>=</span><span>Q(s, a) − 目標</span></code><code class="group"><span>參數的數量</span><span>=</span><span>12 × 2 + 2 × 13 = 50</span></code></pre>
             <p><strong>這題出現哪些專業名詞？</strong>其他教材和論文會用下面這些名詞。</p>
             <table class="note-table steps cheatsheet">
                 <thead><tr><th>專業名詞</th><th>它是什麼意思？</th></tr></thead>
@@ -306,7 +314,7 @@ void learnStep(double meters, int action) {
                 <tbody>
                     <tr><td>查表和問網路差在哪裡？</td><td>兩種做法都是給一個距離、拿到兩個分數。查表要先把距離換成某一列，同一列的分數都一樣。問網路是把距離直接丟進去，網路每個距離各算一次。</td></tr>
                     <tr><td>這題的網路讀進什麼、吐出什麼？</td><td>網路讀進障礙物的距離，例如 2.23。網路吐出兩個數字：繼續跑值幾分、跳值幾分。</td></tr>
-                    <tr><td>網路有幾個參數？</td><td>12 顆 ReLU 各有 1 個斜率和 1 個偏差值，兩個輸出各有 12 個權重和 1 個偏差值。12 + 12 + 24 + 2 = 50 個。</td></tr>
+                    <tr><td>網路有幾個參數？</td><td>一顆 ReLU 要記 2 個數字（1 個斜率、1 個偏差值），12 顆是 24 個。一個輸出要記 13 個數字（12 個權重、1 個偏差值），2 個輸出是 26 個。24 + 26 = 50 個。</td></tr>
                     <tr><td>這題的網路和第 5 到 11 題有什麼關係？</td><td>做的是同一件事：用 ReLU 擬合曲線。橫軸從 x 換成距離，縱軸從 y 換成這個動作值幾分。</td></tr>
                     <tr><td>丁怎麼學？</td><td>丁把乙的分數表當成答案。丁每一輪把 450 個距離丟進網路，和表上的分數相減、平方、取平均，再調整參數讓平均誤差變小。這是監督式學習。</td></tr>
                     <tr><td>丁的平均誤差為什麼停在 3.31，沒有降到 0？</td><td>表上的「跳」在 2.5 公尺從 8.96 分直接掉到 −7.55 分。網路的線是連著的，只能用一段斜坡接起來，斜坡上的分數和表上的不一樣。</td></tr>
