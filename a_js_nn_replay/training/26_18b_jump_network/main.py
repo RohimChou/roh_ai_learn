@@ -1,4 +1,4 @@
-"""恐龍改用神經網路估「繼續跑」和「跳」各值幾分。丁照抄第 18A 題乙的分數表，戊自己玩、每一步只看剛才那一步，己自己玩、每一步抽 5 筆舊經驗一起看。"""
+"""恐龍改用神經網路估「繼續跑」和「跳」各值幾分。丁照抄第 18A 題乙的分數表，戊自己玩、每一步只看剛才那一步，己自己玩、每一步抽 5 筆舊經驗一起看，庚和己一樣、但是先存夠 40 筆才開始學。"""
 import json
 import random
 from pathlib import Path
@@ -23,7 +23,8 @@ KINKS = [round(1.2 + 0.4 * index, 1) for index in range(12)]
 STEP_SIZE = 0.01   # Adam 的步長
 EPOCHS = 1000      # 丁把整張表看過幾輪
 EPISODES = 300     # 戊和己各自玩幾局，和第 18A 題一樣
-BATCH = 5          # 己每次調整，從存下來的經驗裡抽幾筆
+BATCH = 5          # 己和庚每次調整，從存下來的經驗裡抽幾筆
+WARMUP = 40        # 庚先存夠幾筆經驗，才開始調整網路
 TEST_EVERY = 10    # 戊和己每練習 10 局就停下來測試一次
 TESTS = 1000
 SHOWN_TESTS = 20
@@ -134,9 +135,10 @@ def learn_batch(network, optimizer, experiences):
     return [[round(predict, 2), best] for predict, best in zip(predicts.tolist(), next_bests)]
 
 
-def play(network, optimizer, episodes, rng, first=1, record=True, memory=None, picker=None):
+def play(network, optimizer, episodes, rng, first=1, record=True, memory=None, picker=None, warmup=0):
     """機器人自己玩 episodes 局，每一步都調整一次網路。回傳每一步的紀錄、調整後的參數，以及己每一步抽到哪幾筆。
-    memory 是 None 時是戊：只看剛才那一步。memory 是一個 list 時是己：先把這一步存進去，再抽 5 筆一起看。"""
+    memory 是 None 時是戊：只看剛才那一步。memory 是一個 list 時是己：先把這一步存進去，再抽 5 筆一起看。
+    warmup 大於 0 時是庚：存的經驗還不到 warmup 筆時，只存不學。"""
     frames, snapshots, batches = [], [], []
     for episode in range(first, first + episodes):
         distance, outcome = rng.randrange(*START), None
@@ -152,12 +154,13 @@ def play(network, optimizer, episodes, rng, first=1, record=True, memory=None, p
                 learn_once(network, optimizer, distance, action, target)
             else:
                 memory.append((distance, action, reward, following, outcome))
+                # 庚還沒存夠時不抽也不學。己的 warmup 是 0，從第 1 步就開始學。
                 # 存的經驗不到 5 筆時，就全部拿來用。同一筆不會被抽到兩次。
-                picked = sorted(picker.sample(range(len(memory)), min(BATCH, len(memory))))
-                numbers = learn_batch(network, optimizer, [memory[index] for index in picked])
+                picked = sorted(picker.sample(range(len(memory)), min(BATCH, len(memory)))) if len(memory) >= warmup else []
+                numbers = learn_batch(network, optimizer, [memory[index] for index in picked]) if picked else []
                 if record:
                     # 每一筆記下：它是第幾步存的、調整前的估計、下一個距離的最高估計、調整後的估計。
-                    after = estimate(network, [memory[index][0] for index in picked])
+                    after = estimate(network, [memory[index][0] for index in picked]) if picked else []
                     batches.append([[index + 1, before, best, round(values[ACTIONS.index(memory[index][1])], 2)]
                                     for index, (before, best), values in zip(picked, numbers, after)])
             if record:
@@ -187,15 +190,15 @@ def test(network, seed=SEED, shown=0):
     return (result, frames) if shown else result
 
 
-def recall(seed, remember):
-    """己需要一個存經驗的地方和一個專門抽經驗的亂數。戊兩個都不用。
+def recall(seed, remember, warmup):
+    """己和庚需要一個存經驗的地方和一個專門抽經驗的亂數。戊兩個都不用。
     抽經驗另外用一個亂數，戊和己的第 1 局第 1 步才會遇到同樣的距離和動作。"""
-    return dict(memory=[], picker=random.Random(seed + 2)) if remember else {}
+    return dict(memory=[], picker=random.Random(seed + 2), warmup=warmup) if remember else {}
 
 
-def self_play(seed=SEED, remember=False):
-    """戊或己練習 300 局，每 10 局測試一次，看成功率穩不穩。remember 是 True 時是己。"""
-    network, rng, extra = create_network(), random.Random(seed), recall(seed, remember)
+def self_play(seed=SEED, remember=False, warmup=0):
+    """戊、己或庚練習 300 局，每 10 局測試一次，看成功率穩不穩。remember 是 True 時是己，再加上 warmup 是庚。"""
+    network, rng, extra = create_network(), random.Random(seed), recall(seed, remember, warmup)
     optimizer = torch.optim.Adam(network.parameters(), lr=STEP_SIZE)
     frames, snapshots, batches, progress = [], [], [], []
     for first in range(1, EPISODES + 1, TEST_EVERY):
@@ -207,9 +210,9 @@ def self_play(seed=SEED, remember=False):
     return dict(played, batches=batches) if remember else played
 
 
-def curve(seed, remember):
+def curve(seed, remember, warmup):
     """換一個亂數種子重練，回傳練習到每個檢查點時測試 1000 局跳過幾局。"""
-    network, rng, extra, done, clears = create_network(), random.Random(seed), recall(seed, remember), 0, []
+    network, rng, extra, done, clears = create_network(), random.Random(seed), recall(seed, remember, warmup), 0, []
     optimizer = torch.optim.Adam(network.parameters(), lr=STEP_SIZE)
     for checkpoint in CHECKPOINTS:
         play(network, optimizer, checkpoint - done, rng, done + 1, record=False, **extra)
@@ -218,9 +221,9 @@ def curve(seed, remember):
     return clears
 
 
-def curves(remember=False):
+def curves(remember=False, warmup=0):
     """換 20 個亂數種子練習，回傳每個檢查點的平均、最低和最高成功率（百分比）。"""
-    runs = [curve(seed, remember) for seed in range(CURVE_SEEDS)]
+    runs = [curve(seed, remember, warmup) for seed in range(CURVE_SEEDS)]
     columns = list(zip(*runs))
     return dict(average=[round(100 * sum(column) / (CURVE_SEEDS * TESTS), 1) for column in columns],
                 lowest=[round(100 * min(column) / TESTS, 1) for column in columns],
@@ -233,7 +236,7 @@ def build():
     copied, epochs = copy_table(table)
     copy_result, copy_demo = test(copied, shown=SHOWN_TESTS)
     return dict(fields=FIELDS, discount=DISCOUNT, step_size=STEP_SIZE, speed=SPEED, air=AIR, too_close=TOO_CLOSE,
-                passed=PASSED, start=START, kinks=KINKS, epochs=EPOCHS, batch=BATCH, test_every=TEST_EVERY,
+                passed=PASSED, start=START, kinks=KINKS, epochs=EPOCHS, batch=BATCH, warmup=WARMUP, test_every=TEST_EVERY,
                 checkpoints=CHECKPOINTS,
                 # 第 18A 題的分數表和成績，給網頁並排比較。
                 table=table, table_curves=previous["curves"],
@@ -241,7 +244,8 @@ def build():
                 initial=weights(create_network()),
                 copy=dict(frames=epochs, test=copy_result, demo=copy_demo, weights=weights(copied)),
                 self=dict(self_play(), curves=curves()),
-                memory=dict(self_play(remember=True), curves=curves(remember=True)))
+                memory=dict(self_play(remember=True), curves=curves(remember=True)),
+                warm=dict(self_play(remember=True, warmup=WARMUP), curves=curves(remember=True, warmup=WARMUP)))
 
 
 if __name__ == "__main__":

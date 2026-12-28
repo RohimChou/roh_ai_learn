@@ -1,10 +1,10 @@
-"""逐步核對重播資料，再確認筆記引用的數字：丁照抄後全部跳過，戊自己學時成功率上下跳，己多看幾筆以後比較穩。"""
+"""逐步核對重播資料，再確認筆記引用的數字：丁照抄後全部跳過，戊自己學時成功率上下跳，己多看幾筆以後比較穩，庚先存 40 筆再學。"""
 import importlib.util
 import json
 import random
 
 from main import (ACTIONS, BATCH, CHECKPOINTS, DISCOUNT, EPISODES, EPOCHS, FIELDS, KINKS, OUTPUT, SEED, START, TABLE,
-                  TEST_EVERY, TESTS, TOO_CLOSE, build, create_network, estimate, move, weights)
+                  TEST_EVERY, TESTS, TOO_CLOSE, WARMUP, build, create_network, estimate, move, weights)
 
 data = json.loads(OUTPUT.read_text(encoding="utf-8"))
 assert data == json.loads(json.dumps(build()))
@@ -70,8 +70,8 @@ near = {distance: [round(value, 2) for value in forward(copy["weights"], distanc
 assert near == {240: [-2.25, 3.66], 249: [0.18, 0.66], 250: [0.45, 0.33], 260: [3.16, -3.01]}
 
 # 戊和己：自己玩、自己學。逐步核對每一步的距離、獎勵、目標和更新前後的估計。
-def walk(model):
-    """回傳 (走了幾步, 有幾步網頁重算的估計和訓練當下差 0.01)。己另外核對每一步抽到的那幾筆。"""
+def walk(model, warmup=0):
+    """回傳 (走了幾步, 有幾步網頁重算的估計和訓練當下差 0.01)。己和庚另外核對每一步抽到的那幾筆。"""
     count = mismatched = 0
     before, distance, episode, ended = data["initial"], None, 0, True
     batches = model.get("batches") or [None] * len(model["learn"])
@@ -100,8 +100,11 @@ def walk(model):
             assert item["next_best"] is None
         else:
             assert abs(max(forward(before, item["next_distance"])) - item["next_best"]) < 0.006
-        if batch is not None:
-            # 己抽到的每一筆都是已經存下來的步數，不重複。存不到 5 筆時全部拿來用。
+        if batch is not None and count < warmup:
+            # 庚還沒存夠：不抽、不調整，網路的參數和估計都不變。
+            assert batch == [] and after == before and item["old"] == item["new"] == 0 and item["reason"] in ("tie", "explore")
+        elif batch is not None:
+            # 抽到的每一筆都是已經存下來的步數，不重複。存不到 5 筆時全部拿來用。
             picked = [entry[0] for entry in batch]
             assert picked == sorted(set(picked)) and picked[-1] <= count and len(picked) == min(BATCH, count)
             for step, old, best, new in batch:
@@ -119,8 +122,8 @@ def walk(model):
     return count, mismatched
 
 
-play, recall = data["self"], data["memory"]
-walked = {name: walk(model) for name, model in (("self", play), ("memory", recall))}
+play, recall, patient = data["self"], data["memory"], data["warm"]
+walked = {name: walk(model, warmup) for name, model, warmup in (("self", play, 0), ("memory", recall, 0), ("warm", patient, WARMUP))}
 steps = sum(count for count, _ in walked.values())
 # 戊的 1210 步裡有 5 步，網頁重算的估計和訓練當下差 0.01。所以網頁顯示這一步的估計時，直接用訓練當下記下的數字。
 assert walked["self"] == (1210, 5)
@@ -193,8 +196,35 @@ assert (min(marks), max(marks)) == (233, 308)
 assert recall["curves"] == dict(average=[61.5, 70.8, 89.2, 96.5, 97.7], lowest=[21.4, 49.8, 29.2, 86.9, 92.5],
                                 highest=[99.1, 94.9, 98.3, 100.0, 100.0])
 
+# 庚：和己一樣，但是前 39 步只存不學。第 40 步在第 12 局，庚存夠 40 筆，第一次調整網路。
+assert walked["warm"] == (1128, 11)
+assert all(batch == [] for batch in patient["batches"][:WARMUP - 1]) and len(patient["batches"][WARMUP - 1]) == BATCH
+assert all(shot == data["initial"] for shot in patient["snapshots"][:WARMUP - 1]) and patient["learn"][WARMUP - 1][0] == 12
+# 庚還沒學的時候等於隨機亂按，前 40 步跳了 21 次。己從第 1 步就開始學，前 40 步只跳 12 次。
+assert [sum(frame[2] == "jump" for frame in model["learn"][:WARMUP]) for model in (patient, recall)] == [21, 12]
+# 庚前兩次測試幾乎全撞（0 局、47 局），因為那時才剛開始學。最後兩次測試都是 1000 局。
+waited = patient["progress"]
+assert waited[:4] == [0, 47, 503, 963] and waited[-2:] == [1000, 1000]
+assert (min(waited[15:]), round(sum(waited[15:]) / 150, 1), round(sum(waited) / 300, 1)) == (719, 89.1, 74.7)
+# 庚練完 300 局，剛好在 2.50 公尺改選繼續跑，測試 1000 局全部跳過。
+# 可是庚在 5.15 公尺以外也選跳，起始距離在 5.15 公尺以上的 854 局一出發就多跳一次，各扣 1 分。
+# 平均是 9 − 854 ÷ 1000 = 8.146，四捨五入成 8.15 分。
+assert patient["test"] == dict(episodes=1000, clears=1000, hits=0, average=8.15) and handover(patient["weights"]) == 250
+far = [distance for distance in range(TOO_CLOSE, START[1]) if forward(patient["weights"], distance)[1] > forward(patient["weights"], distance)[0]]
+assert far == [*range(150, 250), *range(515, 600)]
+starts = random.Random(SEED + 1)
+assert sum(starts.randrange(*START) >= 515 for _ in range(TESTS)) == 854
+# 後半段，庚的界線在 2.44 到 2.75 公尺之間，沒有比己的 2.40 到 2.66 公尺穩。
+ends = {frame[0]: index for index, frame in enumerate(patient["learn"])}
+spots = [handover(patient["snapshots"][ends[count]]) for count in range(TEST_EVERY, EPISODES + 1, TEST_EVERY)]
+assert (min(spots[15:]), max(spots[15:])) == (244, 275)
+# 換 20 個亂數種子：庚練完 30 局平均 64.4%，沒有比己的 61.5% 快多少，還是輸給戊的 75.7%。
+# 庚練完 300 局平均 92%，比己的 89.2% 高一點。最差的種子從己的 29.2% 變成 75.7%。
+assert patient["curves"] == dict(average=[64.4, 69.9, 92.0, 97.3, 97.8], lowest=[5.1, 42.3, 75.7, 92.4, 94.5],
+                                 highest=[100.0, 93.2, 100.0, 100.0, 100.0])
+
 # 測試重播：前 20 局的每一步都照網路的估計選最高分的動作。
-for model in (copy, play, recall):
+for model in (copy, play, recall, patient):
     distance, episode, ended = None, 0, True
     for frame in model["demo"]:
         steps += 1
@@ -205,9 +235,10 @@ for model in (copy, play, recall):
         values = forward(model["weights"], distance)
         assert item["distance"] == distance and item["reason"] == "best" and item["action"] == ACTIONS[values[1] > values[0]]
         assert (item["next_distance"], item["reward"], item["outcome"]) == move(distance, item["action"])
-        assert round(values[ACTIONS.index(item["action"])], 2) == item["old"] == item["new"]
+        # 網頁重算的估計最多和訓練當下差 0.01，所以網頁顯示選的那個動作時，直接用訓練當下記下的數字。
+        assert abs(values[ACTIONS.index(item["action"])] - item["old"]) < 0.006 and item["old"] == item["new"]
         ended, distance = item["outcome"] is not None, item["next_distance"]
     assert ended and episode == 20
 
-print(f"丁的 {len(copy['frames'])} 個畫面、戊的 {len(play['learn'])} 步和己的 {len(recall['learn'])} 步都通過核對，連同測試重播共 {steps} 步。")
+print(f"丁的 {len(copy['frames'])} 個畫面、戊的 {len(play['learn'])} 步、己的 {len(recall['learn'])} 步和庚的 {len(patient['learn'])} 步都通過核對，連同測試重播共 {steps} 步。")
 print(f"戊每 10 局測一次，跳過 {min(progress)} 到 {max(progress)} 局；網路改選繼續跑的距離在 {min(points) / 100} 到 {max(points) / 100} 公尺之間。")

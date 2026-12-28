@@ -30,17 +30,18 @@
                 <h2>這次換掉什麼？</h2>
                 <p><strong>遊戲和 <a href="jump.html">第 18A 題</a>完全一樣。</strong>障礙物每一格畫面靠近 1 公尺，恐龍每一格畫面選「繼續跑」或「跳」。恐龍在 1.5 到 2.5 公尺之間起跳才跳得過。恐龍跳過得 10 分，撞上扣 10 分，每跳一次扣 1 分。</p>
                 <p><strong>這次只換掉分數表。</strong>第 18A 題的機器人先把距離切成幾段，再查表上那一列。這一題的機器人把距離（例如 2.23）直接丟進神經網路（neural network），網路吐出兩個數字：「繼續跑」值幾分、「跳」值幾分。機器人不用先決定距離要切多寬。</p>
-                <p>三台機器人用同一個網路：12 顆 ReLU，一共 50 個參數，一開始每個距離都估 0 分。三台只差在「拿什麼資料來調整網路」。</p>
+                <p>四台機器人用同一個網路：12 顆 ReLU，一共 50 個參數，一開始每個距離都估 0 分。四台只差在「拿什麼資料來調整網路」。</p>
                 <table class="robots">
                     <thead><tr><th>機器人</th><th>答案從哪裡來？</th><th>它每次調整網路，看幾筆資料？</th></tr></thead>
                     <tbody>
                         <tr><td>丁</td><td>丁不玩遊戲，直接照抄第 18A 題乙練習完的分數表</td><td>丁把 450 個距離一起看</td></tr>
                         <tr><td>戊</td><td>戊自己玩 300 局，用網路自己的估計算目標</td><td>戊只看剛走的那 1 步</td></tr>
                         <tr><td>己</td><td>己和戊一樣自己玩 300 局</td><td>己把走過的每一步存起來，每次抽 5 筆一起看</td></tr>
+                        <tr><td>庚</td><td>庚和己一樣自己玩 300 局</td><td>庚和己一樣抽 5 筆，但是先存夠 40 筆才開始調整網路</td></tr>
                     </tbody>
                 </table>
-                <p>戊和己練習時，每一步有 20% 的機率探索。</p>
-                <p><strong>這題比什麼？</strong>請比較三台的曲線怎麼變，以及展示時誰比較常跳過障礙。丁示範網路學得會。戊示範一次只看 1 筆會不穩。己示範多看幾筆有沒有幫助。</p>
+                <p>戊、己、庚練習時，每一步有 20% 的機率探索。</p>
+                <p><strong>這題比什麼？</strong>請比較四台的曲線怎麼變，以及展示時誰比較常跳過障礙。丁示範網路學得會。戊示範一次只看 1 筆會不穩。己示範多看幾筆有沒有幫助。庚示範先存一些經驗再開始學有沒有幫助。</p>
             </section>
             <p class="prerequisite">開始前請先讀 <a id="primer" href="notes/18b_jump_network.html">不查表，改問神經網路，會發生什麼事？</a></p>
             <p id="intro"></p>
@@ -49,6 +50,7 @@
                     <button data-method="copy">丁・照抄乙的表</button>
                     <button data-method="self">戊・一次看 1 筆</button>
                     <button data-method="memory">己・一次抽 5 筆</button>
+                    <button data-method="warm">庚・先存 40 筆再學</button>
                 </div>
                 <button id="reset">↺ 從頭開始</button>
             </section>
@@ -74,7 +76,7 @@
                             <tbody id="spill-rows"></tbody>
                         </table>
                         <table class="estimates" id="batch">
-                            <thead><tr><th>己抽到哪一筆？</th><th>那一步做了什麼？</th><th>目標怎麼算？</th><th>調整前</th><th>調整後</th></tr></thead>
+                            <thead><tr><th>機器人抽到哪一筆？</th><th>那一步做了什麼？</th><th>目標怎麼算？</th><th>調整前</th><th>調整後</th></tr></thead>
                             <tbody id="batch-rows"></tbody>
                         </table>
                         <p id="shift"></p>
@@ -105,18 +107,18 @@
                 </aside>
             </div>
             <section class="panel tests" id="tests">
-                <h2>五台機器人遇到同樣的 1000 個起始距離，結果如何？</h2>
+                <h2>六台機器人遇到同樣的 1000 個起始距離，結果如何？</h2>
                 <p>測試時機器人不探索，也不調整表或網路。甲和乙是第 18A 題查表的機器人，測試用的 1000 個起始距離和這一題相同。上面的重播只播放前 20 局。</p>
                 <table>
                     <thead><tr><th>機器人</th><th>機器人怎麼估分數？</th><th>機器人要記幾個數字？</th><th>機器人跳過幾局？</th><th>機器人撞上幾局？</th><th>機器人平均每局拿幾分？</th></tr></thead>
                     <tbody id="results"></tbody>
                 </table>
-                <h2>戊和己練習的時候，成績穩不穩？</h2>
+                <h2>戊、己、庚練習的時候，成績穩不穩？</h2>
                 <p id="progress-note"></p>
-                <svg id="progress-chart" viewBox="0 0 640 190" role="img" aria-label="戊和己每練習 10 局測試一次的成功率"></svg>
-                <p class="key"><span><i class="self"></i>戊，一次看 1 筆</span><span><i class="memory"></i>己，一次抽 5 筆</span></p>
-                <h2>戊和己多練一點會不會好？</h2>
-                <p>下表換了 20 個亂數種子，列出機器人練習到某一局時，測試 1000 局平均跳過幾成。甲、乙、丙是第 18A 題查表的機器人。戊和己那兩列的小字是 20 個種子裡最差到最好的成績。丁不玩遊戲，所以不在這張表上。</p>
+                <svg id="progress-chart" viewBox="0 0 640 190" role="img" aria-label="戊、己、庚每練習 10 局測試一次的成功率"></svg>
+                <p class="key"><span><i class="self"></i>戊，一次看 1 筆</span><span><i class="memory"></i>己，一次抽 5 筆</span><span><i class="warm"></i>庚，先存 40 筆再學</span></p>
+                <h2>戊、己、庚多練一點會不會好？</h2>
+                <p>下表換了 20 個亂數種子，列出機器人練習到某一局時，測試 1000 局平均跳過幾成。甲、乙、丙是第 18A 題查表的機器人。戊、己、庚那三列的小字是 20 個種子裡最差到最好的成績。丁不玩遊戲，所以不在這張表上。</p>
                 <table>
                     <thead id="curve-head"></thead>
                     <tbody id="curve-rows"></tbody>

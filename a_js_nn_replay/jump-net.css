@@ -84,3 +84,12 @@
     #batch { font-size: 12px; }
     #batch td:nth-child(3) { white-space: normal; }
 }
+/* 庚的線用綠色。 */
+#progress-chart .line.warm { stroke: var(--accent); }
+#progress-chart circle.warm { fill: var(--accent); }
+.key .warm { background: var(--accent); }
+/* 四顆按鈕在窄螢幕排成兩排。 */
+@media (max-width: 640px) {
+    .toolbar .segment { flex-wrap: wrap; }
+    .toolbar .segment button { flex: 1 1 45%; }
+}

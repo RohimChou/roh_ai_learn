@@ -3,9 +3,9 @@ import { highlight } from "./highlight.js";
 
 const get = (id) => document.getElementById(id);
 const actions = { run: "繼續跑", jump: "跳" };
-const models = { copy: "丁", self: "戊", memory: "己" };
-// 戊和己自己玩遊戲，丁不玩。
-const players = ["self", "memory"];
+const models = { copy: "丁", self: "戊", memory: "己", warm: "庚" };
+// 戊、己、庚自己玩遊戲，丁不玩。
+const players = ["self", "memory", "warm"];
 const data = await fetch("training/26_18b_jump_network/replay.json").then(response => response.json());
 // 重播檔每一步是一列數字，這裡照 fields 的順序換成有名字的欄位。
 const named = (values) => Object.fromEntries(data.fields.map((field, index) => [field, values[index]]));
@@ -23,7 +23,7 @@ const LEFT = -50;
 const episodes = data.self.learn.at(-1).episode;
 // 丁對答案時對照的三個距離：該跳的、太早跳的、還很遠的。
 const SAMPLES = [223, 294, 523];
-const steps = { copy: { learn: 0, demo: 0 }, self: { learn: 0, demo: 0 }, memory: { learn: 0, demo: 0 } };
+const steps = Object.fromEntries(Object.keys(models).map(key => [key, { learn: 0, demo: 0 }]));
 let mode = new URLSearchParams(location.search).get("mode") === "demo" ? "demo" : "learn";
 let method = "copy";
 let when = "after";
@@ -81,7 +81,7 @@ function where(point) {
     return `在 ${meters(point)} 公尺以內選跳，${meters(point)} 公尺開始改選繼續跑`;
 }
 
-// 現在選的機器人（戊或己）走完前 count 步時的參數。
+// 現在選的機器人（戊、己或庚）走完前 count 步時的參數。
 const weightsAt = (count) => count ? data[method].snapshots[count - 1] : data.initial;
 const handovers = Object.fromEntries(players.map(key => [key, [data.initial, ...data[key].snapshots].map(handover)]));
 
@@ -117,7 +117,7 @@ function moments() {
     }
     const { learn: frames, progress } = data[method];
     const find = (text, test) => ({ label: text, step: frames.findIndex(test) + 1 });
-    // 戊和己每 10 局測試一次。這裡跳到成績最差和最好的那次測試之前的最後一步。
+    // 每 10 局測試一次。這裡跳到成績最差和最好的那次測試之前的最後一步。
     const tested = (text, clears) => {
         const count = data.test_every * (progress.indexOf(clears) + 1);
         return { label: `${text}（練完第 ${count} 局）`, step: frames.findLastIndex(frame => frame.episode === count) + 1 };
@@ -126,6 +126,8 @@ function moments() {
         find("看第一次跳過障礙", frame => frame.outcome === "clear"),
         find("看第一次沒跳就撞上", frame => frame.action === "run" && frame.outcome === "hit"),
         find("看第一次太早跳", frame => frame.action === "jump" && frame.outcome === "hit"),
+        // 庚存夠經驗以後第一次調整網路的那一步。
+        ...(method === "warm" ? [{ label: `看庚存夠 ${data.warmup} 筆、第一次調整網路`, step: data.warmup }] : []),
         tested("看測試成績最差的時候", Math.min(...progress)),
         tested("看測試成績最好的時候", Math.max(...progress)),
         { label: "看練習的最後一步", step: frames.length },
@@ -177,7 +179,7 @@ function stairs(action) {
 }
 
 // weights 是要畫的曲線。ghost 是另一個時間點的參數，畫成淡色線。distance 是障礙物現在的距離。
-// picks 是己這一步抽到的經驗各在哪個距離，畫成橫軸上的小三角形。
+// picks 是己或庚這一步抽到的經驗各在哪個距離，畫成橫軸上的小三角形。
 function drawPlot(weights, { ghost = null, distance = null, picks = [] } = {}) {
     const point = handover(weights);
     const values = distance === null ? null : estimate(weights, distance);
@@ -246,10 +248,11 @@ function renderCopy(step) {
     showCopyCode(epoch, loss, weights);
 }
 
-// 戊和己的練習，以及三台機器人的測試重播。
+// 戊、己、庚的練習，以及四台機器人的測試重播。
 function renderPlay(step, learning) {
     const model = models[method];
-    const batching = learning && method === "memory";
+    // 己和庚會把經驗存起來再抽。庚還沒存夠時，這一步抽到的是空的。
+    const batching = learning && "batches" in data[method];
     const frames = learning ? data[method].learn : data[method].demo;
     // 第 0 步只讀第一筆的起始距離，恐龍還沒選動作。
     const frame = frames[Math.max(0, step - 1)];
@@ -293,19 +296,26 @@ function renderPlay(step, learning) {
         : `${asked}，${model}選分數最高的${actions[action]}。`;
     const gap = round(target - old);
     const compare = gap > 0 ? `目標比它高 ${show(gap)} 分` : gap < 0 ? `目標比它低 ${show(-gap)} 分` : "和目標一樣";
-    // 己這一步抽到哪幾筆經驗。每一筆是 [第幾步存的, 調整前的估計, 下一個距離的最高估計, 調整後的估計]。
-    const batch = batching && step ? data.memory.batches[step - 1] : [];
+    // 這一步抽到哪幾筆經驗。每一筆是 [第幾步存的, 調整前的估計, 下一個距離的最高估計, 調整後的估計]。
+    const batch = batching && step ? data[method].batches[step - 1] : [];
+    // 庚還沒存夠 40 筆：這一步只存不學。
+    const waiting = batching && step > 0 && !batch.length;
+    get("batch").hidden = !batch.length;
+    if (waiting) get("when").hidden = true;
     get("formula").innerHTML = !step ? "按「下一步」看這一局的第一步。"
         : !learning ? `${model}出發前，網路估${cell}值 ${show(old)} 分，這一步實拿 ${show(reward)} 分`
-        : batching ? `己存了 ${step} 筆經驗，這次抽 ${batch.length} 筆一起看`
+        : waiting ? `${model}存了 ${step} 筆經驗，還不到 ${data.warmup} 筆，這一步只存不學`
+        : batching ? `${model}存了 ${step} 筆經驗，這次抽 ${batch.length} 筆一起看`
         : (ended ? `目標 = 這一步實拿 = ${show(target)} 分` : `目標 = ${show(reward)} + ${data.discount} × ${show(nextBest)} = ${show(target)} 分`) +
             `<br>網路估${cell}：${show(old)} → ${show(frame.new)} 分`;
     const next = ended ? null : estimate(before, following);
     if (next) next[next.jump > next.run ? "jump" : "run"] = nextBest;
     get("reason").textContent = !learning ? "測試時機器人不探索，也不調整網路，每一步都選網路估計最高的動作。"
         : !step ? "按右邊的按鈕可以直接跳到關鍵的那一步。"
-        : batching ? `己先把剛走的這一步存起來，再從存下來的 ${step} 筆經驗裡隨機抽 ${batch.length} 筆` + (step < data.batch ? `（還存不到 ${data.batch} 筆，所以全部拿來用）` : "") + "。" +
-            "己用現在的網路替每一筆重新算目標，把每一筆的相差一起算進去，只調整一次參數。" +
+        : waiting ? `${model}要先存夠 ${data.warmup} 筆經驗才開始調整網路。這段時間網路每個距離都估 0 分，兩個動作一樣高，所以${model}等於隨機亂按。` +
+            `${model}亂按的時候，各種距離都會試到跳和繼續跑，存下來的經驗比較多樣。`
+        : batching ? `${model}先把剛走的這一步存起來，再從存下來的 ${step} 筆經驗裡隨機抽 ${batch.length} 筆` + (step < data.batch ? `（還存不到 ${data.batch} 筆，所以全部拿來用）` : "") + "。" +
+            `${model}用現在的網路替每一筆重新算目標，把每一筆的相差一起算進去，只調整一次參數。` +
             (batch.some(([index]) => index === step) ? "" : "這次沒有抽到剛走的這一步。它已經存起來了，之後還有機會被抽到。")
         : (ended ? "戊這一局結束，沒有下一步可查，目標就是這一步實拿的分數。"
             : `下一個距離是 ${meters(following)} 公尺。戊把 ${meters(following)} 丟進網路，網路吐出${describe(next)}，最高是 ${show(nextBest)} 分。`) +
@@ -334,13 +344,15 @@ function renderPlay(step, learning) {
     }
     if (learning && step) {
         const [was, now] = [handover(before), handover(after)];
-        get("shift").textContent = (was === now ? `這次調整以後，網路${where(now)}，和調整前一樣。` : `調整前，網路${where(was)}。調整後，網路${where(now)}。`) +
-            "正確答案是在 2.5 公尺改選繼續跑。";
+        get("shift").textContent = waiting ? `${model}這一步沒有調整網路，網路還是每個距離都估 0 分。`
+            : (was === now ? `這次調整以後，網路${where(now)}，和調整前一樣。` : `調整前，網路${where(was)}。調整後，網路${where(now)}。`) +
+                "正確答案是在 2.5 公尺改選繼續跑。";
     }
     drawPlot(weights, { ghost: learning && step ? (when === "before" ? after : before) : null, distance, picks: batch.map(([index]) => frames[index - 1].distance) });
     const reference = `虛線是第 18A 題乙的分數表，${model}看不到，只給你對照。`;
     get("guide").textContent = !learning ? `直線標出這一步開始時障礙物的距離。${model}選兩條實線裡比較高的那個動作。`
         : !step ? `${model}的網路還沒調整過，每個距離都估 0 分。${reference}`
+        : waiting ? `直線標出${model}這一步的距離 ${meters(distance)} 公尺。${model}還沒開始調整網路，兩條線都貼在 0 分。${reference}`
         : `直線標出${model}這一步的距離 ${meters(distance)} 公尺。實線是${when === "after" ? "更新後" : "更新前"}的曲線，淡色線是${when === "after" ? "更新前" : "更新後"}的曲線。` +
             (batching ? `橫軸上的小三角形標出這次抽到的 ${batch.length} 筆經驗各在哪個距離。` : "") + reference;
     if (learning && step) {
@@ -367,7 +379,7 @@ function render() {
     segment("mode", mode, value => { mode = value; when = "after"; });
     segment("method", method, value => { method = value; when = "after"; });
     segment("when", when, value => { when = value; });
-    get("intro").textContent = !learning ? `丁對完 ${data.epochs} 輪答案，戊和己各練習完 ${episodes} 局。這次三台遇到同樣的起始距離，只問網路，不探索，也不調整網路。`
+    get("intro").textContent = !learning ? `丁對完 ${data.epochs} 輪答案，戊、己、庚各練習完 ${episodes} 局。這次四台遇到同樣的起始距離，只問網路，不探索，也不調整網路。`
         : copying ? `按「播放」連續看丁對 ${data.epochs} 輪答案，或按「下一步」慢慢看。前 50 輪每一步是一輪，之後每一步是 10 輪。`
         : `按「播放」連續看${model}練習 ${episodes} 局，或按「下一步」慢慢看。右邊的按鈕可以直接跳到關鍵的那一步。`;
     get("progress").style.width = 100 * step / total() + "%";
@@ -378,7 +390,7 @@ function render() {
     get("formula").hidden = learning && copying;
     get("shift").hidden = !learning || copying || !step;
     get("spill").hidden = !learning || method !== "self" || !step;
-    get("batch").hidden = !learning || method !== "memory" || !step;
+    get("batch").hidden = true;
     get("history").hidden = !learning || (!copying && !step);
     get("leap").hidden = !learning || copying;
     get("tests").hidden = learning;
@@ -450,7 +462,7 @@ function showCopyCode(epoch, loss, weights) {
     const squares = round(gaps[0] ** 2 + gaps[1] ** 2);
     const wrap = (value) => value < 0 ? `(${show(value)})` : show(value);
     showLines("丁怎麼對答案？", "這段 Java 風格虛擬碼（pseudocode）跟著丁的進度代入數字，註解固定看 2.23 公尺這個距離。程式用公分記距離，223 就是 2.23 公尺。", [
-        ["", "training/26_18b_jump_network/main.py 第 56–65 行的 create_network 建立網路，第 79–98 行的 copy_table 對答案。"],
+        ["", "training/26_18b_jump_network/main.py 第 57–66 行的 create_network 建立網路，第 80–99 行的 copy_table 對答案。"],
         ...networkLines(weights, 223),
         [`for (int epoch = 1; epoch <= ${data.epochs}; epoch++) {`, `丁現在對完 ${epoch} 輪。`, "gap"],
         ["    double total = 0;", ""],
@@ -473,7 +485,7 @@ function showPlayCode({ distance, action, old, reward, outcome, next_distance: f
     const index = Object.keys(actions).indexOf(action);
     const gap = round(old - target);
     showLines("戊怎麼用一步的經驗調整網路？", "這段 Java 風格虛擬碼（pseudocode）跟著戊的進度代入數字。算目標的方法和第 18A 題一樣，折扣因子（discount factor）是 0.9。差別在最後一步：戊調整的是網路的參數。", [
-        ["", "training/26_18b_jump_network/main.py 第 110–116 行的 learn_once 調整網路，第 137–168 行的 play 算出目標。"],
+        ["", "training/26_18b_jump_network/main.py 第 111–117 行的 learn_once 調整網路，第 138–171 行的 play 算出目標。"],
         ...networkLines(before, distance),
         ["double target = reward;", `這一步實拿 ${show(reward)} 分，目標先取 ${show(reward)} 分。`, "gap"],
         ["if (!ended) {", ended ? "戊這一局結束，跳過下一行。" : `恐龍還沒跳過也沒撞上，下一個距離是 ${meters(following)} 公尺。`],
@@ -485,18 +497,32 @@ function showPlayCode({ distance, action, old, reward, outcome, next_distance: f
     ]);
 }
 
-// 己的註解用這一步抽到的第一筆經驗當例子。
+// 己和庚的註解用這一步抽到的第一筆經驗當例子。庚多一段「還沒存夠就先不學」。
 function showBatchCode(step, batch, frames, before) {
+    const model = models[method];
+    const patient = method === "warm";
+    const source = ["", "training/26_18b_jump_network/main.py 第 120–135 行的 learn_batch 調整網路，第 138–171 行的 play 存經驗、抽經驗。"];
+    const save = ["memory.add(justPlayed);", `${model}把剛走的這一步存起來，現在一共存了 ${step} 筆經驗。`, "gap"];
+    // 庚存不到 40 筆時，在這裡就結束這一步。
+    const wait = !patient ? [] : [
+        [`if (memory.size() < ${data.warmup}) {`, batch.length ? `${model}已經存夠 ${data.warmup} 筆，跳過下一行。` : `${model}只存了 ${step} 筆，還不到 ${data.warmup} 筆。`],
+        ["    return;", batch.length ? "" : `${model}這一步只存不學，網路沒有改變。`, batch.length ? "" : "active"],
+        ["}", ""],
+    ];
+    if (!batch.length) {
+        return showLines(`${model}存夠經驗以前在做什麼？`, `這段 Java 風格虛擬碼（pseudocode）跟著${model}的進度代入數字。${model}要先存夠 ${data.warmup} 筆經驗，才開始抽經驗、調整網路。`, [source, save, ...wait]);
+    }
     const [index, was, best] = batch[0];
     const past = frames[index - 1];
     const column = Object.keys(actions).indexOf(past.action);
     const goal = round(past.reward + (best === null ? 0 : data.discount * best));
     const gap = round(was - goal);
-    showLines("己怎麼用存下來的經驗調整網路？", `這段 Java 風格虛擬碼（pseudocode）跟著己的進度代入數字，註解用這次抽到的第一筆（第 ${index} 步）當例子。算目標的方法和戊一樣，差別是己一次算 ${batch.length} 筆，再一起調整。`, [
-        ["", "training/26_18b_jump_network/main.py 第 119–134 行的 learn_batch 調整網路，第 137–168 行的 play 存經驗、抽經驗。"],
+    showLines(`${model}怎麼用存下來的經驗調整網路？`, `這段 Java 風格虛擬碼（pseudocode）跟著${model}的進度代入數字，註解用這次抽到的第一筆（第 ${index} 步）當例子。算目標的方法和戊一樣，差別是${model}一次算 ${batch.length} 筆，再一起調整。`, [
+        source,
         ...networkLines(before, past.distance),
-        ["memory.add(justPlayed);", `己把剛走的這一步存起來，現在一共存了 ${step} 筆經驗。`, "gap"],
-        [`List<Step> batch = pickRandom(memory, ${data.batch});`, `己這次抽到第 ${batch.map(([picked]) => picked).join("、")} 步。`],
+        save,
+        ...wait,
+        [`List<Step> batch = pickRandom(memory, ${data.batch});`, `${model}這次抽到第 ${batch.map(([picked]) => picked).join("、")} 步。`],
         ["double total = 0;", ""],
         ["for (Step past : batch) {", `下面的註解看第 ${index} 步：${meters(past.distance)} 公尺選${actions[past.action]}，實拿 ${show(past.reward)} 分。`],
         ["    double target = past.reward;", `目標先取這一步的 ${show(past.reward)} 分。`],
@@ -506,18 +532,19 @@ function showBatchCode(step, batch, frames, before) {
         [`    double error = estimate(past.meters)[past.action] - target;`, `現在的網路估 ${show(was)} 分，和目標相差 ${show(was)} − ${goal < 0 ? `(${show(goal)})` : show(goal)} = ${show(gap)}。`],
         ["    total += error * error / 2;", `${batch.length} 筆各算一個相差，平方後加起來。`],
         ["}", ""],
-        ["adjustParameters(total / batch.size());", `己把 ${batch.length} 筆平均以後，只調整一次參數。PyTorch 用的是 loss.backward() 和 optimizer.step()。`, "active"],
+        ["adjustParameters(total / batch.size());", `${model}把 ${batch.length} 筆平均以後，只調整一次參數。PyTorch 用的是 loss.backward() 和 optimizer.step()。`, "active"],
         ["", `→ 調整後，estimate(${meters(past.distance)})[${column}] 回傳 ${show(batch[0][3])}。`],
     ]);
 }
 
-// 測試結果：五台機器人遇到同樣的 1000 個起始距離。甲和乙的成績來自第 18A 題。
+// 測試結果：六台機器人遇到同樣的 1000 個起始距離。甲和乙的成績來自第 18A 題。
 const rows = [
     [null, "甲（第 18A 題）", "查分數表，每 1 公尺切一段", "5 列 × 2 個動作 = 10 個", data.table_tests.coarse],
     [null, "乙（第 18A 題）", "查分數表，每 0.5 公尺切一段", "9 列 × 2 個動作 = 18 個", data.table_tests.fine],
     ["copy", "丁", "問神經網路，網路照抄乙的分數表", "50 個參數", data.copy.test],
     ["self", "戊", `問神經網路，網路自己玩 ${episodes} 局，一次看 1 筆`, "50 個參數", data.self.test],
     ["memory", "己", `問神經網路，網路自己玩 ${episodes} 局，一次抽 ${data.batch} 筆`, "50 個參數", data.memory.test],
+    ["warm", "庚", `問神經網路，和己一樣，但是先存夠 ${data.warmup} 筆才開始學`, "50 個參數", data.warm.test],
 ];
 for (const [key, model, how, size, test] of rows) {
     const item = get("results").insertRow();
@@ -525,7 +552,7 @@ for (const [key, model, how, size, test] of rows) {
     for (const text of [model, how, size, `${test.clears} 局`, `${test.hits} 局`, `${show(test.average)} 分`]) item.insertCell().textContent = text;
 }
 
-// 戊和己每練習 10 局測試一次的成功率，畫在同一張圖上。
+// 戊、己、庚每練習 10 局測試一次的成功率，畫在同一張圖上。
 const range = (key) => {
     const { progress } = data[key];
     const [worst, best] = [Math.min(...progress), Math.max(...progress)];
@@ -535,7 +562,7 @@ const range = (key) => {
     return `${models[key]}的成功率最低是 ${worst / 10}%（練完第 ${tested(worst)} 局），最高是 ${best / 10}%（練完第 ${tested(best)} 局）。` +
         `後半段的 ${late.length} 次測試裡，${models[key]}最低是 ${Math.min(...late) / 10}%。`;
 };
-get("progress-note").textContent = `戊和己每練習 ${data.test_every} 局就停下來測試 1000 局，各測了 ${data.self.progress.length} 次。` + range("self") + range("memory");
+get("progress-note").textContent = `戊、己、庚每練習 ${data.test_every} 局就停下來測試 1000 局，各測了 ${data.self.progress.length} 次。` + players.map(range).join("");
 const count = data.self.progress.length;
 const px = (index) => 46 + 580 * index / (count - 1);
 const py = (clears) => 160 - 140 * clears / 1000;
@@ -548,7 +575,7 @@ get("progress-chart").innerHTML =
     players.map(key => `<polyline class="line ${key}" points="${data[key].progress.map((clears, index) => `${px(index).toFixed(1)},${py(clears).toFixed(1)}`).join(" ")}"/>` +
         data[key].progress.map((clears, index) => `<circle class="${key}" cx="${px(index)}" cy="${py(clears)}" r="2.5"/>`).join("")).join("");
 
-// 換 20 個亂數種子的平均成功率。戊和己另外列出最差和最好的種子。
+// 換 20 個亂數種子的平均成功率。戊、己、庚另外列出最差和最好的種子。
 get("curve-head").innerHTML = "<tr><th>機器人怎麼估分數？</th>" + data.checkpoints.map(played => `<th>練習 ${played} 局</th>`).join("") + "</tr>";
 const tables = { coarse: "甲查分數表，每 1 公尺切一段", fine: "乙查分數表，每 0.5 公尺切一段", tiny: "丙查分數表，每 1 公分切一段" };
 for (const [key, name] of Object.entries(tables)) {
@@ -556,7 +583,7 @@ for (const [key, name] of Object.entries(tables)) {
     item.insertCell().textContent = name;
     for (const rate of data.table_curves[key]) item.insertCell().textContent = `跳過 ${rate}%`;
 }
-for (const [key, name] of [["self", "戊問神經網路，一次看 1 筆"], ["memory", `己問神經網路，一次抽 ${data.batch} 筆`]]) {
+for (const [key, name] of [["self", "戊問神經網路，一次看 1 筆"], ["memory", `己問神經網路，一次抽 ${data.batch} 筆`], ["warm", `庚和己一樣，先存夠 ${data.warmup} 筆才開始學`]]) {
     const item = get("curve-rows").insertRow();
     item.dataset.method = key;
     item.insertCell().textContent = name;
