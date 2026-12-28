@@ -473,17 +473,22 @@ double[] estimate(double meters) {
 }
 
 // ② 戊選動作。對應 main.py 的 choose。
+// choose 回傳 0 代表繼續跑，回傳 1 代表跳。
+// scores[0] 是繼續跑的分數，scores[1] 是跳的分數。
 int choose(double[] scores, Random random) {
     // 戊有兩成的機會探索：戊不看分數，隨機選一個動作。
+    // random.nextInt(2) 隨機回傳 0 或 1，也就是隨機選繼續跑或跳。
     if (random.nextDouble() &lt; 0.2) return random.nextInt(2);
     // 兩個動作同分時，戊也隨機選一個。
     if (scores[0] == scores[1]) return random.nextInt(2);
     // 其他時候，戊選分數高的動作。
+    // 跳的分數比較高時回傳 1（跳），否則回傳 0（繼續跑）。
     return scores[1] > scores[0] ? 1 : 0;
 }
 
 // ③ 遊戲走一步，規則和第 18A 題相同。對應 main.py 的 move。
 Step move(double meters, int action) {
+    // action 是 1 代表戊選了跳。
     if (action == 1) {
         // 恐龍跳一次，障礙物靠近 2 公尺。恐龍每跳一次固定扣 1 分。
         double landing = meters - 2;
