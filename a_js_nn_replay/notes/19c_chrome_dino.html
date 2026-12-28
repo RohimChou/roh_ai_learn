@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>我們怎麼跟 Stanford 比成績？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page">
+            <a href="../">‹ 首頁</a>
+            <h1>我們怎麼跟 Stanford 比成績？</h1>
+            <p class="meta">2026-12-28 · 第 19C 題會在第 19B 題平衡桿之後挑戰，目前尚未實作。</p>
+            <p class="key-point">我們要讓神經網路（neural network）玩 Chrome 恐龍。訓練結束後，你和模型用同一版遊戲各跑 20 局，比平均分。Stanford 團隊用 Pygame 實作遊戲，跨版本的分數只供參考。</p>
+
+            <h2>① 模型怎麼學會何時跳？</h2>
+            <p>恐龍從地面開始自動往前跑。模型每次可以選「跳」或「繼續跑」。恐龍跳起來後要等落地才能再跳。跑得越遠，遊戲分數越高，撞到障礙物就結束這一局。訓練時，每局結束後遊戲歸零，模型保留學到的權重（weights）。</p>
+            <p>假設仙人掌距離恐龍還有 120 像素。每格畫面前進 6 像素時，恐龍還有 20 格才會碰到它。速度加倍後，恐龍只剩 10 格。<strong>同樣距離下，原本來得及的起跳時機，現在可能太晚了。</strong></p>
+            <p>第一版先讓小型神經網路讀取最近障礙物的距離、高度、寬度和相對速度。我們用強化學習（reinforcement learning）讓模型自己試出兩個動作的價值。Stanford 的多層感知器（Multilayer Perceptron，MLP）則用監督式學習（supervised learning），依碰撞時恐龍正在上升、下降或仍在地面，修正下次起跳的時機。</p>
+
+            <h2>② Stanford 團隊跑了幾分？</h2>
+            <p>下表採用報告第 5 頁表 1 的成績。作者邀請有過千分紀錄的玩家參加，海報註明測試時遊戲會加速。</p>
+            <table class="note-table wide">
+                <thead>
+                    <tr><th scope="col">誰怎麼玩？</th><th scope="col">20 局平均拿幾分？</th><th scope="col">單局最高拿幾分？</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>恐龍一落地就跳</td><td>拿 41 分</td><td>拿 111 分</td></tr>
+                    <tr><td>MLP 讀取障礙物特徵</td><td>拿 469 分</td><td>拿 1,335 分</td></tr>
+                    <tr><td>熟練玩家親自操作</td><td>拿 910 分</td><td>拿 1,500 分</td></tr>
+                    <tr><td>深度 Q 學習（Deep Q-Learning）模型讀取畫面</td><td>拿 1,216 分</td><td>拿 2,501 分</td></tr>
+                </tbody>
+            </table>
+            <p>同一組作者的海報表 1 把 MLP 的平均分列為 232 分、最高分列為 458 分。兩份資料都沒有說明差異的原因。兩份資料都把深度 Q 學習的平均分列為 1,216 分。</p>
+
+            <h2>③ 我們怎麼測才公平？</h2>
+            <p>先固定遊戲版本、速度設定、障礙物和計分規則，讓「一落地就跳」當基準（baseline）。你和模型都只用跳躍鍵。測試時模型停止更新權重，關閉隨機探索（exploration）。每組保留全部 20 局分數，算平均分、最高分和標準差（standard deviation）。固定速度和逐漸加速的成績分開算。</p>
+            <p>如果想挑戰看畫面的版本，再照報告第 3.1、4.3 節，把連續四張畫面各縮成 80 × 80 的灰階圖，交給卷積神經網路（Convolutional Neural Network，CNN）。作者將折扣因子（discount factor）設為 0.95，恐龍撞到障礙物時，模型收到 −100 的獎勵（reward）。這是訓練時的訊號，排行榜記錄的是遊戲分數。</p>
+
+            <h2>④ 原始資料在哪裡？</h2>
+            <p>Junjie Ke、Yiwei Zhao 和 Honghao Wei 在 2016 年完成 Stanford CS221 與 CS229 聯合專題 <cite>AI for Chrome Offline Dinosaur Game</cite>。Stanford 公開了<a href="https://cs229.stanford.edu/projects2016.html">專題目錄</a>、<a href="https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf">完整報告</a>和<a href="https://cs229.stanford.edu/proj2016/poster/KeZhaoWei-AIForChromeOfflineDinosaurGame-poster.pdf">海報</a>。目前沒查到作者公開的遊戲程式和模型權重。</p>
+            <p>我們尚未撰寫第 19C 題的訓練程式。開始時可參考第 17 題的訓練與測試流程，程式放在專案的 <code>a_js_nn_replay/<wbr>training/<wbr>26_17_ice/<wbr>main.py</code> 和同目錄的 <code>check_results.py</code>。</p>
+        </main>
+    </body>
+</html>
