@@ -79,6 +79,55 @@ kbd { font: inherit; font-weight: 650; margin: 0 .2em; padding: .05em .45em; bac
 #game-message { position: absolute; inset: 16% 0 auto; text-align: center; font-size: .9em; font-weight: 700; pointer-events: none; }
 #game-message span { display: inline-block; padding: .35em 1.1em; background: #fffdf7ee; border-radius: 999px; box-shadow: 0 0 0 1px #183c3226; }
 
+/* 第二章 · 重播：上面一排控制鈕，下面兩個畫面各玩同一關 */
+.arcade { --distance: #f47230; --frames: #257de0; }
+.key { display: inline-block; flex: none; width: 1.3em; height: 4px; border-radius: 2px; vertical-align: middle; }
+.key.distance { background: var(--distance); }
+.key.frames { background: var(--frames); }
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: .5em .7em; font-size: .74em; }
+.transport label { cursor: default; white-space: nowrap; }
+.transport input { position: static; opacity: 1; flex: 1 1 8em; min-width: 6em; accent-color: var(--green); }
+.transport output { flex: 1 1 100%; color: var(--muted); }
+button, select { font: inherit; color: inherit; padding: .3em .8em; background: var(--paper); border: 1px solid #b9cdc0; border-radius: 8px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--green); }
+button:disabled { opacity: .45; cursor: default; }
+.lane { display: grid; gap: .35em; width: min(100%, 720px); margin-inline: auto; }
+.lane p { display: flex; align-items: center; gap: .6em; font-size: .74em; min-height: 2.2em; }
+.lane p span { color: var(--muted); }
+.lane canvas { display: block; width: 100%; aspect-ratio: 800 / 185; border-radius: 10px; box-shadow: 0 0 0 1px #183c3220; }
+
+/* 第二章 · 成績 */
+table { border-collapse: collapse; width: 100%; font-size: .86em; }
+th, td { padding: .5em .7em; text-align: right; border-bottom: 1px solid var(--line); font-weight: 400; }
+th:first-child, td:first-child, .results th:nth-child(2), .results td:nth-child(2) { text-align: left; }
+thead th { font-size: .82em; font-weight: 650; color: var(--muted); }
+tbody th { font-weight: 650; }
+.results { flex: 1; align-self: start; }
+.winner > * { background: #e9f3ec; font-weight: 700; }
+
+/* 第二章 · 門檻：兩張折線圖並排，縱軸刻度相同 */
+.charts { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4%; align-items: center; --distance: #f47230; --frames: #257de0; }
+.chart { position: relative; display: block; --series: var(--distance); }
+#chart-frames { --series: var(--frames); }
+figcaption { display: flex; align-items: center; gap: .5em; font-size: .86em; font-weight: 650; }
+.chart svg { display: block; width: 100%; overflow: visible; cursor: crosshair; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .tick { font-size: 12px; fill: var(--muted); }
+.chart .label { font-size: 12.5px; font-weight: 650; fill: var(--ink); }
+.chart .reference { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart .series { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .marker { fill: var(--series); stroke: var(--paper); stroke-width: 2; }
+.chart .hairline { stroke: #7d9886; stroke-width: 1; }
+/* 第一章的 figure div 有設欄寬和間距，這裡要蓋掉，三行字才會由上往下排 */
+.chart .tooltip { position: absolute; top: 3.6em; display: grid; grid-template-columns: auto; gap: 0; padding: .5em .8em; font-size: .72em; line-height: 1.5; white-space: nowrap; background: var(--paper); border-radius: 8px; box-shadow: 0 0 0 1px #183c3226, 0 6px 16px #183c3220; pointer-events: none; }
+.tooltip[hidden] { display: none; }
+.tooltip strong { font-size: 1.15em; }
+.tooltip span { color: var(--muted); }
+.table-view { font-size: .8em; }
+.table-view summary { cursor: pointer; color: var(--green); font-weight: 650; }
+.tables { display: grid; grid-template-columns: 1fr 1fr; gap: 4%; margin-top: .6em; }
+
 .experiment {
     flex: 1;
     display: grid;
@@ -164,6 +213,7 @@ meter::-moz-meter-bar { background: var(--bar); border-radius: 3px; }
     .cover p { max-width: none; }
     .experiment { padding: 18px 14px; gap: 28px; }
     .readout { grid-template-columns: repeat(3, auto); }
+    .charts, .tables { grid-template-columns: 1fr; gap: 18px; }
     .features, .film { margin: 12px 0; }
     .features div, .film span { height: 65px; }
     article { padding: 0; }

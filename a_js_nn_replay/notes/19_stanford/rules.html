@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>第二章 · 不用訓練的規則能跑多遠？</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="slides.css" />
+    <script src="slides.js" defer></script>
+    <script type="module" src="rules.js"></script>
+</head>
+<body>
+    <header>
+        <nav aria-label="第二章投影片">
+            <a class="brand" href="index.html">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#144f43"/><path d="M6 22h5v-6h5v-6h5" fill="none" stroke="#fffcec" stroke-width="3"/><circle cx="24" cy="20" r="3" fill="#ffb251"/></svg>
+                恐龍實驗室
+            </a>
+            <span class="chapter">第二章 · 不用訓練的規則</span>
+            <div class="tabs">
+                <a href="#replay" aria-current="step">重播</a>
+                <a href="#scores">成績</a>
+                <a href="#thresholds">門檻</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="replay" aria-labelledby="replay-question">
+            <div class="top"><span>同一關　/　兩條規則各玩一次</span><b>01 / 03</b></div>
+            <h2 id="replay-question">只看距離的規則，會在哪裡撞上？</h2>
+            <div class="arcade">
+                <div class="transport">
+                    <label>關卡 <select id="level"></select></label>
+                    <button type="button" id="toggle">▶ 播放</button>
+                    <button type="button" id="back">◀ 前一幀</button>
+                    <button type="button" id="forward">下一幀 ▶</button>
+                    <label>速度
+                        <select id="rate">
+                            <option value="6">每秒 6 幀（慢動作）</option>
+                            <option value="60" selected>每秒 60 幀（正常）</option>
+                            <option value="240">每秒 240 幀（快轉）</option>
+                        </select>
+                    </label>
+                    <button type="button" id="before-crash">跳到上面撞上前 1 秒</button>
+                    <input type="range" id="seek" min="0" max="5400" value="0" aria-label="目前在第幾幀" />
+                    <output id="clock" for="seek">第 0 幀</output>
+                </div>
+                <div class="lane">
+                    <p><i class="key distance"></i><select id="upper-rule" aria-label="上面的畫面用哪一條規則"></select><span id="upper-status" aria-live="off"></span></p>
+                    <canvas id="upper-canvas" role="img" aria-label="照上面選的規則玩這一關的畫面。"></canvas>
+                </div>
+                <div class="lane">
+                    <p><i class="key frames"></i><b id="lower-rule"></b><span id="lower-status" aria-live="off"></span></p>
+                    <canvas id="lower-canvas" role="img" aria-label="照「看剩幾幀」的規則玩同一關的畫面。"></canvas>
+                </div>
+            </div>
+            <footer><span>兩個畫面是同一關，仙人掌出現的位置和時間完全一樣，只有起跳的規則不同。恐龍撞上後，那個畫面會停住。</span><a class="next" href="#scores">看 20 關的成績 ↓</a></footer>
+        </section>
+
+        <section id="scores" aria-labelledby="scores-question">
+            <div class="top"><span>測試關卡　/　第 101 到 120 關</span><b>02 / 03</b></div>
+            <h2 id="scores-question">四條規則各玩 20 關，誰過關？</h2>
+            <p id="scores-lead"></p>
+            <table class="results">
+                <thead>
+                    <tr><th scope="col">規則</th><th scope="col">門檻怎麼來</th><th scope="col">20 關平均</th><th scope="col">最高</th><th scope="col">標準差</th><th scope="col">過關</th></tr>
+                </thead>
+                <tbody id="scores-body"></tbody>
+            </table>
+            <p class="takeaway" id="scores-takeaway"></p>
+            <footer><span>撐滿 90 秒就過關，過關的分數每一關都相同。這 20 關只用來算成績，挑門檻和設計遊戲規則時都沒有看過。</span><a class="next" href="#thresholds">門檻怎麼挑的 ↓</a></footer>
+        </section>
+
+        <section id="thresholds" aria-labelledby="thresholds-question">
+            <div class="top"><span>驗證關卡　/　第 1 到 20 關</span><b>03 / 03</b></div>
+            <h2 id="thresholds-question">門檻設多少？兩條規則各試 40 個</h2>
+            <p>每個門檻都在驗證關卡玩 20 關，平均分最高的那個才拿去測試關卡算成績。把滑鼠移到圖上可以看每個門檻的成績。</p>
+            <div class="charts">
+                <figure class="chart" id="chart-distance">
+                    <figcaption><i class="key distance"></i>看距離：不到幾像素就跳？</figcaption>
+                </figure>
+                <figure class="chart" id="chart-frames">
+                    <figcaption><i class="key frames"></i>看剩幾幀：剩不到幾幀就跳？</figcaption>
+                </figure>
+            </div>
+            <details class="table-view">
+                <summary>用表格看 80 個門檻的成績</summary>
+                <div class="tables">
+                    <table><thead><tr><th scope="col">不到幾像素就跳</th><th scope="col">平均分</th><th scope="col">過關</th></tr></thead><tbody id="table-distance"></tbody></table>
+                    <table><thead><tr><th scope="col">剩不到幾幀就跳</th><th scope="col">平均分</th><th scope="col">過關</th></tr></thead><tbody id="table-frames"></tbody></table>
+                </div>
+            </details>
+            <p class="takeaway" id="thresholds-takeaway"></p>
+            <footer><span>好幾個門檻並列最高時，取中間那個。兩條規則試的門檻一樣多，調整的機會才相同。</span><a class="next" href="index.html">回第一章 ↑</a></footer>
+        </section>
+    </main>
+</body>
+</html>

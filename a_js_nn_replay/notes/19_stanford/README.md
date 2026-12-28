@@ -1,4 +1,7 @@
-# 恐龍實驗室 · 第一章
+# 恐龍實驗室
+**第一章**（`index.html`）介紹 Stanford 的專題，並讓讀者親手玩一局。**[第二章](http://localhost:8001/rules.html)**（`rules.html`）讓四條不用訓練的規則各玩 20 關，當成之後神經網路要比的基準（baseline）。
+
+## 第一章
 第一章用五張可垂直捲動的投影片介紹 Stanford 的 [2016 年專題報告](https://cs229.stanford.edu/proj2016/report/KeZhaoWei-AIForChromeOfflineDinosaurGame-report.pdf)。讀者可以在第二張按空白鍵親手玩一局。讀者可以改變第三張的速度，第四張會沿用這個速度。最後一張列出報告表 1 的二十局平均分。
 
 ## 如何啟動？
@@ -25,3 +28,26 @@ python3 -m http.server 8001 -b 127.0.0.1 -d a_js_nn_replay/notes/19_stanford
 - `slides.js` 更新速度示例與目前頁次。
 - `game.js` 只放遊戲規則：恐龍怎麼跳、仙人掌怎麼出現、怎麼算撞上和分數。改規則時要連 Python 版一起改。
 - `play.js` 把遊戲畫到第二張投影片上，並接收空白鍵和點擊。
+- `draw.js` 把遊戲畫到畫布上，試玩和第二章的重播共用。
+
+## 第二章做了什麼？
+第二章有三張投影片：重播、成績、門檻。成績和門檻都由 Python 算好存成 `rules.json`，網頁只負責顯示。重播是網頁照同一條規則即時玩一次。
+
+| 規則 | 門檻怎麼來 | 測試關卡 20 關平均 | 過關 |
+| :-- | :-- | --: | --: |
+| 一落地就跳 | 不用門檻 | 14 分 | 0 關 |
+| 不到 200 像素就跳 | 直接沿用 Stanford 報告的數字 | 14.7 分 | 0 關 |
+| 不到 130 像素就跳 | 在驗證關卡從 40 個門檻挑出來 | 284.75 分 | 0 關 |
+| 剩不到 15 幀就跳 | 在驗證關卡從 40 個門檻挑出來 | 1,658 分 | 20 關 |
+
+- 門檻在第 1 到 20 關（驗證關卡）挑，成績用第 101 到 120 關（測試關卡）算。設計遊戲規則時看過驗證關卡，沒看過測試關卡。
+- 改了遊戲規則或實驗設定後，在專案根目錄依序執行下面兩行。第一行重算 `rules.json`，第二行核對 Python、JS 和投影片引用的數字。
+
+```bash
+python3 a_js_nn_replay/training/26_19_dino/main.py
+python3 a_js_nn_replay/training/26_19_dino/check_results.py
+```
+
+- `rules.html` 提供三張投影片。`rules.js` 負責重播、成績表和門檻圖。
+- `players.js` 只放規則怎麼決定要不要跳，Python 版是 `training/26_19_dino/main.py` 的 `wants_jump`。
+- `rules.json` 是 `main.py` 的輸出，不要手改。

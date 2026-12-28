@@ -1,10 +1,11 @@
-"""核對遊戲規則，並用 Node.js 確認 Python 版（game.py）和 JS 版（notes/19_stanford/game.js）逐幀相同。"""
+"""核對遊戲規則和基準實驗，並用 Node.js 確認 Python 版和 JS 版（notes/19_stanford）逐幀相同。"""
 import json
 import subprocess
 from pathlib import Path
 
 import game as rules
-from game import Cactus, Game, create_game, nearest_cactus, score, step
+import main
+from game import Cactus, Game, create_game, score, step
 
 LEVELS = range(1, 21)
 # 每一種玩法都讓兩邊各玩 20 關。亂跳的玩法是為了走到平常不會出現的狀態，例如在空中撞上。
@@ -21,16 +22,12 @@ POLICIES = [
 
 
 def wants_jump(game: Game, policy: str, value: int, random_state: list[int]) -> bool:
-    """依玩法決定這一幀要不要跳。JS 版在 check_browser_game 的 script 裡，兩邊寫法要一樣"""
+    """main.py 的規則之外，檢查時多加「從不跳」和「亂跳」兩種玩法。JS 版在 check_browser_game 的 script 裡"""
     if policy == "never": return False
-    if policy == "always": return True
     if policy == "random":
         random_state[0] = (random_state[0] * 16807) % 2147483647
         return random_state[0] % value == 0
-    nearest = nearest_cactus(game)
-    if nearest is None: return False
-    if policy == "distance": return nearest.distance < value
-    return nearest.distance / game.speed < value
+    return main.wants_jump(game, policy, value)
 
 
 def play(level: int, policy: str, value: int, trace: list | None = None) -> Game:
@@ -125,18 +122,15 @@ def check_rules():
 def check_browser_game():
     cases = [(level, policy, value) for policy, value in POLICIES for level in LEVELS]
     script = """
-        import { RULES, CACTI, createGame, step, nearestCactus } from './notes/19_stanford/game.js';
+        import { RULES, CACTI, createGame, step } from './notes/19_stanford/game.js';
+        import { wantsJump as ruleWantsJump } from './notes/19_stanford/players.js';
         function wantsJump(game, policy, value, randomState) {
             if (policy === 'never') return false;
-            if (policy === 'always') return true;
             if (policy === 'random') {
                 randomState[0] = (randomState[0] * 16807) % 2147483647;
                 return randomState[0] % value === 0;
             }
-            const nearest = nearestCactus(game);
-            if (nearest === null) return false;
-            if (policy === 'distance') return nearest.distance < value;
-            return nearest.distance / game.speed < value;
+            return ruleWantsJump(game, policy, value);
         }
         const traces = JSON.parse(process.argv[1]).map(([level, policy, value]) => {
             const game = createGame(level);
@@ -182,6 +176,51 @@ def check_browser_game():
     print(f"Python 和 JS 在 {len(cases)} 局（{len(POLICIES)} 種玩法各 {len(LEVELS)} 關）共 {frames} 幀，每一幀的狀態都相同。")
 
 
+def check_baseline():
+    """核對基準實驗：投影片讀的 rules.json 是不是最新的，還有投影片和筆記引用的數字"""
+    result = json.loads(main.OUTPUT.read_text())
+    # rules.json 要和現在的程式重跑一次的結果相同，免得改了規則卻忘了重跑 main.py
+    assert result == json.loads(json.dumps(main.experiment())), "請重跑 main.py"
+
+    # 挑門檻的關卡和算成績的關卡不能重疊，兩條規則試的門檻要一樣多
+    assert not set(main.VALIDATION_LEVELS) & set(main.TEST_LEVELS)
+    assert len(main.DISTANCE_CANDIDATES) == len(main.FRAMES_CANDIDATES) == 40
+
+    players = {player["id"]: player for player in result["players"]}
+    assert (players["distance"]["value"], players["frames"]["value"]) == (130, 15)
+    # 看剩幾幀：12 到 19 幀在驗證關卡都 20 關全過，取中間的 15 幀
+    assert [row["value"] for row in result["tuning"]["frames"] if row["cleared"] == 20] == list(range(12, 20))
+    # 看距離：40 個門檻在驗證關卡沒有過任何一關
+    assert all(row["cleared"] == 0 for row in result["tuning"]["distance"])
+    tests = {name: player["test"] for name, player in players.items()}
+    assert (tests["frames"]["average"], tests["frames"]["cleared"], tests["frames"]["deviation"]) == (1658, 20, 0)
+    assert (tests["distance"]["average"], tests["distance"]["best"], tests["distance"]["cleared"]) == (284.75, 720, 0)
+    assert tests["distance"]["deviation"] == 200.4 and set(tests["distance"]["hits"]) == {"巨大的"}
+    assert (tests["stanford"]["average"], tests["stanford"]["cleared"]) == (14.7, 0)
+    assert (tests["always"]["average"], tests["always"]["cleared"]) == (14, 0)
+    assert result["clear_score"] == 1658
+
+    # 重播頁是用 JS 即時照規則玩的，確認它玩出來的每一關和 rules.json 記的相同
+    cases = [(level, player["policy"], player["value"]) for player in result["players"] for level in result["test_levels"]]
+    script = """
+        import { createGame, step, score, nearestCactus } from './notes/19_stanford/game.js';
+        import { wantsJump } from './notes/19_stanford/players.js';
+        console.log(JSON.stringify(JSON.parse(process.argv[1]).map(([level, policy, value]) => {
+            const game = createGame(level);
+            while (!game.over) step(game, wantsJump(game, policy, value));
+            return [score(game), game.frame, game.cleared ? null : nearestCactus(game).name];
+        })));
+    """
+    output = json.loads(subprocess.check_output(
+        ["node", "--input-type=module", "-e", script, json.dumps(cases)], cwd=Path(__file__).resolve().parents[2]
+    ))
+    expected = [[test["scores"][index], test["end_frames"][index], test["hits"][index]]
+                for test in (player["test"] for player in result["players"]) for index in range(len(result["test_levels"]))]
+    assert output == expected
+    print(f"基準實驗檢查通過：rules.json 是最新的，重播頁的 JS 在 {len(cases)} 局玩出來的分數、結束的幀數和撞到的仙人掌都相同。")
+
+
 if __name__ == "__main__":
     check_rules()
     check_browser_game()
+    check_baseline()

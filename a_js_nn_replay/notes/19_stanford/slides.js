@@ -35,6 +35,9 @@ function markCurrent() {
 for (const input of speeds) input.addEventListener("change", showSpeed);
 window.addEventListener("scroll", markCurrent, { passive: true });
 window.addEventListener("resize", markCurrent);
-window.addEventListener("pageshow", showSpeed);
-showSpeed();
+// 只有第一章有速度示例，其他章節共用這個檔時跳過
+if (speeds.length > 0) {
+    window.addEventListener("pageshow", showSpeed);
+    showSpeed();
+}
 markCurrent();
