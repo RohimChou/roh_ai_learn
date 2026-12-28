@@ -255,3 +255,8 @@
 .note-plot figcaption .jump { background: var(--negative); }
 /* 文末的執行指令很長，窄螢幕要能換行。 */
 .note-page .meta code { overflow-wrap: anywhere; }
+/* 第 18B 題的網路圖：細線是每一個權重，藍色算「繼續跑」，橘色算「跳」。 */
+.network .thin { stroke-width: 1; opacity: .55; }
+.network .thin.run, .network .box.run { stroke: var(--positive); }
+.network .thin.jump, .network .box.jump { stroke: var(--negative); }
+.network .box.run, .network .box.jump { stroke-width: 2; }
