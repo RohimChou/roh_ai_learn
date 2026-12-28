@@ -77,6 +77,8 @@ h3 { font-size: clamp(22px, 2vw, 28px); }
 .outline li::before { content: "0" counter(part); font: 700 1.9em ui-monospace, monospace; color: var(--orange); }
 .outline li b { font-size: 1.3em; }
 .outline li span { color: var(--muted); }
+/* 大綱裡要強調的句子用比較亮的紅色，和淺綠底的對比仍有 4.5 以上 */
+.outline em { color: #d42a20; }
 .closing { flex: 1; display: grid; align-content: center; justify-items: center; gap: .5em; text-align: center; }
 .closing h1 { font-size: clamp(64px, 9vw, 120px); line-height: 1.1; }
 /* 封面的題目比較長，字縮小一點，兩行才排得下 */
