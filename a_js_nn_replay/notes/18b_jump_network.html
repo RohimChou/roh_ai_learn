@@ -443,7 +443,20 @@ void playEpisode(Random random) {
             <p><strong>第 2 列的「跳」為什麼已經是 −0.07 分？</strong>戊還沒在 3.23 公尺跳過。第 1 步調整的是整個網路共用的參數，所以 3.23 公尺的「跳」也跟著變低，<a href="#spill">第 6 節</a>說明原因。</p>
             <p><strong>第 3 列的目標是 9 分，為什麼估計只多 0.01 分？</strong>Adam 這一步把每個參數調不到 0.01。2.23 公尺只有 3 顆 ReLU 有輸出，所以這幾個參數加起來只讓估計變動 0.01 分。戊要在這附近跳過很多次，估計才會慢慢靠近 9 分。</p>
             <p><strong>最內層的四件事各怎麼做？</strong>下面依照 ①②③⑤ 的順序列出。<code>estimate</code> 是網路本身，丁、戊、己和庚共用。</p>
-            <pre class="note-code java"><code>// ① 戊問網路。對應 main.py 的 create_network 和 estimate。
+            <pre class="note-code java"><code>// 網路的 50 個參數是全域變數，下面的函式共用這一份。
+// createNetwork 填入一開始的數字，estimate 只讀，adjustParameters 是唯一會改參數的地方。
+// 12 顆 ReLU 各有一個斜率，一開始都是 1。
+double[] slope = new double[12];
+// 12 顆 ReLU 各有一個偏差值，一開始是負的折點：-1.2、-1.6、…、-5.6。
+double[] bias = new double[12];
+// 「繼續跑」和「跳」對 12 顆 ReLU 各有一個權重，一開始都是 0。
+double[] runWeight = new double[12];
+double[] jumpWeight = new double[12];
+// 「繼續跑」和「跳」各有一個偏差值，一開始都是 0。
+double runBias;
+double jumpBias;
+
+// ① 戊問網路。對應 main.py 的 create_network 和 estimate。
 double[] estimate(double meters) {
     // 兩個輸出各有一個偏差值，一開始都是 0。
     double[] scores = {runBias, jumpBias};
