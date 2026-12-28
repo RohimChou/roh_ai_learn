@@ -361,18 +361,94 @@
             </table>
             <p><strong>怎麼在畫面上確認？</strong>你在「AI 學習」選庚，按「下一步」，會看到算式寫著「還不到 40 筆，這一步只存不學」，右邊的兩條線都貼在 0 分。你按右邊的「看庚存夠 40 筆、第一次調整網路」，會看到庚第一次抽 5 筆、兩條線第一次離開 0 分。</p>
 
-            <h2 id="learn-step">補充：完整虛擬碼怎麼問網路、調整網路？</h2>
-            <p>下面的 <code>estimate</code> 是網路本身，丁和戊共用。<code>learnStep</code> 是戊學一步的流程，例子是第 1 局第 1 步：障礙物在 5.23 公尺，戊選跳。動作 0 是繼續跑，動作 1 是跳。</p>
-            <pre class="note-code java"><code>// 來源：training/26_18b_jump_network/main.py
-// 第 57–66 行的 create_network 建立網路。
-// 第 69–72 行的 estimate 問網路。
-// 第 111–117 行的 learn_once 是戊的調整方法。
-// 第 120–135 行的 learn_batch 是己和庚的調整方法。
-// 第 138–171 行的 play 把上面幾件事串起來。
+            <h2 id="learn-step">補充：戊從第 1 局到第 300 局的完整虛擬碼</h2>
+            <p>戊的程式分成三層，外層呼叫內層。動作 0 是繼續跑，動作 1 是跳。例子固定用戊的第 1 局：障礙物從 5.23 公尺出發。</p>
+            <table class="note-table full steps">
+                <thead><tr><th>哪一層？</th><th>函式叫什麼？</th><th>這一層重複做什麼？</th><th>戊實際做了幾次？</th></tr></thead>
+                <tbody>
+                    <tr><td>最外層</td><td><code>trainWu</code></td><td>戊先練習 10 局，再停下來測試 1000 局。</td><td>戊重複 30 次，共練習 300 局。</td></tr>
+                    <tr><td>中間層</td><td><code>playEpisode</code></td><td>戊走一步就調整一次網路，直到這一局結束。</td><td>戊在 300 局裡共走 1210 步。</td></tr>
+                    <tr><td>最內層</td><td><code>estimate</code>、<code>choose</code>、<code>move</code>、<code>learnOnce</code></td><td>戊走一步時依序做這四件事。</td><td>戊每一步都做一輪。</td></tr>
+                </tbody>
+            </table>
+            <p><strong>最外層做什麼？</strong>戊只有在「練習」時調整網路。「測試」只是量成績，戊不探索，也不調整網路。</p>
+            <pre class="note-code java"><code>// 對應 main.py 的 self_play。
+class Step {
+    double meters;       // 戊走這一步以前，障礙物的距離
+    int action;          // 0 是繼續跑，1 是跳
+    int reward;          // 這一步實拿的分數
+    double nextMeters;   // 戊走這一步以後，障礙物的距離
+    String outcome;      // 這一局還沒結束是 null，跳過是 "clear"，撞上是 "hit"
+}
+
+int[] trainWu() {
+    // 網路一開始對每個距離都估 0 分。
+    createNetwork();
+    // 這個亂數決定每一局的起始距離，也決定戊哪一步探索。
+    Random random = new Random(18);
+    int[] progress = new int[30];
+
+    for (int round = 0; round &lt; 30; round++) {
+        // 戊練習 10 局，邊玩邊調整網路。
+        for (int episode = 0; episode &lt; 10; episode++) {
+            playEpisode(random);
+        }
+        // 戊停下來測試 1000 局，記下跳過幾局。
+        // 例：戊練習完前 10 局（共 43 步），測試跳過 815 局。
+        progress[round] = test();
+    }
+    // 例：[815, 862, 876, …, 989, 876]
+    return progress;
+}</code></pre>
+            <p><strong>中間層做什麼？</strong>戊玩一局。迴圈每轉一圈是一步，一步有六件事。註解裡的例子是第 1 局第 1 步。</p>
+            <pre class="note-code java"><code>// 對應 main.py 的 play。
+void playEpisode(Random random) {
+    // 每一局的起始距離是 5.00 到 5.99 公尺之間的隨機數。例：第 1 局抽到 5.23。
+    double meters = 5.00 + random.nextInt(100) / 100.0;
+    String outcome = null;
+
+    while (outcome == null) {
+        // ① 戊問網路：這個距離，繼續跑和跳各值幾分？例：[0, 0]。
+        double[] scores = estimate(meters);
+        // ② 戊選動作。例：戊抽到探索，隨機選到 1（跳）。
+        int action = choose(scores, random);
+        // ③ 遊戲走一步。例：障礙物落在 3.23 公尺，這一步扣 1 分，這一局還沒結束。
+        Step step = move(meters, action);
+
+        // ④ 戊算目標。戊先把目標設為這一步實拿的分數。
+        double target = step.reward;
+        // 這一局還沒結束時，戊再問網路下一個距離最高估幾分，打九折加進目標。
+        // 程式先把最高分四捨五入到小數第二位，畫面上的算式才能驗算。
+        // 例：-1 + 0.9 × 0 = -1。
+        if (step.outcome == null) {
+            target += 0.9 * max(estimate(step.nextMeters));
+        }
+
+        // ⑤ 戊調整網路。例：estimate(5.23)[1] 從 0 變成 -0.23。
+        learnOnce(meters, action, target);
+
+        // ⑥ 戊從下一個距離繼續走。這一局結束時，迴圈停下來。
+        meters = step.nextMeters;
+        outcome = step.outcome;
+    }
+}</code></pre>
+            <p><strong>第 1 局實際怎麼走？</strong>第 1 局有三步，<code>while</code> 迴圈轉了三圈。每一欄對應上面的編號。</p>
+            <table class="note-table full steps">
+                <thead><tr><th>戊在哪個距離？</th><th>① 網路估<br>[繼續跑, 跳]</th><th>② 戊選什麼？</th><th>③ 遊戲發生什麼？</th><th>④ 目標是幾分？</th><th>⑤ 戊選的動作<br>估計怎麼變？</th></tr></thead>
+                <tbody>
+                    <tr><td>5.23 公尺</td><td>[0, 0]</td><td>戊抽到探索，隨機選到跳。</td><td>障礙物落在 3.23 公尺。這一步扣 1 分，這一局繼續。</td><td><span class="line">−1 + 0.9 × 0 = −1</span></td><td>跳從 0 分變成 −0.23 分。</td></tr>
+                    <tr><td>3.23 公尺</td><td>[0, −0.07]</td><td>戊選分數高的繼續跑。</td><td>障礙物落在 2.23 公尺。這一步 0 分，這一局繼續。</td><td><span class="line">0 + 0.9 × 0 = 0</span></td><td>繼續跑維持 0 分。</td></tr>
+                    <tr><td>2.23 公尺</td><td>[0, −0.05]</td><td>戊抽到探索，隨機選到跳。</td><td>障礙物落在 0.23 公尺。恐龍跳過，這一步拿 9 分，這一局結束。</td><td>9。這一局結束，戊不問下一個距離。</td><td>跳從 −0.05 分變成 −0.04 分。</td></tr>
+                </tbody>
+            </table>
+            <p><strong>第 2 列的「跳」為什麼已經是 −0.07 分？</strong>戊還沒在 3.23 公尺跳過。第 1 步調整的是整個網路共用的參數，所以 3.23 公尺的「跳」也跟著變低，<a href="#spill">第 6 節</a>說明原因。</p>
+            <p><strong>第 3 列的目標是 9 分，為什麼估計只多 0.01 分？</strong>Adam 這一步把每個參數調不到 0.01。2.23 公尺只有 3 顆 ReLU 有輸出，所以這幾個參數加起來只讓估計變動 0.01 分。戊要在這附近跳過很多次，估計才會慢慢靠近 9 分。</p>
+            <p><strong>最內層的四件事各怎麼做？</strong>下面依照 ①②③⑤ 的順序列出。<code>estimate</code> 是網路本身，丁、戊、己和庚共用。</p>
+            <pre class="note-code java"><code>// ① 戊問網路。對應 main.py 的 create_network 和 estimate。
 double[] estimate(double meters) {
     // 兩個輸出各有一個偏差值，一開始都是 0。
     double[] scores = {runBias, jumpBias};
-    for (int i = 0; i < 12; i++) {
+    for (int i = 0; i &lt; 12; i++) {
         // 第 i 顆 ReLU 在自己的折點以前輸出 0，過了折點才開始上升。
         // 例：第一顆的折點在 1.2 公尺，meters 是 5.23 時輸出 5.23 − 1.2 = 4.03。
         double hidden = max(0, slope[i] * meters + bias[i]);
@@ -384,20 +460,38 @@ double[] estimate(double meters) {
     return scores;
 }
 
-void learnStep(double meters, int action) {
-    // 恐龍跳一次，障礙物靠近 2 公尺。例：5.23 − 2 = 3.23 公尺。
-    double nextMeters = meters - (action == 1 ? 2 : 1);
-    // 恐龍落地時障礙物還很遠，這一跳只扣 1 分，reward 是 -1。
-    int reward = rewardOf(meters, action);
+// ② 戊選動作。對應 main.py 的 choose。
+int choose(double[] scores, Random random) {
+    // 戊有兩成的機會探索：戊不看分數，隨機選一個動作。
+    if (random.nextDouble() &lt; 0.2) return random.nextInt(2);
+    // 兩個動作同分時，戊也隨機選一個。
+    if (scores[0] == scores[1]) return random.nextInt(2);
+    // 其他時候，戊選分數高的動作。
+    return scores[1] > scores[0] ? 1 : 0;
+}
 
-    // 戊先把目標設為這一步的獎勵（-1 分）。
-    double target = reward;
-    // 這一局還沒結束，所以戊問網路下一個距離最高估幾分，打九折加進目標。
-    // 例：-1 + 0.9 × 0 = -1。
-    if (!isEnd(meters, action)) {
-        target += 0.9 * max(estimate(nextMeters));
+// ③ 遊戲走一步，規則和第 18A 題相同。對應 main.py 的 move。
+Step move(double meters, int action) {
+    if (action == 1) {
+        // 恐龍跳一次，障礙物靠近 2 公尺。恐龍每跳一次固定扣 1 分。
+        double landing = meters - 2;
+        // 恐龍落地時障礙物在 0.5 公尺以內：恐龍跳過，拿 10 − 1 = 9 分。
+        if (landing &lt; 0.5) return new Step(meters, action, 9, landing, "clear");
+        // 障礙物在 0.5 到 1.5 公尺之間：恐龍一落地就撞上，拿 −10 − 1 = −11 分。
+        if (landing &lt; 1.5) return new Step(meters, action, -11, landing, "hit");
+        // 障礙物還很遠：恐龍只扣起跳的 1 分，這一局繼續。
+        return new Step(meters, action, -1, landing, null);
     }
+    // 恐龍繼續跑，障礙物靠近 1 公尺。
+    double closer = meters - 1;
+    // 障礙物進到 1.5 公尺以內：恐龍撞上，拿 −10 分。
+    if (closer &lt; 1.5) return new Step(meters, action, -10, closer, "hit");
+    // 其他時候恐龍拿 0 分，這一局繼續。
+    return new Step(meters, action, 0, closer, null);
+}
 
+// ⑤ 戊調整網路。對應 main.py 的 learn_once。
+void learnOnce(double meters, int action, double target) {
     // 網路原本估 0 分，和目標相差 0 − (-1) = 1。
     double error = estimate(meters)[action] - target;
     // PyTorch 的 loss.backward() 算出 50 個參數各該往哪邊調。
@@ -405,8 +499,32 @@ void learnStep(double meters, int action) {
     // 調整以後，estimate(5.23)[1] 回傳 -0.23。
     adjustParameters(error);
 }</code></pre>
-            <p><strong>丁用的是同一段程式嗎？</strong>丁用同一個 <code>estimate</code>。丁沒有 <code>learnStep</code>：丁把 450 個距離各問一次，和乙的表相減、平方、取平均，再呼叫一次 <code>adjustParameters</code>。</p>
-            <p><strong>己的程式差在哪？</strong>己把 <code>learnStep</code> 換成下面的 <code>learnFromMemory</code>。算目標的那幾行和戊一樣，只是外面多一個迴圈。例子是己走的第 5 步。</p>
+            <p><strong>測試和練習差在哪？</strong>測試用同一個 <code>estimate</code> 和 <code>move</code>，但是少了探索、算目標和調整網路。</p>
+            <pre class="note-code java"><code>// 對應 main.py 的 test。
+int test() {
+    // 每次測試都重新建立同一個亂數，所以 1000 局的起始距離每次都一樣。
+    Random random = new Random(19);
+    int clears = 0;
+    for (int episode = 0; episode &lt; 1000; episode++) {
+        double meters = 5.00 + random.nextInt(100) / 100.0;
+        String outcome = null;
+        while (outcome == null) {
+            double[] scores = estimate(meters);
+            // 戊只選分數高的動作。兩個動作同分時，戊選繼續跑。
+            int action = scores[1] > scores[0] ? 1 : 0;
+            Step step = move(meters, action);
+            meters = step.nextMeters;
+            outcome = step.outcome;
+        }
+        if (outcome.equals("clear")) {
+            clears++;
+        }
+    }
+    // 例：戊練習完 300 局，最後一次測試回傳 876。
+    return clears;
+}</code></pre>
+            <p><strong>丁用的是同一段程式嗎？</strong>丁用同一個 <code>estimate</code>。丁沒有 <code>trainWu</code> 和 <code>playEpisode</code>，因為丁不玩遊戲：丁把 450 個距離各問一次，和乙的表相減、平方、取平均，再呼叫一次 <code>adjustParameters</code>，這樣重複 1000 輪。</p>
+            <p><strong>己的程式差在哪？</strong>己的 <code>trainWu</code> 多準備一個空的 <code>memory</code>。己的 <code>playEpisode</code> 把第 ④、⑤ 步換成 <code>learnFromMemory(memory, step)</code>，其他四步和戊相同。<code>learnFromMemory</code> 算目標的那幾行和戊一樣，只是外面多一個迴圈。例子是己走的第 5 步。</p>
             <pre class="note-code java"><code>void learnFromMemory(List&lt;Step&gt; memory, Step justPlayed) {
     // 己先把剛走的這一步存起來。己現在存了 5 筆經驗。
     memory.add(justPlayed);
@@ -418,7 +536,7 @@ void learnStep(double meters, int action) {
         // 以第 1 步存的那一筆為例：恐龍在 5.23 公尺跳，扣 1 分，障礙物落在 3.23 公尺。
         double target = past.reward;
         // 己用現在的網路重新算目標：-1 + 0.9 × 0 = -1。
-        if (!past.ended) {
+        if (past.outcome == null) {
             target += 0.9 * max(estimate(past.nextMeters));
         }
         // 現在的網路估 -0.72 分，和目標相差 -0.72 − (-1) = 0.28。

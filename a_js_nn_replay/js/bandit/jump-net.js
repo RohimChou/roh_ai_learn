@@ -462,7 +462,7 @@ function showCopyCode(epoch, loss, weights) {
     const squares = round(gaps[0] ** 2 + gaps[1] ** 2);
     const wrap = (value) => value < 0 ? `(${show(value)})` : show(value);
     showLines("丁怎麼對答案？", "這段 Java 風格虛擬碼（pseudocode）跟著丁的進度代入數字，註解固定看 2.23 公尺這個距離。程式用公分記距離，223 就是 2.23 公尺。", [
-        ["", "training/26_18b_jump_network/main.py 第 57–66 行的 create_network 建立網路，第 80–99 行的 copy_table 對答案。"],
+        ["", "training/26_18b_jump_network/main.py 的 create_network 建立網路，copy_table 對答案。"],
         ...networkLines(weights, 223),
         [`for (int epoch = 1; epoch <= ${data.epochs}; epoch++) {`, `丁現在對完 ${epoch} 輪。`, "gap"],
         ["    double total = 0;", ""],
@@ -485,7 +485,7 @@ function showPlayCode({ distance, action, old, reward, outcome, next_distance: f
     const index = Object.keys(actions).indexOf(action);
     const gap = round(old - target);
     showLines("戊怎麼用一步的經驗調整網路？", "這段 Java 風格虛擬碼（pseudocode）跟著戊的進度代入數字。算目標的方法和第 18A 題一樣，折扣因子（discount factor）是 0.9。差別在最後一步：戊調整的是網路的參數。", [
-        ["", "training/26_18b_jump_network/main.py 第 111–117 行的 learn_once 調整網路，第 138–171 行的 play 算出目標。"],
+        ["", "training/26_18b_jump_network/main.py 的 learn_once 調整網路，play 算出目標。"],
         ...networkLines(before, distance),
         ["double target = reward;", `這一步實拿 ${show(reward)} 分，目標先取 ${show(reward)} 分。`, "gap"],
         ["if (!ended) {", ended ? "戊這一局結束，跳過下一行。" : `恐龍還沒跳過也沒撞上，下一個距離是 ${meters(following)} 公尺。`],
@@ -501,7 +501,7 @@ function showPlayCode({ distance, action, old, reward, outcome, next_distance: f
 function showBatchCode(step, batch, frames, before) {
     const model = models[method];
     const patient = method === "warm";
-    const source = ["", "training/26_18b_jump_network/main.py 第 120–135 行的 learn_batch 調整網路，第 138–171 行的 play 存經驗、抽經驗。"];
+    const source = ["", "training/26_18b_jump_network/main.py 的 learn_batch 調整網路，play 存經驗、抽經驗。"];
     const save = ["memory.add(justPlayed);", `${model}把剛走的這一步存起來，現在一共存了 ${step} 筆經驗。`, "gap"];
     // 庚存不到 40 筆時，在這裡就結束這一步。
     const wait = !patient ? [] : [
