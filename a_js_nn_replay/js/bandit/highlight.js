@@ -2,7 +2,7 @@
 export function highlight(source) {
     const line = document.createElement("span");
     line.className = "statement";
-    const pattern = /\b(record|new|for|if|else|return)\b|\b(int|double|Stats)\b((?:\[\])*)|\b(\d+(?:\.\d+)?)\b|([a-zA-Z]+)(?=\()|(\+\+|\+=|<|=|\/)/g;
+    const pattern = /\b(record|class|new|for|while|if|else|return|null)\b|\b(void|int|double|boolean|Double|String|Stats|Step|Random|List|Map)\b((?:\[\])*)|\b(\d+(?:\.\d+)?)\b|([a-zA-Z]+)(?=\()|(\+\+|\+=|<|=|\/)/g;
     let start = 0;
     for (const match of source.matchAll(pattern)) {
         const token = document.createElement("span");

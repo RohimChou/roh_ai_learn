@@ -366,42 +366,41 @@
             <table class="note-table full steps">
                 <thead><tr><th>哪一層？</th><th>函式叫什麼？</th><th>這一層重複做什麼？</th><th>戊實際做了幾次？</th></tr></thead>
                 <tbody>
-                    <tr><td>最外層</td><td><code>trainWu</code></td><td>戊先練習 10 局，再停下來測試 1000 局。</td><td>戊重複 30 次，共練習 300 局。</td></tr>
+                    <tr><td>最外層</td><td><code>trainWu</code></td><td>戊玩一局，玩完再玩下一局。</td><td>戊共練習 300 局。</td></tr>
                     <tr><td>中間層</td><td><code>playEpisode</code></td><td>戊走一步就調整一次網路，直到這一局結束。</td><td>戊在 300 局裡共走 1210 步。</td></tr>
                     <tr><td>最內層</td><td><code>estimate</code>、<code>choose</code>、<code>move</code>、<code>learnOnce</code></td><td>戊走一步時依序做這四件事。</td><td>戊每一步都做一輪。</td></tr>
                 </tbody>
             </table>
-            <p><strong>最外層做什麼？</strong>戊只有在「練習」時調整網路。「測試」只是量成績，戊不探索，也不調整網路。</p>
+            <p><strong>最外層做什麼？</strong>戊練習 300 局。網路只建立一次，戊每一局都接著上一局調整完的網路繼續學。</p>
             <pre class="note-code java"><code>// 對應 main.py 的 self_play。
-class Step {
-    double meters;       // 戊走這一步以前，障礙物的距離
-    int action;          // 0 是繼續跑，1 是跳
-    int reward;          // 這一步實拿的分數
-    double nextMeters;   // 戊走這一步以後，障礙物的距離
-    String outcome;      // 這一局還沒結束是 null，跳過是 "clear"，撞上是 "hit"
-}
-
-int[] trainWu() {
+void trainWu() {
     // 網路一開始對每個距離都估 0 分。
     createNetwork();
     // 這個亂數決定每一局的起始距離，也決定戊哪一步探索。
     Random random = new Random(18);
-    int[] progress = new int[30];
 
-    for (int round = 0; round &lt; 30; round++) {
-        // 戊練習 10 局，邊玩邊調整網路。
-        for (int episode = 0; episode &lt; 10; episode++) {
-            playEpisode(random);
-        }
-        // 戊停下來測試 1000 局，記下跳過幾局。
-        // 例：戊練習完前 10 局（共 43 步），測試跳過 815 局。
-        progress[round] = test();
+    for (int episode = 1; episode &lt;= 300; episode++) {
+        // 戊玩一局，邊玩邊調整網路。
+        playEpisode(random);
     }
-    // 例：[815, 862, 876, …, 989, 876]
-    return progress;
 }</code></pre>
+            <p><strong>測試在哪裡？</strong>戊每練習 10 局會停下來測試 1000 局。測試只量成績：戊不探索，也不調整網路。拿掉測試，戊練出來的 50 個參數完全一樣，所以這段虛擬碼沒有寫測試。</p>
             <p><strong>中間層做什麼？</strong>戊玩一局。迴圈每轉一圈是一步，一步有六件事。註解裡的例子是第 1 局第 1 步。</p>
-            <pre class="note-code java"><code>// 對應 main.py 的 play。
+            <pre class="note-code java"><code>// Step 記下戊走的一步。
+class Step {
+    // 戊走這一步以前，障礙物的距離。
+    double meters;
+    // 戊選的動作：0 是繼續跑，1 是跳。
+    int action;
+    // 這一步實拿的分數。
+    int reward;
+    // 戊走這一步以後，障礙物的距離。
+    double nextMeters;
+    // 這一局還沒結束是 null，跳過是 "clear"，撞上是 "hit"。
+    String outcome;
+}
+
+// 對應 main.py 的 play。
 void playEpisode(Random random) {
     // 每一局的起始距離是 5.00 到 5.99 公尺之間的隨機數。例：第 1 局抽到 5.23。
     double meters = 5.00 + random.nextInt(100) / 100.0;
@@ -498,30 +497,6 @@ void learnOnce(double meters, int action, double target) {
     // optimizer.step() 用 Adam 把每個參數調一小步。
     // 調整以後，estimate(5.23)[1] 回傳 -0.23。
     adjustParameters(error);
-}</code></pre>
-            <p><strong>測試和練習差在哪？</strong>測試用同一個 <code>estimate</code> 和 <code>move</code>，但是少了探索、算目標和調整網路。</p>
-            <pre class="note-code java"><code>// 對應 main.py 的 test。
-int test() {
-    // 每次測試都重新建立同一個亂數，所以 1000 局的起始距離每次都一樣。
-    Random random = new Random(19);
-    int clears = 0;
-    for (int episode = 0; episode &lt; 1000; episode++) {
-        double meters = 5.00 + random.nextInt(100) / 100.0;
-        String outcome = null;
-        while (outcome == null) {
-            double[] scores = estimate(meters);
-            // 戊只選分數高的動作。兩個動作同分時，戊選繼續跑。
-            int action = scores[1] > scores[0] ? 1 : 0;
-            Step step = move(meters, action);
-            meters = step.nextMeters;
-            outcome = step.outcome;
-        }
-        if (outcome.equals("clear")) {
-            clears++;
-        }
-    }
-    // 例：戊練習完 300 局，最後一次測試回傳 876。
-    return clears;
 }</code></pre>
             <p><strong>丁用的是同一段程式嗎？</strong>丁用同一個 <code>estimate</code>。丁沒有 <code>trainWu</code> 和 <code>playEpisode</code>，因為丁不玩遊戲：丁把 450 個距離各問一次，和乙的表相減、平方、取平均，再呼叫一次 <code>adjustParameters</code>，這樣重複 1000 輪。</p>
             <p><strong>己的程式差在哪？</strong>己的 <code>trainWu</code> 多準備一個空的 <code>memory</code>。己的 <code>playEpisode</code> 把第 ④、⑤ 步換成 <code>learnFromMemory(memory, step)</code>，其他四步和戊相同。<code>learnFromMemory</code> 算目標的那幾行和戊一樣，只是外面多一個迴圈。例子是己走的第 5 步。</p>

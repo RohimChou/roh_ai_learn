@@ -61,10 +61,29 @@
 }
 .note-code code { display: block; }
 .card .note-code { background: var(--page); }
+/* Java 風格虛擬碼和練習頁（bandit.css 的 .code-line）用同一組顏色、字重和行高。 */
+.note-code.java {
+    --code-keyword: #983d93;
+    --code-number: #99511a;
+    --code-function: #225bb1;
+    --code-type: #096958;
+}
+@media (prefers-color-scheme: dark) {
+    .note-code.java {
+        --code-keyword: #e9a8ff;
+        --code-number: #ffbf83;
+        --code-function: #8dc2ff;
+        --code-type: #79dec2;
+    }
+}
+.note-code.java code { line-height: 1.75; }
 .note-code.java .comment { color: var(--ink-soft); }
-.note-code.java :is(.type, .keyword) { color: var(--accent); font-weight: 650; }
-.note-code.java .function { color: var(--positive); }
-.note-code.java .number { color: var(--negative); }
+.note-code.java .keyword { color: var(--code-keyword); font-weight: 650; }
+.note-code.java .number { color: var(--code-number); }
+.note-code.java .function { color: var(--code-function); }
+.note-code.java .type { color: var(--code-type); font-weight: 650; }
+/* style.css 的 .operator 是給算式用的大字，這裡要改回程式的字級。 */
+.note-code.java .operator { color: var(--code-type); font: inherit; }
 
 /* 同一段推導共用欄寬，避免中文、下標與粗體讓對應項錯位。 */
 .note-code.aligned {
