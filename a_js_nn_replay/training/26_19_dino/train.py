@@ -1,7 +1,8 @@
 """讓神經網路自己玩跑酷遊戲，從得失分學什麼時候跳（深度 Q 學習，Deep Q-Learning）。
 
 比較兩組：甲讀 4 個數字，乙多讀一個「還剩幾幀會撞到」。兩組的網路大小、玩的關卡、
-訓練步數都相同，只差第 5 格輸入填 0 還是填剩幾幀。每組各用 5 個亂數種子重新訓練。
+訓練步數都相同，只差第 5 格輸入填 0 還是填剩幾幀。每組各用 20 個亂數種子重新訓練。
+同一個實驗用三種「亂選的降法」各做一次，確認結論不是某一種降法造成的。
 """
 import copy
 import json
@@ -10,14 +11,16 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import numpy
 import torch
 from torch import nn
 
-from game import CLEAR_FRAMES, MAX_SPEED, create_game
+from game import CLEAR_FRAMES, MAX_SPEED, create_game, score
 from main import TEST_LEVELS, VALIDATION_LEVELS
 from network import FAR, FAR_FRAMES, GROUPS, TALLEST, WIDEST, act, observe, summary
 
-SEEDS = (1, 2, 3, 4, 5)
+SEEDS = tuple(range(1, 21))
+KEEP_LAYERS = 5      # 只有「慢慢降」的種子 1 到 5 把權重存進檔案，之後重播用。全部都存檔案會太大
 HIDDEN = 32          # 兩層隱藏層各 32 顆 ReLU
 DISCOUNT = 0.99      # 每過一幀，之後的得失分打 0.99 折
 STEP_SIZE = 0.001    # Adam 的步長
@@ -27,8 +30,9 @@ WARMUP = 1000        # 先存夠 1000 筆經驗才開始調整
 LEARN_EVERY = 4      # 每做 4 次決定調整一次網路
 SYNC_EVERY = 500     # 每調整 500 次，把「算目標用的網路」更新成現在的網路
 EXPLORE_START = 0.1  # 一開始有 10% 的決定是亂選的
-EXPLORE_END = 0.01   # 之後慢慢降到 1%
-EXPLORE_FRAMES = 150000  # 玩到第 15 萬幀時降完，之後維持 1%
+EXPLORE_END = 0.01   # 之後降到 1%
+# 亂選的比例玩到第幾幀時降完。slow 慢慢降（第 15 萬幀），fast 很快降（第 5 萬幀），none 從頭到尾都是 1%
+SCHEDULES = {"slow": 150000, "fast": 50000, "none": 0}
 TOTAL_FRAMES = 400000    # 每次訓練總共玩 40 萬幀
 CHECK_EVERY = 10000      # 每玩 1 萬幀停下來，在驗證關卡測一次
 GOAL = 18                # 驗證關卡 20 關過 18 關算「學會了」
@@ -50,9 +54,32 @@ def export(network: nn.Sequential) -> list[dict]:
             for layer in network if isinstance(layer, nn.Linear)]
 
 
-def train(group: str, seed: int, total_frames: int = TOTAL_FRAMES) -> dict:
+def quick_exam(layers: list[dict], with_frames: bool) -> tuple[int, float]:
+    """在驗證關卡玩 20 關，回傳 (過關幾關, 平均分)。
+
+    和 network.summary 算的是同一件事，只是改用 NumPy 一次算一整層，快很多。
+    訓練中途每 1 萬幀考一次，用這個快的；最後留下來的那一版才用 network.summary 重算。
+    """
+    arrays = [(numpy.array(layer["weights"]), numpy.array(layer["biases"])) for layer in layers]
+    cleared, total = 0, 0
+    for level in VALIDATION_LEVELS:
+        game = create_game(level)
+        while not game.over:
+            values = numpy.array(observe(game, with_frames))
+            for index, (weights, biases) in enumerate(arrays):
+                values = weights @ values + biases
+                if index < len(arrays) - 1:
+                    values = numpy.maximum(values, 0)
+            act(game, 1 if values[1] > values[0] else 0)
+        cleared += game.cleared
+        total += score(game)
+    return cleared, total / len(VALIDATION_LEVELS)
+
+
+def train(group: str, seed: int, schedule: str = "slow", total_frames: int = TOTAL_FRAMES) -> dict:
     """訓練一次。回傳學習曲線、驗證成績最好的那一版網路，和它在測試關卡的成績"""
     with_frames = GROUPS[group]
+    explore_frames = SCHEDULES[schedule]
     rng = random.Random(seed)
     torch.manual_seed(seed)
     torch.set_num_threads(1)
@@ -69,8 +96,11 @@ def train(group: str, seed: int, total_frames: int = TOTAL_FRAMES) -> dict:
         game = create_game(TRAIN_LEVEL + seed * 100000 + episode)
         state = observe(game, with_frames)
         while not game.over:
-            # 探索率從 10% 慢慢降到 1%
-            explore = max(EXPLORE_END, EXPLORE_START - (EXPLORE_START - EXPLORE_END) * frames / EXPLORE_FRAMES)
+            # 亂選的比例從 10% 降到 1%
+            if frames >= explore_frames:
+                explore = EXPLORE_END
+            else:
+                explore = EXPLORE_START - (EXPLORE_START - EXPLORE_END) * frames / explore_frames
             if rng.random() < explore:
                 action = rng.randrange(2)
             else:
@@ -112,8 +142,8 @@ def train(group: str, seed: int, total_frames: int = TOTAL_FRAMES) -> dict:
             # 每跨過 1 萬幀就在驗證關卡測一次
             if frames // CHECK_EVERY > previous // CHECK_EVERY:
                 layers = export(network)
-                result = summary(layers, VALIDATION_LEVELS, with_frames)
-                point = {"frames": frames // CHECK_EVERY * CHECK_EVERY, "cleared": result["cleared"], "average": result["average"]}
+                cleared, average = quick_exam(layers, with_frames)
+                point = {"frames": frames // CHECK_EVERY * CHECK_EVERY, "cleared": cleared, "average": average}
                 curve.append(point)
                 if best is None or (point["cleared"], point["average"]) > (best["cleared"], best["average"]):
                     best = {**point, "layers": layers}
@@ -122,31 +152,34 @@ def train(group: str, seed: int, total_frames: int = TOTAL_FRAMES) -> dict:
     assert best is not None   # 訓練一定超過 1 萬幀，至少測過一次
     reached = next((point["frames"] for point in curve if point["cleared"] >= GOAL), None)
     return {
-        "group": group, "seed": seed, "episodes": episode, "curve": curve,
+        "schedule": schedule, "group": group, "seed": seed, "episodes": episode, "curve": curve,
         "reached": reached,     # 第一次在驗證關卡過 18 關時，已經玩了幾幀。一直沒達到就是 None
         "best": {"frames": best["frames"], "cleared": best["cleared"], "average": best["average"]},
-        "layers": best["layers"],
+        "layers": best["layers"] if schedule == "slow" and seed <= KEEP_LAYERS else None,
         "test": summary(best["layers"], TEST_LEVELS, with_frames),
     }
 
 
-def run(job: tuple[str, int]) -> dict:
+def run(job: tuple[str, int, str]) -> dict:
     return train(*job)
 
 
+def jobs() -> list[tuple[str, int, str]]:
+    return [(group, seed, schedule) for schedule in SCHEDULES for group in GROUPS for seed in SEEDS]
+
+
 if __name__ == "__main__":
-    jobs = [(group, seed) for group in GROUPS for seed in SEEDS]
-    with ProcessPoolExecutor(max_workers=min(len(jobs), 10)) as pool:
-        runs = list(pool.map(run, jobs))
+    with ProcessPoolExecutor(max_workers=16) as pool:
+        runs = list(pool.map(run, jobs()))
     result = {
         "validation_levels": list(VALIDATION_LEVELS), "test_levels": list(TEST_LEVELS),
-        "seeds": list(SEEDS), "total_frames": TOTAL_FRAMES, "check_every": CHECK_EVERY, "goal": GOAL, "clear_frames": CLEAR_FRAMES,
+        "seeds": list(SEEDS), "schedules": SCHEDULES, "total_frames": TOTAL_FRAMES, "check_every": CHECK_EVERY, "goal": GOAL, "clear_frames": CLEAR_FRAMES,
         "inputs": {"far": FAR, "tallest": TALLEST, "widest": WIDEST, "far_frames": FAR_FRAMES, "max_speed": MAX_SPEED},
         "runs": runs,
     }
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n")
     for item in runs:
-        print(f"{item['group']:6} 種子 {item['seed']}  學會時玩了 {item['reached']} 幀  "
+        print(f"{item['schedule']:4} {item['group']:6} 種子 {item['seed']:2}  學會時玩了 {item['reached']} 幀  "
               f"驗證最好 {item['best']['cleared']:2}/20（第 {item['best']['frames']} 幀）  "
               f"測試 {item['test']['cleared']:2}/20 平均 {item['test']['average']:.1f}", file=sys.stderr)
     print(f"結果已寫到 {OUTPUT}")

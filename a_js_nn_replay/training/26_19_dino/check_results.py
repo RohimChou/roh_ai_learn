@@ -243,10 +243,13 @@ def check_baseline():
 
 
 def check_network(retrain: bool):
-    """核對神經網路的實驗結果（network.json）。retrain 為 True 時整個重新訓練一次再比對，大約要兩分鐘"""
+    """核對神經網路的實驗結果（network.json）。retrain 為 True 時整個重新訓練一次再比對，大約要四分鐘"""
     result = json.loads(NETWORK_OUTPUT.read_text())
     runs = result["runs"]
-    assert [(run["group"], run["seed"]) for run in runs] == [(group, seed) for group in network.GROUPS for seed in (1, 2, 3, 4, 5)]
+    schedules, groups, seeds = ("slow", "fast", "none"), tuple(network.GROUPS), tuple(range(1, 21))
+    assert [(run["schedule"], run["group"], run["seed"]) for run in runs] == [
+        (schedule, group, seed) for schedule in schedules for group in groups for seed in seeds]
+    assert result["schedules"] == {"slow": 150000, "fast": 50000, "none": 0}
     assert result["validation_levels"] == list(main.VALIDATION_LEVELS) and result["test_levels"] == list(main.TEST_LEVELS)
     assert (result["total_frames"], result["check_every"], result["goal"]) == (400000, 10000, 18)
 
@@ -254,42 +257,54 @@ def check_network(retrain: bool):
         with_frames = network.GROUPS[run["group"]]
         curve = run["curve"]
         assert [point["frames"] for point in curve] == list(range(10000, 400001, 10000))
-        # 「學會」是學習曲線上第一次過 18 關的那一幀
+        # 「學會」是學習曲線上第一次過 18 關的那一幀。120 次訓練都有學會
         assert run["reached"] == next(point["frames"] for point in curve if point["cleared"] >= result["goal"])
         # 留下來的那一版網路是驗證成績最好的一版，並列時取最早的
         top = max(curve, key=lambda point: (point["cleared"], point["average"]))
         assert run["best"] == next(point for point in curve if (point["cleared"], point["average"]) == (top["cleared"], top["average"]))
-        # 用存下來的權重重玩驗證關卡和測試關卡，成績要和檔案裡記的相同
-        again = network.summary(run["layers"], main.VALIDATION_LEVELS, with_frames)
-        assert (again["cleared"], again["average"]) == (run["best"]["cleared"], run["best"]["average"])
-        assert network.summary(run["layers"], main.TEST_LEVELS, with_frames) == run["test"]
-        # 甲的第 5 格永遠是 0，乙的第 5 格是剩幾幀
-        game = create_game(101)
-        for _ in range(60): step(game, False)
-        assert (network.observe(game, with_frames)[4] > 0) == with_frames
+        # 只有「慢慢降」的種子 1 到 5 存了權重。用權重重玩驗證關卡和測試關卡，成績要和檔案裡記的相同
+        assert (run["layers"] is not None) == (run["schedule"] == "slow" and run["seed"] <= 5)
+        if run["layers"] is not None:
+            again = network.summary(run["layers"], main.VALIDATION_LEVELS, with_frames)
+            assert (again["cleared"], again["average"]) == (run["best"]["cleared"], run["best"]["average"])
+            assert network.summary(run["layers"], main.TEST_LEVELS, with_frames) == run["test"]
 
-    # 回報給使用者和寫進筆記的數字
-    reached = {group: [run["reached"] for run in runs if run["group"] == group] for group in network.GROUPS}
-    assert reached["plain"] == [150000, 160000, 150000, 250000, 150000]
-    assert reached["frames"] == [80000, 90000, 130000, 190000, 100000]
-    assert (statistics.mean(reached["plain"]), statistics.mean(reached["frames"])) == (172000, 118000)
-    # 同一個種子比，乙每一次都比較早學會
-    assert all(plain > frames for plain, frames in zip(reached["plain"], reached["frames"]))
-    # 驗證成績最好的那一版，10 次訓練在測試關卡都是 20 關全過
-    assert all(run["test"]["cleared"] == 20 and run["test"]["average"] == 1658 for run in runs)
-    # 訓練到最後（第 40 萬幀）的那一版不一定好：兩組各有幾次掉到 18 關以下
-    final = {group: [run["curve"][-1]["cleared"] for run in runs if run["group"] == group] for group in network.GROUPS}
-    assert final == {"plain": [20, 6, 6, 3, 20], "frames": [9, 20, 20, 4, 12]}
-    print("神經網路檢查通過：存下來的 10 組權重重玩的成績和 network.json 相同。"
-          "甲平均玩 172,000 幀學會，乙平均 118,000 幀，5 個種子都是乙比較早。")
+    # 甲的第 5 格永遠是 0，乙的第 5 格是剩幾幀
+    game = create_game(101)
+    for _ in range(60): step(game, False)
+    assert network.observe(game, False)[4] == 0 and network.observe(game, True)[4] > 0
+
+    # 回報給使用者和寫進投影片的數字：(甲平均幾幀學會, 乙平均幾幀學會, 20 個種子裡乙比較早的次數)
+    def reached(schedule, group):
+        return [run["reached"] for run in runs if (run["schedule"], run["group"]) == (schedule, group)]
+    headline = {}
+    for schedule in schedules:
+        plain, frames = reached(schedule, "plain"), reached(schedule, "frames")
+        headline[schedule] = (statistics.mean(plain), statistics.mean(frames), sum(a > b for a, b in zip(plain, frames)))
+    assert headline == {"slow": (183500, 104000, 20), "fast": (161500, 80500, 20), "none": (149500, 79500, 19)}
+    # 第一次只跑種子 1 到 5 時回報的數字，現在是「慢慢降」的前 5 個
+    assert reached("slow", "plain")[:5] == [150000, 160000, 150000, 250000, 150000]
+    assert reached("slow", "frames")[:5] == [80000, 90000, 130000, 190000, 100000]
+
+    # 學會以後穩不穩：之後每一次考試，有幾成還維持在 18 關以上
+    def steady(schedule, group):
+        later = [point["cleared"] >= result["goal"] for run in runs if (run["schedule"], run["group"]) == (schedule, group)
+                 for point in run["curve"] if point["frames"] > run["reached"]]
+        return round(100 * sum(later) / len(later))
+    assert {schedule: (steady(schedule, "plain"), steady(schedule, "frames")) for schedule in schedules} == {
+        "slow": (53, 69), "fast": (61, 74), "none": (51, 71)}
+    # 留下來的那一版在測試關卡：120 次裡有 117 次是 20 關全過
+    assert sum(run["test"]["cleared"] == 20 for run in runs) == 117
+    print("神經網路檢查通過：120 次訓練的學習曲線和成績前後一致，存下來的 10 組權重重玩的成績和 network.json 相同。"
+          "三種降法下，乙都比甲早學會（20、20、19 個種子）。")
 
     if retrain:
         import train   # 這裡才需要 PyTorch
         from concurrent.futures import ProcessPoolExecutor
-        with ProcessPoolExecutor(max_workers=10) as pool:
-            fresh = list(pool.map(train.run, [(run["group"], run["seed"]) for run in runs]))
+        with ProcessPoolExecutor(max_workers=16) as pool:
+            fresh = list(pool.map(train.run, train.jobs()))
         assert json.loads(json.dumps(fresh)) == runs, "重新訓練的結果和 network.json 不同"
-        print("重新訓練 10 次，學習曲線、權重和成績都和 network.json 完全相同。")
+        print("重新訓練 120 次，學習曲線、權重和成績都和 network.json 完全相同。")
 
 
 if __name__ == "__main__":
