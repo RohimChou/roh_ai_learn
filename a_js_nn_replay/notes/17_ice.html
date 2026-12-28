@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>同一步有時成功、有時滑倒，模型怎麼決定要不要繞路？</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="../style.css" />
+        <link rel="stylesheet" href="notes.css" />
+    </head>
+    <body>
+        <main class="note-page primer">
+            <a id="home" href="../">‹ 首頁</a>
+            <p class="meta">第 17 題・強化學習（Reinforcement Learning）</p>
+            <h1>同一步有時成功、有時滑倒，模型怎麼決定要不要繞路？</h1>
+            <p class="key-point">地面不滑時，甲學會貼著懸崖走近路。冰面有 30% 的機率滑倒時，乙學會多走兩步繞遠路。乙把「滑下懸崖扣 10 分」的機會也算進表上的分數，近路的分數就輸給遠路。</p>
+            <p>這題一次多了四件新東西。這篇筆記一節只加一件，而且都用同一張地圖、同一格「中2 往右」來講。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>這題多了什麼？</th><th>哪一節說明？</th><th>你會學到什麼？</th></tr></thead>
+                <tbody>
+                    <tr><td>地圖變大</td><td><a href="#rules">第 1 節</a></td><td>表從 3 列變成 7 列，讀表的方法不變。</td></tr>
+                    <tr><td>機器人掉下懸崖要扣分</td><td><a href="#penalty">第 2 節</a></td><td>表上的分數可以是負的。</td></tr>
+                    <tr><td>冰面會滑</td><td><a href="#slip">第 4 節</a>、<a href="#average">第 5 節</a></td><td>同一步有兩種結果，表上要記平均。</td></tr>
+                    <tr><td>步長改成 0.1</td><td><a href="#step-size">第 6 節</a></td><td>機器人每次只修正一成，分數才不會被最後一次的結果蓋掉。</td></tr>
+                </tbody>
+            </table>
+            <p>全部的小節如下。公式和完整虛擬碼放在最後，你想深入時再看。</p>
+            <ol>
+                <li><a href="#rules">這次的地圖長怎樣，遊戲怎麼玩？</a></li>
+                <li><a href="#penalty">機器人掉下懸崖，表上記幾分？</a></li>
+                <li><a href="#dry">先看地面不滑：甲為什麼走近路？</a></li>
+                <li><a href="#slip">冰面會滑，同一步會有哪兩種結果？</a></li>
+                <li><a href="#average">同一步有兩種結果，表上那一格要記幾分？</a></li>
+                <li><a href="#step-size">乙不知道會滑幾次，怎麼記得出平均？</a></li>
+                <li><a href="#detour">冰面會滑以後，乙為什麼改繞遠路？</a></li>
+                <li><a href="#test">兩張表都放到冰面上，誰比較常掉下懸崖？</a></li>
+            </ol>
+
+            <h2 id="rules">1. 這次的地圖長怎樣，遊戲怎麼玩？</h2>
+            <div class="ice-map" role="img" aria-label="地圖有三排三欄。上排由左到右是上1、上2、上3。中排由左到右是中1、中2、中3。下排由左到右是起點、懸崖、寶藏。">
+                <div><b>🧊</b>上1</div><div><b>🧊</b>上2</div><div><b>🧊</b>上3</div>
+                <div><b>🧊</b>中1</div><div><b>🧊</b>中2</div><div><b>🧊</b>中3</div>
+                <div><b>🤖</b>起點</div><div class="cliff"><b>🕳️</b>懸崖<small>掉下去扣 10 分</small></div><div class="goal"><b>💰</b>寶藏<small>走到拿 10 分</small></div>
+            </div>
+            <ul>
+                <li><strong>機器人從哪裡出發？</strong>甲、乙兩台機器人每局都從左下角的起點出發。</li>
+                <li><strong>機器人能做什麼？</strong>機器人每一步可以往上、往下、往左或往右走一格，不能走出地圖。</li>
+                <li><strong>機器人怎麼得分？</strong>機器人走到寶藏得 10 分，掉下懸崖扣 10 分，走到其他格子得 0 分。</li>
+                <li><strong>一局何時結束？</strong>機器人拿到寶藏或掉下懸崖，這一局就結束。兩台機器人各練習 500 局。</li>
+                <li><strong>下一局保留什麼？</strong>機器人回到起點，實得分數歸零，表上的估計會留著。</li>
+                <li><strong>甲和乙差在哪？</strong>甲的地面不滑。乙的冰面會滑，乙每走一步有 30% 的機率滑倒，第 4 節說明滑倒會怎樣。</li>
+            </ul>
+            <p>機器人從起點往右就是懸崖，所以第一步只能往上走到中1。機器人在中1 要選一條路。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>機器人走哪條路？</th><th>機器人依序經過哪幾格？</th><th>機器人要走幾步？</th></tr></thead>
+                <tbody>
+                    <tr><td>近路：機器人在中1 往右</td><td>起點 ↑ 中1 → 中2 → 中3 ↓ 寶藏</td><td>機器人走 4 步</td></tr>
+                    <tr><td>遠路：機器人在中1 往上</td><td>起點 ↑ 中1 ↑ 上1 → 上2 → 上3 ↓ 中3 ↓ 寶藏</td><td>機器人走 6 步</td></tr>
+                </tbody>
+            </table>
+            <p>近路會經過懸崖正上方的中2。這題要比的是<strong>兩台機器人練習完以後，在中1 選往右還是往上</strong>。</p>
+            <p><strong>表變大了，讀法有沒有變？</strong>沒有。機器人站在哪一格，就讀那一列，選分數最高的方向。上一題的表有 3 列，這題有 7 列，每列最多記 4 個方向。練習頁用「—」標出走不到的方向。</p>
+
+            <h2 id="penalty">2. 機器人掉下懸崖，表上記幾分？</h2>
+            <p>扣分就是負的分數。改表的規則和上一題相同，機器人把這一步實拿的 −10 分算進去。機器人掉下懸崖後這一局就結束，沒有下一格可查。</p>
+            <p>機器人選方向時照樣選分數最高的。負分比 0 分低，所以機器人會避開記著負分的方向。</p>
+            <p><strong>怎麼在畫面上確認？</strong>你在「AI 學習」按「看第一次掉下懸崖」，會看到第 1 局第 1 步。機器人探索到「起點往右」，直接掉下懸崖。</p>
+            <p>這時表上的「起點往右」只記著 −1 分，沒有記 −10 分。這題的機器人每次只修正一成，<a href="#step-size">第 6 節</a>說明原因。</p>
+
+            <h2 id="dry">3. 先看地面不滑：甲為什麼走近路？</h2>
+            <p>甲的地面不滑，所以這一節只用到上一題學過的東西：表上的分數是之後的分數加起來，每晚一步打一次九折。路上都是 0 分，只有最後走進寶藏那一步拿 10 分。</p>
+            <p>甲從寶藏往回推，每往回一格就打一次九折。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>甲走哪條路？</th><th>甲從寶藏往回推，每一格值幾分？</th><th>「中1」這個方向值幾分？</th></tr></thead>
+                <tbody>
+                    <tr class="chosen"><td>近路</td><td><span class="line">中3 往下 = 10</span><span class="line">中2 往右 = 0.9 × 10 = 9</span><span class="line">中1 往右 = 0.9 × 9 = 8.1</span></td><td>中1 往右值 8.1 分</td></tr>
+                    <tr><td>遠路</td><td><span class="line">中3 往下 = 10</span><span class="line">上3 往下 = 0.9 × 10 = 9</span><span class="line">上2 往右 = 0.9 × 9 = 8.1</span><span class="line">上1 往右 = 0.9 × 8.1 = 7.29</span><span class="line">中1 往上 = 0.9 × 7.29 = 6.56</span></td><td>中1 往上值 6.56 分</td></tr>
+                </tbody>
+            </table>
+            <p>遠路多走兩步，多打兩次九折，所以分數比較低。甲在中1 比 8.1 分和 6.56 分，選往右走近路。</p>
+            <p>甲練習 500 局以後，表上的「中1 往右」記著 7.98 分，「中1 往上」記著 5.88 分，和上面手算的結果接近。甲的表還沒完全到 8.1 分，原因也在第 6 節。</p>
+
+            <h2 id="slip">4. 冰面會滑，同一步會有哪兩種結果？</h2>
+            <p>乙的冰面會滑。乙每走一步有 30% 的機率滑倒。<strong>乙滑倒時走不到想去的那一格，會往下滑一格。</strong>起點是平地，不會滑。</p>
+            <p>以乙站在中2、選往右為例。同樣是「中2 往右」，會有兩種結果。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>乙有沒有滑倒？</th><th>這種結果的機率多高？</th><th>乙實際走到哪裡？</th><th>乙這一步拿幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td>乙沒有滑倒</td><td>10 次裡大約 7 次</td><td>乙走到中3</td><td>乙拿 0 分，下一步可以走進寶藏</td></tr>
+                    <tr class="chosen"><td>乙滑倒</td><td>10 次裡大約 3 次</td><td>乙往下滑進懸崖</td><td>乙扣 10 分，這局結束</td></tr>
+                </tbody>
+            </table>
+            <p>乙在不同的格子滑倒，後果不一樣。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>乙在哪裡滑倒？</th><th>乙往下滑到哪裡？</th><th>後果是什麼？</th></tr></thead>
+                <tbody>
+                    <tr><td>乙在上排滑倒</td><td>乙滑到中排的同一欄</td><td>乙沒有扣分，只是掉回中排</td></tr>
+                    <tr><td>乙在中1 滑倒</td><td>乙滑回起點</td><td>乙沒有扣分，要重新往上走</td></tr>
+                    <tr class="chosen"><td>乙在中2 滑倒</td><td>乙滑進懸崖</td><td>乙扣 10 分，這局結束</td></tr>
+                    <tr><td>乙在中3 滑倒</td><td>乙滑到寶藏</td><td>乙反而拿到 10 分</td></tr>
+                </tbody>
+            </table>
+            <p>整張地圖只有中2 滑倒會出事，而近路一定要經過中2。</p>
+            <p><strong>怎麼在畫面上確認？</strong>你選乙，按「看第一次滑下懸崖」，會看到第 4 局第 11 步。乙站在中2 選往右，卻往下滑進懸崖。地圖上的虛線框是乙原本想去的中3。</p>
+            <p><strong>乙滑倒以後，改表上的哪一格？</strong>乙改的是自己選的「中2 往右」，不是「中2 往下」。表上每一格記的是「我在這一格選這個方向以後，平均會拿幾分」，滑倒也是選了這個方向會發生的事。</p>
+
+            <h2 id="average">5. 同一步有兩種結果，表上那一格要記幾分？</h2>
+            <p>表上一格只能記一個數字，但是「中2 往右」有兩種結果。這一格要記的是<strong>平均</strong>：乙選很多次「中2 往右」，平均每次值幾分。</p>
+            <p>先算兩種結果各值幾分。為了好算，假設「中3 往下」已經記著 10 分。</p>
+            <ul>
+                <li>乙沒有滑倒，走到中3。這一步拿 0 分，中3 最高記著 10 分，打九折是 9 分。這種結果值 0 + 0.9 × 10 = <strong>9 分</strong>。</li>
+                <li>乙滑進懸崖。這一步扣 10 分，這局結束。這種結果值 <strong>−10 分</strong>。</li>
+            </ul>
+            <p>假設乙選了 10 次「中2 往右」，其中 7 次沒滑倒、3 次滑倒。</p>
+            <pre class="note-code aligned"><code><span>10 次的總分</span><span>=</span><span>7 × 9 + 3 × (−10)</span></code><code><span></span><span>=</span><span>63 − 30</span></code><code><span></span><span>=</span><span>33</span></code><code class="group"><span>平均每次</span><span>=</span><span>33 ÷ 10</span></code><code><span></span><span>=</span><span>3.3</span></code></pre>
+            <p>同一條算式也可以寫成「每種結果的分數乘以它的機率，再加起來」。</p>
+            <pre class="note-code aligned"><code><span>中2 往右</span><span>=</span><span>0.7 × 9 + 0.3 × (−10)</span></code><code><span></span><span>=</span><span>6.3 − 3</span></code><code><span></span><span>=</span><span>3.3</span></code></pre>
+            <p class="key-point">地面不滑時，「中2 往右」值 9 分。冰面會滑以後，同一格、同一個方向只值 3.3 分，因為 10 次裡有 3 次會扣 10 分。</p>
+            <p>乙實際練習時選了 161 次「中2 往右」，其中 46 次滑下懸崖，大約是 29%，和 30% 接近。</p>
+
+            <h2 id="step-size">6. 乙不知道會滑幾次，怎麼記得出平均？</h2>
+            <p>上一節的 3.3 分是我們知道「30% 會滑倒」才算得出來的。乙不知道這個機率，也不能先走完 10 次再平均。乙每走一步就要改一次表。</p>
+            <p><strong>乙如果照前兩題的做法，直接把這次的結果寫上去，會怎樣？</strong>表上的分數會被最後一次的結果整個蓋掉。假設乙選了 5 次「中2 往右」，結果依序是沒滑倒、沒滑倒、滑倒、沒滑倒、沒滑倒。表上會依序記著 9、9、−10、9、9 分。這一格只會是 9 分或 −10 分，永遠不會是 3.3 分。</p>
+            <p><strong>這題怎麼改？</strong>乙每次只往這次的結果<strong>修正一成</strong>。「修正幾成」就是步長（step size），前兩題的步長是 1，這題改成 0.1。</p>
+            <pre class="note-code java"><code>// 乙走完一步，要把表上那一格改記成幾分？
+// old 是這一格原本記的分數。
+// target 是這一次的結果值幾分，也叫目標。
+double newValue(double old, double target) {
+    // 乙先算出這次的結果和原本的分數差多少。
+    double error = target - old;
+    // 乙只修正一成的差距。
+    return old + 0.1 * error;
+}</code></pre>
+            <p>同樣的 5 次結果，兩種做法記的分數如下。表上的「中2 往右」一開始記著 0 分。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>乙第幾次選中2 往右？</th><th>這次的結果值幾分？</th><th>步長 1 會記幾分？</th><th>步長 0.1 會記幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td>第 1 次，乙沒滑倒</td><td>9</td><td>9</td><td><span class="line">0 + 0.1 × (9 − 0) = 0.9</span></td></tr>
+                    <tr><td>第 2 次，乙沒滑倒</td><td>9</td><td>9</td><td><span class="line">0.9 + 0.1 × (9 − 0.9) = 1.71</span></td></tr>
+                    <tr class="chosen"><td>第 3 次，乙滑進懸崖</td><td>−10</td><td>−10</td><td><span class="line">1.71 + 0.1 × (−10 − 1.71) = 0.54</span></td></tr>
+                    <tr><td>第 4 次，乙沒滑倒</td><td>9</td><td>9</td><td><span class="line">0.54 + 0.1 × (9 − 0.54) = 1.39</span></td></tr>
+                    <tr><td>第 5 次，乙沒滑倒</td><td>9</td><td>9</td><td><span class="line">1.39 + 0.1 × (9 − 1.39) = 2.15</span></td></tr>
+                </tbody>
+            </table>
+            <p>第 3 次滑倒時，步長 1 把分數從 9 分直接改成 −10 分。步長 0.1 只把分數從 1.71 分拉到 0.54 分，前兩次的結果還留在裡面。乙走的次數越多，這一格就越靠近平均的 3.3 分。</p>
+            <p>現在可以回答前面留下的兩個問題。</p>
+            <ul>
+                <li><strong>第 2 節的「起點往右」為什麼只記 −1 分？</strong>這一格原本記著 0 分，這次的結果是 −10 分。乙只修正一成：0 + 0.1 × (−10 − 0) = −1。</li>
+                <li><strong>第 3 節甲的表為什麼還沒到 8.1 分？</strong>甲每次只修正一成，要走很多次才會靠近。步長越小，分數越穩，但是學得越慢。</li>
+            </ul>
+            <p><strong>步長 0.1 的分數會不會晃？</strong>會，只是晃得比步長 1 小。練習頁右邊的小圖會畫出同一格每次更新後的分數，虛線是 3.3 分。乙最後 100 次更新「中2 往右」時，這一格在 −1.27 分到 7.34 分之間晃動，平均是 2.98 分。練習結束時這一格剛好停在 3.3 分。</p>
+            <p>第 15+ 題「讓 AI 學會忘記」也用過固定的步長，那一題用它來跟上會變的機台。這題用同一個做法來記平均。</p>
+
+            <h2 id="detour">7. 冰面會滑以後，乙為什麼改繞遠路？</h2>
+            <p>乙在中1 一樣比兩個方向的分數。下表列出長期平均和乙練習 500 局後表上的數字。長期平均是程式反覆代入第 5 節的算式算出來的，乙不知道這些數字。</p>
+            <table class="note-table wide">
+                <thead><tr><th>乙在中1 選哪個方向？</th><th>地面不滑時值幾分？</th><th>冰面會滑時，長期平均值幾分？</th><th>乙的表記著幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td>往右（近路）</td><td>8.1</td><td>3.16</td><td>2.81</td></tr>
+                    <tr><td class="chosen">往上（遠路）</td><td>6.56</td><td class="chosen">4.44</td><td class="chosen">4.23</td></tr>
+                </tbody>
+            </table>
+            <p>冰面一滑，兩條路的分數都變低，但是近路掉得比較多。乙的表上往上的 4.23 分比往右的 2.81 分高，所以乙選往上繞遠路。</p>
+            <p><strong>近路的分數為什麼掉這麼多？</strong>兩條路掉下懸崖的機會差很多。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>乙走哪條路？</th><th>乙在什麼情況下會掉下懸崖？</th><th>乙掉下懸崖的機率多高？</th></tr></thead>
+                <tbody>
+                    <tr><td>近路</td><td>乙一定要從中2 往右走一次，這一步滑倒就掉下去。</td><td>30%</td></tr>
+                    <tr><td>遠路</td><td>乙要先在上2 滑倒、掉到中2，接著從中2 往右時又滑倒。</td><td>0.3 × 0.3 = 9%</td></tr>
+                </tbody>
+            </table>
+            <p>遠路多走兩步，多打兩次九折，這是遠路的代價。近路有 30% 的機率扣 10 分，這是近路的代價。冰面的 30% 夠高，所以近路的代價比較大。</p>
+
+            <h2 id="test">8. 兩張表都放到冰面上，誰比較常掉下懸崖？</h2>
+            <p>你按「看學完後在冰面上的測試」會進入「AI 展示」。這次甲和乙都站上會滑的冰面，只查表，不探索，也不改表。程式讓兩張表各走 1000 局。</p>
+            <table class="note-table wide steps">
+                <thead><tr><th>機器人</th><th>機器人在中1 選哪個方向？</th><th>機器人掉下懸崖幾局？</th><th>機器人拿到寶藏幾局？</th><th>機器人平均每局拿幾分？</th></tr></thead>
+                <tbody>
+                    <tr><td>甲</td><td>甲選往右走近路</td><td>301 局</td><td>699 局</td><td>3.98 分</td></tr>
+                    <tr class="chosen"><td>乙</td><td>乙選往上繞遠路</td><td>98 局</td><td>902 局</td><td>8.04 分</td></tr>
+                </tbody>
+            </table>
+            <p>甲掉下懸崖的比例大約是 30%，乙大約是 9%，和上一節算的機率相符。</p>
+            <p><strong>甲的表是不是錯了？</strong>沒有錯。甲在不滑的地面練習，近路在那裡確實最好。甲的表換到冰面上才不適用，因為甲從來沒有滑倒過。</p>
+            <p><strong>為什麼要測 1000 局？</strong>滑倒是隨機的，局數太少時結果會晃。練習頁的重播只播前 20 局，甲在這 20 局掉下懸崖 8 局，乙掉下 4 局，比例是 40% 和 20%，和 1000 局的 30%、9% 差了不少。</p>
+            <p><strong>換一串亂數重新練習，乙還會繞遠路嗎？</strong>大部分會，但不是每次。<code>check_results.py</code> 換了 200 個亂數種子重練。甲有 198 個種子學會走近路，乙有 162 個種子學會繞遠路。乙在中1 的兩個方向只差 1 分多，而步長 0.1 的分數還在晃，所以有些種子在第 500 局結束時剛好比反了。</p>
+
+            <h2 id="formula">補充一：把乙的規則寫成公式</h2>
+            <p>其他教材會用符號寫同一條規則。下表以第 4 局第 11 步為例，也就是乙第一次滑下懸崖的那一步。</p>
+            <table class="note-table wide symbols long">
+                <thead><tr><th>符號</th><th>符號代表什麼？第 4 局第 11 步代入多少？</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">s</th><td>狀態（state）表示機器人站在哪一格。乙站在<strong>中2</strong>。</td></tr>
+                    <tr><th scope="row">a</th><td>行動（action）表示機器人選哪個方向。乙選了<strong>往右</strong>。</td></tr>
+                    <tr><th scope="row">Q(s, a)</th><td>Q(s, a) 表示表上「在 s 這一格選 a 方向」記的估計。「中2 往右」原本記著 <strong>0 分</strong>。</td></tr>
+                    <tr><th scope="row">r</th><td>獎勵（reward）表示這一步實拿幾分。乙滑進懸崖，拿 <strong>−10 分</strong>。</td></tr>
+                    <tr><th scope="row">γ</th><td>折扣因子（discount factor）決定晚一步拿到的分數保留幾成。兩台機器人都設為 <strong>0.9</strong>。</td></tr>
+                    <tr><th scope="row">s′</th><td>s′ 表示機器人<strong>實際</strong>走到的下一格。乙掉下懸崖，這一局結束，<strong>沒有下一格</strong>。</td></tr>
+                    <tr><th scope="row">α</th><td>步長（step size）決定機器人修正幾成差距。兩台機器人都設為 <strong>0.1</strong>。</td></tr>
+                </tbody>
+            </table>
+            <pre class="note-code aligned"><code><span>目標</span><span>=</span><span>r + γ × max Q(s′, a′)</span></code><code><span></span><span>=</span><span>−10（這一局結束，沒有後面那一項）</span></code><code class="group"><span>新的 Q(s, a)</span><span>=</span><span>Q(s, a) + α × (目標 − Q(s, a))</span></code><code><span></span><span>=</span><span>0 + 0.1 × (−10 − 0)</span></code><code><span></span><span>=</span><span>−1</span></code></pre>
+            <p>第 5 節的平均，其他教材叫期望值（expected value）。同一步可能走到不同的 s′，每種結果乘以它的機率再加起來。</p>
+            <pre class="note-code aligned"><code><span>Q(中2, 往右)</span><span>=</span><span>沒滑倒的機率 × (r + γ × max Q(中3, a′)) + 滑倒的機率 × r</span></code><code><span></span><span>=</span><span>0.7 × (0 + 0.9 × 10) + 0.3 × (−10)</span></code><code><span></span><span>=</span><span>3.3</span></code></pre>
+
+            <h2 id="learn-step">補充二：完整虛擬碼怎麼處理滑倒？</h2>
+            <p>第 6 節的 <code>newValue</code> 只算出新估計。下面的完整版多做兩件事：程式先決定乙實際走到哪一格，再從那一格讀出最高的估計。</p>
+            <p><code>table[列][欄]</code> 的列 0 是上排、列 1 是中排、列 2 是下排。以第 4 局第 11 步為例，乙站在 <code>table[1][1]</code>（中2）選往右，滑到 <code>table[2][1]</code>（懸崖）。</p>
+            <pre class="note-code java"><code>// 來源：training/26_17_ice/main.py
+// 第 44–53 行的 choose 決定方向。
+// 第 56–60 行的 land 決定乙實際走到哪一格。
+// 第 63–68 行的 update_value 算出新值。
+// 第 71–90 行的 walk 把上面三件事串起來。
+void learnStep(Map&lt;String, Double&gt;[][] table, int[] cell, String direction) {
+    // 乙有 30% 的機率滑倒。滑倒時往下滑一格，否則走到想去的那一格。
+    // 例：乙從中2 往右，這次滑倒，following 是懸崖。
+    int[] following = random() &lt; 0.3 ? move(cell, "down") : move(cell, direction);
+    // 乙走進懸崖拿 -10 分，走進寶藏拿 10 分，其他格子拿 0 分。
+    int reward = rewardOf(following);
+
+    // 乙先把目標設為這一步的獎勵（-10 分）。
+    double target = reward;
+    // 乙掉下懸崖，這一局結束，跳過這一段。
+    if (!isEnd(following)) {
+        // 乙讀「實際走到的那一格」最高的估計，打九折加進目標。
+        target += 0.9 * max(table[following[0]][following[1]]);
+    }
+
+    // 乙改的是自己選的方向。「中2 往右」原本記著 0 分。
+    double old = table[cell[0]][cell[1]].get(direction);
+    // 乙只修正一成：0 + 0.1 × (-10 − 0) = -1。
+    table[cell[0]][cell[1]].put(direction, old + 0.1 * (target - old));
+}</code></pre>
+            <p><strong>乙滑倒以後，讀的是哪一格的估計？</strong>乙讀的是實際滑到的那一格。乙從上2 往右卻滑到中2 時，目標用的是中2 那一列最高的估計，改的仍然是「上2 往右」。</p>
+            <p><a id="start" class="notes-link" href="../ice.html?mode=learn">我讀完了，開始第 17 題 ›</a></p>
+            <p class="meta">Python 在 <a target="_top" href="../training/26_17_ice/main.py">main.py</a> 產生 <a target="_top" href="../training/26_17_ice/replay.json">逐步紀錄</a>，<a target="_top" href="../training/26_17_ice/check_results.py">check_results.py</a> 核對每一步，網頁用 <a target="_top" href="../js/bandit/ice.js">ice.js</a> 重播。</p>
+        </main>
+        <script type="module">
+            import { highlight } from "../js/bandit/highlight.js";
+
+            // 沿用練習頁的語法上色，保留原始縮排和可複製的註解。
+            for (const block of document.querySelectorAll(".java code")) {
+                const lines = block.textContent.split("\n");
+                block.replaceChildren();
+                for (const [index, line] of lines.entries()) {
+                    if (index > 0) block.append("\n");
+                    if (line.trimStart().startsWith("//")) {
+                        const comment = document.createElement("span");
+                        comment.className = "comment";
+                        comment.textContent = line;
+                        block.append(comment);
+                    } else {
+                        block.append(highlight(line));
+                    }
+                }
+            }
+
+            const dialog = window.frameElement?.closest("dialog");
+            if (dialog) {
+                document.getElementById("home").hidden = true;
+                const start = document.getElementById("start");
+                start.textContent = "我讀完了，回到練習 ›";
+                start.onclick = (event) => {
+                    event.preventDefault();
+                    dialog.close();
+                };
+            }
+        </script>
+    </body>
+</html>

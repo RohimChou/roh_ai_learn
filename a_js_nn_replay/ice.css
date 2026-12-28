@@ -1,0 +1,23 @@
+/* 第 17 題的冰地：三排三欄，下排由左到右是起點、懸崖、寶藏。 */
+#map { grid-template-columns: repeat(3, 1fr); }
+#map .cliff { background: color-mix(in srgb, #c0392b 14%, var(--page)); }
+#map .goal { background: color-mix(in srgb, #d4a017 18%, var(--page)); }
+/* 虛線框是機器人原本想去、卻因為滑倒沒走到的那一格。 */
+#map .wanted { box-shadow: inset 0 0 0 2px var(--soft); outline: 2px dashed var(--paper); outline-offset: -4px; }
+#map small b { color: var(--ink); font-weight: 650; }
+.estimates :is(th, td) { padding-inline: 0; }
+#formula { line-height: 1.7; }
+
+/* 小圖畫出同一格每次更新後的分數，虛線是長期平均。 */
+#history { margin: 0; }
+#history-title { font-weight: 650; font-size: 14px; }
+#chart { width: 100%; height: auto; background: var(--page); border-radius: 8px; margin-top: 6px; }
+#chart .zero { stroke: var(--line); }
+#chart .exact { stroke: var(--focus); stroke-dasharray: 4 3; }
+#chart .line { stroke: var(--accent); fill: none; stroke-width: 1.5; }
+#chart text { font-size: 9px; fill: var(--soft); }
+#history-note { font-size: 13px; color: var(--soft); margin-top: 4px; }
+#leap { font-size: 14px; color: var(--soft); }
+#leap input { width: 4.5em; padding: 3px 6px; font: inherit; }
+.tests { margin-bottom: 16px; }
+.tests table { max-width: 860px; }

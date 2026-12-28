@@ -96,6 +96,12 @@ python3 a_js_nn_replay/serve.py
 
 `training/26_16b_treasure/main.py` 產生同目錄的 `replay.json`，`check_results.py` 核對每一步的數值。網頁用 `js/bandit/treasure.js` 讀取紀錄並重播。
 
+### 第 17 題如何觀察冰面打滑
+
+請先讀[前導筆記](http://localhost:8000/notes/17_ice.html)，再開[懸崖邊的冰地](http://localhost:8000/ice.html)。甲在不滑的地面練習 500 局，乙在有 30% 機率滑倒的冰面練習 500 局。選乙並按右邊的跳轉按鈕，可以依序看第一次掉下懸崖、第一次滑倒、第一次拿到寶藏和第一次滑下懸崖。右邊的小圖畫出同一格每次更新後的分數。「AI 展示」把兩張表都放到冰面上，甲走近路，1000 局掉下懸崖 301 局；乙繞遠路，掉下 98 局。
+
+`training/26_17_ice/main.py` 產生同目錄的 `replay.json`，`check_results.py` 核對每一步，並換 200 個亂數種子統計結果。網頁用 `js/bandit/ice.js` 讀取紀錄並重播。
+
 ### 第 16C 題如何觀察機器人選路
 
 請先讀[前導筆記](http://localhost:8000/notes/16c_fork.html)，再開[岔路上選寶藏](http://localhost:8000/treasure-fork.html)。機器人往右三步依序拿 1 分、2 分、10 分。選乙並連按右邊的跳轉按鈕，可以依序看表格改變的七步。乙往右走三趟，把「起點往右」依序改成 1 分、2.8 分、10.9 分，從第 17 局起自己選往右，整局實拿 13 分。甲也走到三次大寶藏，「起點往右」只記著 1 分，展示時仍然往上拿 4 分。
