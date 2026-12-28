@@ -148,6 +148,41 @@ figcaption { display: flex; align-items: center; gap: .5em; font-size: .86em; fo
 .axis span:first-child { transform: none; }
 .axis span:last-child { transform: translateX(-100%); }
 
+/* 第三章 · 共用：兩組的顏色，橘色是甲（沒有時間資訊），藍色是乙（有時間資訊） */
+:root { --distance: #f47230; --frames: #257de0; }
+.legend { display: inline-flex; align-items: center; gap: .5em; margin-right: 1.4em; }
+.split { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 13.5em; gap: 4%; align-items: center; }
+.stats { display: grid; gap: 1.1em; }
+.stats dt { font-size: .78em; }
+.stats dd { font-size: 1.7em; }
+.stats dd small { font-size: .5em; font-weight: 600; }
+.chart .series.plain, .chart .marker.plain, .chart .bar.plain { --series: var(--distance); }
+.chart .series.frames, .chart .marker.frames, .chart .bar.frames { --series: var(--frames); }
+.chart .bar { fill: var(--series); }
+.chart .link { stroke: #b9c6bf; stroke-width: 2; }
+.chart .band { fill: #18745c12; }
+.chart .bar:focus-visible, .chart .bar:hover { opacity: .82; }
+.chart .name { font-size: 12.5px; fill: var(--ink); }
+.table-view table { margin-top: .6em; }
+
+/* 第三章 · 設計：五格輸入 */
+.features.five { grid-template-columns: repeat(5, 1fr); }
+.features .blank dd { opacity: .4; }
+.features .extra { background: #a9e8cc2e; box-shadow: inset 0 0 0 2px #a9e8cc; }
+
+/* 第三章 · 怎麼學：五個步驟由左到右，最後一步回到第一步 */
+.loop { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px; align-content: center; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.loop li { position: relative; display: grid; align-content: start; gap: .4em; padding: 1em 1em 1.1em; background: #f0f4ea; border-radius: 12px; font-size: .86em; counter-increment: step; }
+.loop li b { font-size: 1.7em; line-height: 1.2; }
+.loop li b::before { content: counter(step); display: inline-grid; place-content: center; width: 1.5em; height: 1.5em; margin-right: .45em; font-size: .5em; vertical-align: middle; color: white; background: var(--green); border-radius: 50%; }
+.loop li + li::before { content: "→"; position: absolute; left: -21px; top: 1.1em; font-size: 1.2em; font-weight: 700; color: var(--green); }
+
+/* 第三章 · 限制和結論：一條一條列 */
+.points { flex: 1; display: grid; gap: .9em; align-content: center; margin: 0; padding: 0; list-style: none; }
+.points li { padding-left: 1em; border-left: 4px solid #b9cdc0; }
+.points li b { display: block; }
+.points li span { color: var(--muted); font-size: .88em; }
+
 .experiment {
     flex: 1;
     display: grid;
@@ -174,7 +209,7 @@ input:checked + span { background: var(--green); border-color: var(--green); col
 .timeline p { font-size: .8em; color: var(--muted); }
 .takeaway { padding-left: 1em; border-left: 4px solid #e18642; font-weight: 600; }
 
-#methods { background: #113e36; color: #fffdf5; --line: #ffffff40; --green: #b6e7cf; --muted: #c2dcd2; --orange: #ffca77; }
+#methods, .dark { background: #113e36; color: #fffdf5; --line: #ffffff40; --green: #b6e7cf; --muted: #c2dcd2; --orange: #ffca77; }
 .comparison { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
 article { --highlight: #ffcf81; padding-right: 9%; }
 article + article { --highlight: #a9e8cc; padding: 0 0 0 9%; border-left: 1px solid var(--line); }
@@ -233,7 +268,8 @@ meter::-moz-meter-bar { background: var(--bar); border-radius: 3px; }
     .cover p { max-width: none; }
     .experiment { padding: 18px 14px; gap: 28px; }
     .readout { grid-template-columns: repeat(3, auto); }
-    .charts, .tables { grid-template-columns: 1fr; gap: 18px; }
+    .charts, .tables, .split, .loop { grid-template-columns: 1fr; gap: 18px; }
+    .loop li + li::before { content: "↓"; left: 1em; top: -21px; }
     .features, .film { margin: 12px 0; }
     .features div, .film span { height: 65px; }
     article { padding: 0; }

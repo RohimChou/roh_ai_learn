@@ -35,9 +35,9 @@ def wants_jump(game: Game, policy: str, value: int, random_state: list[int]) -> 
     return main.wants_jump(game, policy, value)
 
 
-def play(level: int, policy: str, value: int, trace: list | None = None) -> Game:
+def play(level: int, policy: str, value: int, max_speed: float = rules.MAX_SPEED, trace: list | None = None) -> Game:
     """用指定的玩法玩完一關。有給 trace 就把每一幀的狀態記下來"""
-    game = create_game(level)
+    game = create_game(level, max_speed)
     random_state = [level + 1000]
     while not game.over:
         step(game, wants_jump(game, policy, value, random_state))
@@ -142,7 +142,9 @@ def check_rules():
 
 
 def check_browser_game():
-    cases = [(level, policy, value) for policy, value in POLICIES for level in LEVELS]
+    cases = [(level, policy, value, rules.MAX_SPEED) for policy, value in POLICIES for level in LEVELS]
+    # 實驗「沒看過的速度」會讓遊戲最快只加到 12，這個模式也要兩邊相同
+    cases += [(level, policy, value, 12) for policy, value in (("frames", 12), ("random", 16)) for level in LEVELS]
     script = """
         import { RULES, CACTI, createGame, step } from './notes/19_stanford/game.js';
         import { wantsJump as ruleWantsJump } from './notes/19_stanford/players.js';
@@ -154,8 +156,8 @@ def check_browser_game():
             }
             return ruleWantsJump(game, policy, value);
         }
-        const traces = JSON.parse(process.argv[1]).map(([level, policy, value]) => {
-            const game = createGame(level);
+        const traces = JSON.parse(process.argv[1]).map(([level, policy, value, maxSpeed]) => {
+            const game = createGame(level, maxSpeed);
             const randomState = [level + 1000];
             const trace = [];
             while (!game.over) {
@@ -195,7 +197,7 @@ def check_browser_game():
         for python_frame, browser_frame in zip(python_trace, browser_trace):
             assert python_frame == browser_frame, (case, python_frame, browser_frame)
         frames += len(python_trace)
-    print(f"Python 和 JS 在 {len(cases)} 局（{len(POLICIES)} 種玩法各 {len(LEVELS)} 關）共 {frames} 幀，每一幀的狀態都相同。")
+    print(f"Python 和 JS 在 {len(cases)} 局共 {frames} 幀，每一幀的狀態都相同。")
 
 
 def check_baseline():
@@ -307,8 +309,57 @@ def check_network(retrain: bool):
         print("重新訓練 120 次，學習曲線、權重和成績都和 network.json 完全相同。")
 
 
+def check_more_experiments():
+    """核對另外兩個實驗（存的經驗數量、沒看過的速度）寫進投影片的數字"""
+    notes = NETWORK_OUTPUT.parent
+    goal = 18
+
+    def of(runs, group):
+        return [run for run in runs if run["group"] == group]
+
+    def learning(runs):
+        """(甲平均幾幀學會, 乙平均幾幀學會, 乙比較早的次數, 甲學會後還穩的百分比, 乙學會後還穩的百分比)"""
+        for run in runs:
+            assert run["reached"] == next(point["frames"] for point in run["curve"] if point["cleared"] >= goal)
+        plain, frames = of(runs, "plain"), of(runs, "frames")
+        def steady(group):
+            later = [point["cleared"] >= goal for run in group for point in run["curve"] if point["frames"] > run["reached"]]
+            return round(100 * sum(later) / len(later))
+        return (statistics.mean(run["reached"] for run in plain), statistics.mean(run["reached"] for run in frames),
+                sum(a["reached"] > b["reached"] for a, b in zip(plain, frames)), steady(plain), steady(frames))
+
+    # 存的經驗數量：1,000 筆和 5,000 筆各訓練 20 次。50,000 筆是主實驗的「慢慢降」
+    memory = json.loads((notes / "network_memory.json").read_text())
+    assert memory["memory_sizes"] == [1000, 5000] and memory["default_memory"] == 50000
+    assert [(run["memory"], run["group"], run["seed"]) for run in memory["runs"]] == [
+        (size, group, seed) for size in (1000, 5000) for group in network.GROUPS for seed in range(1, 21)]
+    assert learning([run for run in memory["runs"] if run["memory"] == 1000]) == (130000, 88500, 19, 43, 52)
+    assert learning([run for run in memory["runs"] if run["memory"] == 5000]) == (132500, 99500, 17, 55, 68)
+
+    def unseen(runs):
+        """沒看過的速度：(練習過的速度平均過幾關, 沒看過的速度平均過幾關, 幾次 20 關全過, 幾次一關都沒過)，甲乙各一組"""
+        result = []
+        for group in network.GROUPS:
+            full = [run["test_full"]["cleared"] for run in of(runs, group)]
+            result.append((statistics.mean(run["test"]["cleared"] for run in of(runs, group)), statistics.mean(full),
+                           sum(cleared == 20 for cleared in full), sum(cleared == 0 for cleared in full)))
+        return result
+
+    # 沒看過的速度：先用種子 1 到 20 試跑，再用種子 21 到 120 確認。投影片畫的是後面這 100 次
+    pilot = json.loads((notes / "network_speed.json").read_text())
+    confirm = json.loads((notes / "network_speed_more.json").read_text())
+    assert pilot["slow_cap"] == confirm["slow_cap"] == 12
+    assert pilot["seeds"] == list(range(1, 21)) and confirm["seeds"] == list(range(21, 121))
+    assert not set(pilot["seeds"]) & set(confirm["seeds"])
+    assert unseen(pilot["runs"]) == [(20, 6, 6, 14), (19.9, 12.45, 11, 6)]
+    assert unseen(confirm["runs"]) == [(20, 6.37, 28, 62), (19.99, 14.67, 71, 24)]
+    print("另外兩個實驗檢查通過：只記 1,000 或 5,000 筆經驗時乙仍比較早學會（19、17 個種子）；"
+          "沒看過的速度下，100 次訓練裡乙有 71 次 20 關全過，甲有 28 次。")
+
+
 if __name__ == "__main__":
     check_rules()
     check_browser_game()
     check_baseline()
     check_network(retrain="--retrain" in sys.argv)
+    check_more_experiments()

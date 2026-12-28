@@ -57,6 +57,7 @@ class Game:
     passed: int = 0                   # 已經跳過幾棵仙人掌
     cacti: list[Cactus] = field(default_factory=list)   # 畫面上的仙人掌，由近到遠
     until_next_cactus: float = 0      # 再跑幾像素會出現下一棵
+    max_speed: float = MAX_SPEED      # 這一局最快加到多少。實驗「沒看過的速度」訓練時會調低
     over: bool = False                # 這一局結束了，可能是撞上，也可能是過關
     cleared: bool = False             # 撐滿時間過關
 
@@ -67,9 +68,9 @@ def next_random(game: Game) -> int:
     return game.random_state
 
 
-def create_game(level: int) -> Game:
+def create_game(level: int, max_speed: float = MAX_SPEED) -> Game:
     """開一局新遊戲。同一個關卡編號每次都會出現同一批仙人掌"""
-    game = Game(level=level, random_state=level)
+    game = Game(level=level, random_state=level, max_speed=max_speed)
     next_random(game)   # 相鄰關卡的第一個亂數太接近，從第二個開始用
     return game
 
@@ -140,7 +141,7 @@ def step(game: Game, want_jump: bool) -> None:
     # 6. 計距離，下一幀再快一點
     game.frame += 1
     game.distance += game.speed
-    game.speed = min(MAX_SPEED, game.speed + ACCELERATION)
+    game.speed = min(game.max_speed, game.speed + ACCELERATION)
 
     # 7. 過關：撐滿時間，而且最後一幀沒有撞上
     if not game.over and game.frame >= CLEAR_FRAMES:

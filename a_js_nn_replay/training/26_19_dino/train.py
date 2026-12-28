@@ -3,6 +3,13 @@
 比較兩組：甲讀 4 個數字，乙多讀一個「還剩幾幀會撞到」。兩組的網路大小、玩的關卡、
 訓練步數都相同，只差第 5 格輸入填 0 還是填剩幾幀。每組各用 20 個亂數種子重新訓練。
 同一個實驗用三種「亂選的降法」各做一次，確認結論不是某一種降法造成的。
+
+另外兩個實驗各只多改一個地方：
+- memory：最多記住幾筆經驗（1,000、5,000，原本是 50,000）。
+- speed：訓練和挑網路時，遊戲最快只加到每幀 12 像素；最後拿到正常的遊戲（最快 20）考試。
+- speed_more：speed 用種子 1 到 20 跑完後，兩組差距不夠明確，所以換一批沒用過的種子（21 到 120）再做一次確認。
+
+用法：python train.py main | memory | speed | speed_more（可以一次寫好幾個，不寫就是 main）
 """
 import copy
 import json
@@ -37,7 +44,11 @@ TOTAL_FRAMES = 400000    # 每次訓練總共玩 40 萬幀
 CHECK_EVERY = 10000      # 每玩 1 萬幀停下來，在驗證關卡測一次
 GOAL = 18                # 驗證關卡 20 關過 18 關算「學會了」
 TRAIN_LEVEL = 100000     # 訓練關卡從第 10 萬關開始編號，不會和驗證、測試關卡重疊
-OUTPUT = Path(__file__).resolve().parents[2] / "notes" / "19_stanford" / "network.json"
+MEMORY_SIZES = (1000, 5000)   # 實驗 memory 多試的兩種大小
+SLOW_CAP = 12                 # 實驗 speed 訓練時最快的速度
+MORE_SEEDS = tuple(range(21, 121))   # 實驗 speed_more 用的 100 個新種子
+NOTES = Path(__file__).resolve().parents[2] / "notes" / "19_stanford"
+OUTPUT = NOTES / "network.json"
 
 # PyTorch 預設用 32-bit 的小數。改成 64-bit，匯出的權重拿到 JS 算才會得到同樣的數字。
 torch.set_default_dtype(torch.float64)
@@ -54,7 +65,7 @@ def export(network: nn.Sequential) -> list[dict]:
             for layer in network if isinstance(layer, nn.Linear)]
 
 
-def quick_exam(layers: list[dict], with_frames: bool) -> tuple[int, float]:
+def quick_exam(layers: list[dict], with_frames: bool, max_speed: float = MAX_SPEED) -> tuple[int, float]:
     """在驗證關卡玩 20 關，回傳 (過關幾關, 平均分)。
 
     和 network.summary 算的是同一件事，只是改用 NumPy 一次算一整層，快很多。
@@ -63,7 +74,7 @@ def quick_exam(layers: list[dict], with_frames: bool) -> tuple[int, float]:
     arrays = [(numpy.array(layer["weights"]), numpy.array(layer["biases"])) for layer in layers]
     cleared, total = 0, 0
     for level in VALIDATION_LEVELS:
-        game = create_game(level)
+        game = create_game(level, max_speed)
         while not game.over:
             values = numpy.array(observe(game, with_frames))
             for index, (weights, biases) in enumerate(arrays):
@@ -76,8 +87,12 @@ def quick_exam(layers: list[dict], with_frames: bool) -> tuple[int, float]:
     return cleared, total / len(VALIDATION_LEVELS)
 
 
-def train(group: str, seed: int, schedule: str = "slow", total_frames: int = TOTAL_FRAMES) -> dict:
-    """訓練一次。回傳學習曲線、驗證成績最好的那一版網路，和它在測試關卡的成績"""
+def train(group: str, seed: int, schedule: str = "slow", memory_size: int = MEMORY, max_speed: float = MAX_SPEED,
+          total_frames: int = TOTAL_FRAMES) -> dict:
+    """訓練一次。回傳學習曲線、驗證成績最好的那一版網路，和它在測試關卡的成績。
+
+    memory_size 是最多記住幾筆經驗。max_speed 是訓練和考試時遊戲最快加到多少。
+    """
     with_frames = GROUPS[group]
     explore_frames = SCHEDULES[schedule]
     rng = random.Random(seed)
@@ -93,7 +108,7 @@ def train(group: str, seed: int, schedule: str = "slow", total_frames: int = TOT
 
     while frames < total_frames:
         episode += 1
-        game = create_game(TRAIN_LEVEL + seed * 100000 + episode)
+        game = create_game(TRAIN_LEVEL + seed * 100000 + episode, max_speed)
         state = observe(game, with_frames)
         while not game.over:
             # 亂選的比例從 10% 降到 1%
@@ -109,11 +124,11 @@ def train(group: str, seed: int, schedule: str = "slow", total_frames: int = TOT
             reward, elapsed, crashed = act(game, action)
             following = observe(game, with_frames)
             experience = (state, action, reward, elapsed, following, crashed)
-            if len(memory) < MEMORY:
+            if len(memory) < memory_size:
                 memory.append(experience)
             else:
                 memory[cursor] = experience
-                cursor = (cursor + 1) % MEMORY
+                cursor = (cursor + 1) % memory_size
             state = following
             decisions += 1
 
@@ -142,7 +157,7 @@ def train(group: str, seed: int, schedule: str = "slow", total_frames: int = TOT
             # 每跨過 1 萬幀就在驗證關卡測一次
             if frames // CHECK_EVERY > previous // CHECK_EVERY:
                 layers = export(network)
-                cleared, average = quick_exam(layers, with_frames)
+                cleared, average = quick_exam(layers, with_frames, max_speed)
                 point = {"frames": frames // CHECK_EVERY * CHECK_EVERY, "cleared": cleared, "average": average}
                 curve.append(point)
                 if best is None or (point["cleared"], point["average"]) > (best["cleared"], best["average"]):
@@ -156,30 +171,66 @@ def train(group: str, seed: int, schedule: str = "slow", total_frames: int = TOT
         "reached": reached,     # 第一次在驗證關卡過 18 關時，已經玩了幾幀。一直沒達到就是 None
         "best": {"frames": best["frames"], "cleared": best["cleared"], "average": best["average"]},
         "layers": best["layers"] if schedule == "slow" and seed <= KEEP_LAYERS else None,
-        "test": summary(best["layers"], TEST_LEVELS, with_frames),
+        "test": summary(best["layers"], TEST_LEVELS, with_frames, max_speed),
+        # 只有訓練時把速度調慢的實驗需要：同一版網路拿到正常的遊戲（最快 20）玩測試關卡
+        "test_full": summary(best["layers"], TEST_LEVELS, with_frames) if max_speed < MAX_SPEED else None,
     }
 
 
 def run(job: tuple[str, int, str]) -> dict:
-    return train(*job)
+    result = train(*job)
+    del result["test_full"]     # 主實驗用正常的遊戲訓練，沒有這一項
+    return result
 
 
 def jobs() -> list[tuple[str, int, str]]:
     return [(group, seed, schedule) for schedule in SCHEDULES for group in GROUPS for seed in SEEDS]
 
 
-if __name__ == "__main__":
-    with ProcessPoolExecutor(max_workers=16) as pool:
-        runs = list(pool.map(run, jobs()))
+def run_memory(job: tuple[str, int, int]) -> dict:
+    group, seed, memory_size = job
+    result = train(group, seed, memory_size=memory_size)
+    del result["test_full"]
+    return {**result, "memory": memory_size, "layers": None}
+
+
+def memory_jobs() -> list[tuple[str, int, int]]:
+    return [(group, seed, size) for size in MEMORY_SIZES for group in GROUPS for seed in SEEDS]
+
+
+def run_speed(job: tuple[str, int]) -> dict:
+    group, seed = job
+    return {**train(group, seed, max_speed=SLOW_CAP), "layers": None}
+
+
+def speed_jobs(seeds: tuple[int, ...] = SEEDS) -> list[tuple[str, int]]:
+    return [(group, seed) for group in GROUPS for seed in seeds]
+
+
+def save(path: Path, runs: list[dict], extra: dict) -> None:
     result = {
         "validation_levels": list(VALIDATION_LEVELS), "test_levels": list(TEST_LEVELS),
-        "seeds": list(SEEDS), "schedules": SCHEDULES, "total_frames": TOTAL_FRAMES, "check_every": CHECK_EVERY, "goal": GOAL, "clear_frames": CLEAR_FRAMES,
-        "inputs": {"far": FAR, "tallest": TALLEST, "widest": WIDEST, "far_frames": FAR_FRAMES, "max_speed": MAX_SPEED},
-        "runs": runs,
+        "seeds": sorted({run["seed"] for run in runs}), **extra, "total_frames": TOTAL_FRAMES, "check_every": CHECK_EVERY, "goal": GOAL,
+        "clear_frames": CLEAR_FRAMES, "runs": runs,
     }
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n")
-    for item in runs:
-        print(f"{item['schedule']:4} {item['group']:6} 種子 {item['seed']:2}  學會時玩了 {item['reached']} 幀  "
-              f"驗證最好 {item['best']['cleared']:2}/20（第 {item['best']['frames']} 幀）  "
-              f"測試 {item['test']['cleared']:2}/20 平均 {item['test']['average']:.1f}", file=sys.stderr)
-    print(f"結果已寫到 {OUTPUT}")
+    path.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n")
+    print(f"結果已寫到 {path}")
+
+
+if __name__ == "__main__":
+    names = sys.argv[1:] or ["main"]
+    with ProcessPoolExecutor(max_workers=16) as pool:
+        if "main" in names:
+            runs = list(pool.map(run, jobs()))
+            save(OUTPUT, runs, {"schedules": SCHEDULES, "inputs": {
+                "far": FAR, "tallest": TALLEST, "widest": WIDEST, "far_frames": FAR_FRAMES, "max_speed": MAX_SPEED}})
+        if "memory" in names:
+            save(NOTES / "network_memory.json", list(pool.map(run_memory, memory_jobs())),
+                 {"memory_sizes": list(MEMORY_SIZES), "default_memory": MEMORY})
+        if "speed" in names:
+            save(NOTES / "network_speed.json", list(pool.map(run_speed, speed_jobs())), {"slow_cap": SLOW_CAP})
+        if "speed_more" in names:
+            # 100 個種子的學習曲線很佔空間，這裡用不到，只留成績
+            runs = [{key: value for key, value in item.items() if key != "curve"}
+                    for item in pool.map(run_speed, speed_jobs(MORE_SEEDS))]
+            save(NOTES / "network_speed_more.json", runs, {"slow_cap": SLOW_CAP})

@@ -35,8 +35,8 @@ function nextRandom(game) {
     return game.randomState;
 }
 
-/** 開一局新遊戲。同一個關卡編號每次都會出現同一批仙人掌 */
-export function createGame(level) {
+/** 開一局新遊戲。同一個關卡編號每次都會出現同一批仙人掌。maxSpeed 是這一局最快加到多少 */
+export function createGame(level, maxSpeed = RULES.maxSpeed) {
     const game = {
         level,
         randomState: level,
@@ -50,6 +50,7 @@ export function createGame(level) {
         passed: 0,                  // 已經跳過幾棵仙人掌
         cacti: [],                  // 畫面上的仙人掌，由近到遠
         untilNextCactus: 0,         // 再跑幾像素會出現下一棵
+        maxSpeed,
         over: false,                // 這一局結束了，可能是撞上，也可能是過關
         cleared: false,             // 撐滿時間過關
     };
@@ -134,7 +135,7 @@ export function step(game, wantJump) {
     // 6. 計距離，下一幀再快一點
     game.frame += 1;
     game.distance += game.speed;
-    game.speed = Math.min(RULES.maxSpeed, game.speed + RULES.acceleration);
+    game.speed = Math.min(game.maxSpeed, game.speed + RULES.acceleration);
 
     // 7. 過關：撐滿時間，而且最後一幀沒有撞上
     if (!game.over && game.frame >= RULES.clearFrames) {

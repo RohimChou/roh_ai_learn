@@ -51,17 +51,17 @@ def act(game: Game, action: int) -> tuple[float, int, bool]:
     return (HIT_REWARD if crashed else 0), game.frame - before, crashed
 
 
-def play(layers: list[dict], level: int, with_frames: bool) -> Game:
+def play(layers: list[dict], level: int, with_frames: bool, max_speed: float = MAX_SPEED) -> Game:
     """用訓練好的網路玩完一關，不探索、不調整網路"""
-    game = create_game(level)
+    game = create_game(level, max_speed)
     while not game.over:
         run, jump = forward(layers, observe(game, with_frames))
         act(game, 1 if jump > run else 0)
     return game
 
 
-def summary(layers: list[dict], levels: range, with_frames: bool) -> dict:
-    games = [play(layers, level, with_frames) for level in levels]
+def summary(layers: list[dict], levels: range, with_frames: bool, max_speed: float = MAX_SPEED) -> dict:
+    games = [play(layers, level, with_frames, max_speed) for level in levels]
     scores = [score(game) for game in games]
     return {
         "scores": scores,
