@@ -3,17 +3,6 @@ import { percent } from "./machines.js";
 
 const find = (id) => document.getElementById(id);
 
-// 從遊戲開啟前導課時，直接回到原來的畫面，避免重新載入而遺失進度。
-const dialog = window.frameElement?.closest("dialog");
-if (dialog) {
-    find("home").hidden = true;
-    find("start").textContent = "我讀完了，回到練習 ›";
-    find("start").onclick = (event) => {
-        event.preventDefault();
-        dialog.close();
-    };
-}
-
 function setExample(selector, initial, show) {
     const buttons = document.querySelectorAll(selector);
     function select(button) {

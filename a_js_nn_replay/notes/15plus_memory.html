@@ -110,17 +110,5 @@
             <p><a id="start" class="notes-link" href="../bandit-memory.html">我讀完了，開始第 15+ 題 ›</a></p>
             <p class="meta">Python 在 <a target="_top" href="../training/26_15plus_memory/main.py">main.py</a> 實作更新。網頁用 <a target="_top" href="../js/bandit/model.js">model.js</a> 計算，並用 <a target="_top" href="../js/bandit/memory.js">memory.js</a> 重播。</p>
         </main>
-        <script type="module">
-            const dialog = window.frameElement?.closest("dialog");
-            if (dialog) {
-                document.getElementById("home").hidden = true;
-                const start = document.getElementById("start");
-                start.textContent = "我讀完了，回到練習 ›";
-                start.onclick = (event) => {
-                    event.preventDefault();
-                    dialog.close();
-                };
-            }
-        </script>
     </body>
 </html>

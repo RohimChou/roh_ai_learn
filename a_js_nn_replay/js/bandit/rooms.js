@@ -239,17 +239,17 @@ get("phase").onclick = ({ target }) => {
 };
 get("reveal").onchange = () => render();
 get("continue").onclick = () => changeMode(mode === "learn" ? "demo" : "learn");
-for (const id of ["primer", "proof"]) {
-    get(id).onclick = (event) => {
-        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-        event.preventDefault();
-        player.pause();
-        get("reading").querySelector("iframe").src = event.currentTarget.href;
-        get("reading").showModal();
-    };
-}
 
-if (mode === "learn" && new URLSearchParams(location.search).get("example") === "15") {
+const saved = player.rememberProgress(() => ({
+    seed, model, when, phase, steps, reveal: get("reveal").checked,
+}));
+if (saved) {
+    ({ seed, model, when, phase } = saved);
+    Object.assign(steps, saved.steps);
+    get("reveal").checked = saved.reveal;
+    game = experiment(seed);
+}
+if (!saved && mode === "learn" && new URLSearchParams(location.search).get("example") === "15") {
     get("example").click();
 } else {
     compare();

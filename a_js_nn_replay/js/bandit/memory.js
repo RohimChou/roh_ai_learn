@@ -234,12 +234,17 @@ get("methods").onclick = ({ target }) => {
 };
 get("continue").onclick = () => changeMode(mode === "learn" ? "demo" : "learn");
 get("jump").onclick = () => seek(50);
-get("primer").onclick = (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    player.pause();
-    const article = get("reading").querySelector("iframe");
-    if (!article.hasAttribute("src")) article.src = event.currentTarget.href;
-    get("reading").showModal();
-};
+
+const saved = player.rememberProgress(() => ({
+    seed, method, alpha, steps,
+    swap: get("swap").checked, reveal: get("reveal").checked, misses: get("misses").value,
+}));
+if (saved) {
+    ({ seed, method, alpha } = saved);
+    Object.assign(steps, saved.steps);
+    get("swap").checked = saved.swap;
+    get("reveal").checked = saved.reveal;
+    get("misses").value = saved.misses;
+    get("alpha").value = alpha * 100;
+}
 refresh();

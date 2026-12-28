@@ -167,17 +167,6 @@ function render(animate = false) {
     renderChart();
 }
 
-// 在練習裡複習時先暫停，關閉前導課後保留場次、模式與目前步數。
-const reading = find("reading");
-find("primer").onclick = (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    player.pause();
-    const article = reading.querySelector("iframe");
-    if (!article.hasAttribute("src")) article.src = event.currentTarget.href;
-    reading.showModal();
-};
-
 find("modes").onclick = ({ target }) => {
     if (target.dataset.mode) changeMode(target.dataset.mode);
 };
@@ -212,4 +201,20 @@ find("epsilon").oninput = (event) => {
     find("percent").textContent = percent(epsilon);
     refreshTraining();
 };
-startGame();
+
+const saved = player.rememberProgress(() => ({
+    seed, swap, epsilon, strategy, scope, steps, reveal: find("reveal").checked,
+}));
+if (saved) {
+    ({ seed, swap, epsilon, strategy, scope } = saved);
+    Object.assign(steps, saved.steps);
+    find("swap").checked = swap;
+    find("reveal").checked = saved.reveal;
+    find("strategy").value = strategy;
+    find("epsilon").value = epsilon * 100;
+    find("percent").textContent = percent(epsilon);
+    rounds = environment(seed, swap);
+    refreshTraining();
+} else {
+    startGame();
+}

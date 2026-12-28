@@ -87,17 +87,5 @@
             <p><a id="start" class="notes-link" href="../bandit-rooms.html?mode=learn">我讀完了，開始第 16A 題 ›</a></p>
             <p class="meta">Python 在 <a target="_top" href="../training/26_16a_rooms/main.py">main.py</a> 跑實驗，網頁用 <a target="_top" href="../js/bandit/rooms-model.js">rooms-model.js</a> 計算，並用 <a target="_top" href="../js/bandit/rooms.js">rooms.js</a> 重播。</p>
         </main>
-        <script type="module">
-            const dialog = window.frameElement?.closest("dialog");
-            if (dialog) {
-                document.getElementById("home").hidden = true;
-                const start = document.getElementById("start");
-                start.textContent = "我讀完了，回到練習 ›";
-                start.onclick = (event) => {
-                    event.preventDefault();
-                    dialog.close();
-                };
-            }
-        </script>
     </body>
 </html>

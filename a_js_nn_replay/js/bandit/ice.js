@@ -255,10 +255,10 @@ for (const [key, model] of Object.entries(models)) {
         item.insertCell().textContent = text;
     }
 }
-get("primer").onclick = event => {
-    event.preventDefault();
-    player.pause();
-    get("reading").querySelector("iframe").src = event.currentTarget.href;
-    get("reading").showModal();
-};
+
+const saved = player.rememberProgress(() => ({ mode, method, when, steps }));
+if (saved) {
+    ({ mode, method, when } = saved);
+    Object.assign(steps, saved.steps);
+}
 render();

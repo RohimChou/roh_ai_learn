@@ -196,10 +196,10 @@ for (const [key, model] of Object.entries(data)) {
     const total = model.learn.filter(frame => frame.following === null).reduce((sum, frame) => sum + frame.score, 0);
     get(`total-${key}`).textContent = total;
 }
-get("primer").onclick = event => {
-    event.preventDefault();
-    player.pause();
-    get("reading").querySelector("iframe").src = event.currentTarget.href;
-    get("reading").showModal();
-};
+
+const saved = player.rememberProgress(() => ({ mode, method, when, steps }));
+if (saved) {
+    ({ mode, method, when } = saved);
+    Object.assign(steps, saved.steps);
+}
 render();

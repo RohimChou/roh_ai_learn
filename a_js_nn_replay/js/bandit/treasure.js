@@ -148,10 +148,10 @@ for (let step = length; step <= data.future.learn.length; step += length) {
         for (const value of model.learn[step - 1].after) row.insertCell().textContent = value;
     }
 }
-get("primer").onclick = event => {
-    event.preventDefault();
-    player.pause();
-    get("reading").querySelector("iframe").src = event.currentTarget.href;
-    get("reading").showModal();
-};
+
+const saved = player.rememberProgress(() => ({ mode, method, when, steps }));
+if (saved) {
+    ({ mode, method, when } = saved);
+    Object.assign(steps, saved.steps);
+}
 render();

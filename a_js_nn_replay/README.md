@@ -69,7 +69,7 @@ python3 a_js_nn_replay/serve.py
 
 ### 第 15 題如何比較三種策略
 
-開始前請先讀[強化學習前導課](http://localhost:8000/notes/15_reinforcement_learning.html)。你也可以在練習頁開啟前導課，關閉後會保留原本的進度。
+開始前請先讀[強化學習前導課](http://localhost:8000/notes/15_reinforcement_learning.html)。你從練習頁點開前導課後，可以按瀏覽器的「上一頁」接續原本的進度。
 
 1. 你開啟[AI 學習](http://localhost:8000/bandit.html)後，可以按「下一步」看人工智慧（Artificial Intelligence，AI）選台的原因，以及獎勵（reward）如何改變估計值。
 2. 你可以把探索率（exploration rate）ε 拉到 0%。此時 ε 貪婪策略（Epsilon-Greedy）和貪婪策略（Greedy）會做出相同選擇。

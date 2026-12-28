@@ -55,19 +55,6 @@ h2, summary { font-size: 19px; font-weight: 700; }
     border-radius: 0 8px 8px 0;
 }
 .prerequisite a { font-weight: 600; text-underline-offset: 3px; }
-#reading {
-    width: min(890px, 96vw);
-    height: 90dvh;
-    padding: 0;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-}
-#reading[open] { display: flex; flex-direction: column; }
-#reading::backdrop { background: rgb(8 23 34 / 55%); }
-#reading form { padding: 8px 16px; text-align: right; }
-#reading iframe { width: 100%; flex: 1; border: 0; }
-body:has(#reading[open]) { overflow: hidden; }
 button, select, input, summary { font: inherit; cursor: pointer; accent-color: var(--accent); }
 button, select {
     color: var(--ink);

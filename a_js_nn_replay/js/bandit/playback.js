@@ -56,6 +56,21 @@ export function createPlayback(container, onStep, total = PULLS) {
 
     return {
         pause: player.pause,
+        // 筆記會在同一分頁開啟。按上一頁時，只接續這筆瀏覽紀錄的進度。
+        rememberProgress(readProgress) {
+            window.addEventListener("pagehide", () => {
+                player.pause();
+                const progress = { ...readProgress(), speed: speed.value };
+                history.replaceState({ ...history.state, progress }, "");
+            });
+            if (performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return;
+            const saved = history.state?.progress;
+            if (saved) {
+                speed.value = saved.speed;
+                player.setSpeed(Number(speed.value));
+            }
+            return saved;
+        },
         render(step, limit = total) {
             total = limit;
             timeline.max = total;

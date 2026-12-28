@@ -254,17 +254,6 @@ void learnStep(Map&lt;String, Double&gt;[][] table, int[] cell, String direction
                     }
                 }
             }
-
-            const dialog = window.frameElement?.closest("dialog");
-            if (dialog) {
-                document.getElementById("home").hidden = true;
-                const start = document.getElementById("start");
-                start.textContent = "我讀完了，回到練習 ›";
-                start.onclick = (event) => {
-                    event.preventDefault();
-                    dialog.close();
-                };
-            }
         </script>
     </body>
 </html>
