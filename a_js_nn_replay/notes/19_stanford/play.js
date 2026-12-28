@@ -4,6 +4,7 @@ import { RULES, createGame, step, score, nearestCactus } from "./game.js";
 const VIEW_HEIGHT = 220;    // 畫面高 220 像素
 const GROUND_Y = 190;       // 地面在畫面第 190 像素的高度
 const STEP_MS = 1000 / RULES.framesPerSecond;
+const CLEAR_SECONDS = RULES.clearFrames / RULES.framesPerSecond;
 const RESTART_WAIT_MS = 500;    // 撞上後等半秒才能重開，避免連按時直接跳過結果
 
 const slide = document.getElementById("play");
@@ -17,6 +18,7 @@ const readout = {
     best: document.getElementById("game-best"),
     speed: document.getElementById("game-speed"),
     distance: document.getElementById("game-distance"),
+    left: document.getElementById("game-left"),
 };
 
 let game = createGame(1);
@@ -79,7 +81,9 @@ function showMessage() {
     let text = "";
     if (phase === "ready") text = "按空白鍵或點一下畫面，開始第 " + game.level + " 局";
     if (phase === "paused") text = "暫停中，按空白鍵繼續";
-    if (phase === "over") {
+    if (phase === "over" && game.cleared) {
+        text = "過關！撐滿 " + CLEAR_SECONDS + " 秒，拿到 " + score(game) + " 分。按空白鍵再玩一局";
+    } else if (phase === "over") {
         const hit = nearestCactus(game);
         text = "撞到" + hit.name + "仙人掌，這一局拿到 " + score(game) + " 分。按空白鍵再玩一局";
     }
@@ -98,6 +102,7 @@ function showReadout() {
     readout.best.textContent = best;
     readout.speed.textContent = game.speed.toFixed(1);
     readout.distance.textContent = cactus === null ? "—" : Math.max(0, Math.round(cactus.distance));
+    readout.left.textContent = Math.ceil((RULES.clearFrames - game.frame) / RULES.framesPerSecond);
 }
 
 // ---------- 畫圖 ----------
@@ -246,7 +251,7 @@ function drawDino() {
     context.stroke();
 
     // 眼睛：撞上時變成叉叉
-    if (game.over) {
+    if (game.over && !game.cleared) {
         context.beginPath();
         context.moveTo(34, -45);
         context.lineTo(40, -39);

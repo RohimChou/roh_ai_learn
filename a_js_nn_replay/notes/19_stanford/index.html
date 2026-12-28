@@ -48,7 +48,7 @@
         <section id="play" aria-labelledby="play-question">
             <div class="top"><span>親手試玩　/　我們自己寫的遊戲</span><b>02 / 05</b></div>
             <h2 id="play-question">先自己跳一局，你能跑幾分？</h2>
-            <p>恐龍會自動往前跑，而且愈跑愈快。按<kbd>空白鍵</kbd>或點一下畫面讓牠跳，撞到仙人掌就結束這一局。</p>
+            <p>恐龍會自動往前跑，而且愈跑愈快。按<kbd>空白鍵</kbd>讓牠跳，撐滿 90 秒沒撞到仙人掌就過關。</p>
             <div class="arcade">
                 <dl class="readout">
                     <div><dt>第幾局</dt><dd id="game-level">1</dd></div>
@@ -56,6 +56,7 @@
                     <div><dt>最高分</dt><dd id="game-best">0</dd></div>
                     <div><dt>仙人掌每幀靠近幾像素</dt><dd id="game-speed">6.0</dd></div>
                     <div><dt>離下一棵還有幾像素</dt><dd id="game-distance">—</dd></div>
+                    <div><dt>過關還要幾秒</dt><dd id="game-left">90</dd></div>
                 </dl>
                 <div class="stage">
                     <canvas id="game" role="img" aria-label="小恐龍在沙漠裡往右跑，仙人掌從右邊靠近。"></canvas>

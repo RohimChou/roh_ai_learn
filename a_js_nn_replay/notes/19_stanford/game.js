@@ -9,8 +9,9 @@ export const RULES = {
     jumpSpeed: 10,          // 起跳那一幀往上 10 像素
     gravity: 0.5,           // 之後每一幀少升 0.5 像素。一次跳躍共 41 幀，最高離地 105 像素
     startSpeed: 6,          // 仙人掌一開始每幀靠近 6 像素
-    maxSpeed: 12,           // 最快每幀靠近 12 像素
-    acceleration: 1 / 512,  // 每幀加快 1/512 像素，大約 51 秒加到最快
+    maxSpeed: 20,           // 最快每幀靠近 20 像素
+    acceleration: 1 / 256,  // 每幀加快 1/256 像素，大約 60 秒加到最快
+    clearFrames: 5400,      // 撐滿 5400 幀（90 秒）沒撞上就算過關，這一局結束
     spawnX: 840,            // 仙人掌從畫面右邊外面出現
     minGapFrames: 55,       // 兩棵仙人掌至少隔 55 幀的路程
     maxGapFrames: 110,      // 最多隔 110 幀的路程
@@ -19,7 +20,7 @@ export const RULES = {
 
 // 四種仙人掌。例：「高的」寬 26、高 52 像素。
 // 「巨大的」是為了讓起跳距離跟著速度變：每幀靠近 6 像素時要在離它 60～110 像素起跳，
-// 每幀 12 像素時要在 120～296 像素起跳，兩段沒有重疊。少了它，「不到 100 像素就跳」永遠不會撞。
+// 每幀 20 像素時要在 200～544 像素起跳，兩段沒有重疊。少了它，只看距離、不看速度也跳得過。
 export const CACTI = [
     { name: "矮的", width: 18, height: 34 },
     { name: "高的", width: 26, height: 52 },
@@ -48,7 +49,8 @@ export function createGame(level) {
         passed: 0,                  // 已經跳過幾棵仙人掌
         cacti: [],                  // 畫面上的仙人掌，由近到遠
         untilNextCactus: 0,         // 再跑幾像素會出現下一棵
-        over: false,
+        over: false,                // 這一局結束了，可能是撞上，也可能是過關
+        cleared: false,             // 撐滿時間過關
     };
     nextRandom(game);   // 相鄰關卡的第一個亂數太接近，從第二個開始用
     return game;
@@ -132,4 +134,10 @@ export function step(game, wantJump) {
     game.frame += 1;
     game.distance += game.speed;
     game.speed = Math.min(RULES.maxSpeed, game.speed + RULES.acceleration);
+
+    // 7. 過關：撐滿時間，而且最後一幀沒有撞上
+    if (!game.over && game.frame >= RULES.clearFrames) {
+        game.over = true;
+        game.cleared = true;
+    }
 }
