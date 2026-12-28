@@ -12,7 +12,7 @@ START = (500, 600)  # 每局的起始距離是 500 到 599 公分之間的隨機
 CLEAR_REWARD = 10
 HIT_REWARD = -10
 JUMP_COST = 1      # 恐龍每跳一次扣 1 分，機器人才不會亂跳
-ACTIONS = ("run", "jump")
+ACTIONS = ("run", "jump")  # run 是這一格先不跳，等障礙物再靠近；jump 是起跳
 # 三台機器人各把距離切成多寬的一段。例：甲每 100 公分一段，250 和 280 公分查同一列。
 WIDTHS = {"coarse": 100, "fine": 50, "tiny": 1}
 SHOWN = ("coarse", "fine")  # 練習頁只逐步重播甲和乙，丙的表有 600 列，只列成績
